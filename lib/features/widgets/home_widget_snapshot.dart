@@ -296,10 +296,27 @@ HomeWidgetSnapshot buildHomeWidgetSnapshot({
     final due = task.dueAt;
     if (due == null) return null;
     if (isOverdue) {
-      return formatRelative(due, dayStart, withTime: task.hasTime, lang: lang);
+      return formatTaskSchedule(
+        startAt: task.startAt,
+        dueAt: due,
+        hasTime: task.hasTime,
+        today: dayStart,
+        lang: lang,
+      );
     }
-    if (task.hasTime) return formatTime(due);
-    return null;
+    if (!task.hasTime) return null;
+    final start = task.startAt;
+    if (start != null && !start.isAtSameMomentAs(due)) {
+      if (isSameDay(start, due)) return formatTimeRange(start, due);
+      return formatTaskSchedule(
+        startAt: start,
+        dueAt: due,
+        hasTime: true,
+        today: dayStart,
+        lang: lang,
+      );
+    }
+    return formatTime(due);
   }
 
   final items = <WidgetTaskItem>[

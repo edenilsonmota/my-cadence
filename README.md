@@ -2,12 +2,13 @@
 
 App pessoal de organização para Android, offline-first, que junta num lugar só:
 
-- **Tarefas** e subtarefas, com rotinas recorrentes e lembretes com alarme;
-- **Flashcards** com repetição espaçada (algoritmo FSRS, o mesmo do Anki moderno);
-- **Pomodoro** ligado às tarefas;
-- **Books**: cadernos de páginas com editor rico (listas, tarefas, citações, tabelas, imagens, código);
+- **Tarefas** e subtarefas, com rotinas recorrentes (não acumulativas por padrão, com histórico completo pesquisável e editável), intervalo de horário (`início – fim`), modelos de tarefa, tags gerenciáveis, Lixeira para restaurar exclusões e lembretes com alarme;
+- **Flashcards** com repetição espaçada (algoritmo FSRS, o mesmo do Anki moderno), modo **Prática livre / Invertido** (sem alterar o agendamento), leitura em voz alta (TTS normal e devagar), busca/filtro no deck e importação/exportação CSV;
+- **Pomodoro** ligado às tarefas, com registro manual de tempo e metas diárias opcionais;
+- **Books**: cadernos de páginas com editor rico (listas, tarefas, citações, tabelas, imagens, código) e importação/exportação Markdown;
 - **Agenda** com visões de dia, semana e mês, arrastando os blocos;
-- **Métricas** de foco, revisões e rotinas.
+- **Métricas** e **Revisão da semana** com tempo de foco, revisões, metas diárias e mapa de rotinas;
+- **Widgets na tela inicial** (Hoje, Mês e Mês + Hoje), **Compartilhar de outros apps** (texto/links viram tarefa, card ou nota), busca geral, tema claro/escuro/**Lights out** com cor de destaque, barra inferior configurável e idiomas **Português, English e Español**.
 
 A tarefa é o centro: cada uma vira um hub com os cards, o tempo de foco e as páginas dela. Tudo funciona sem
 internet e fica no aparelho. Para usar em mais de um aparelho, o app sincroniza pelo Google Drive da própria
@@ -46,8 +47,8 @@ flutter analyze && flutter test
 O login com Google precisa dos IDs do cliente OAuth ([docs/google-cloud.md](docs/google-cloud.md)); sem eles o
 app funciona normalmente, só sem sincronização. Versões e APK assinado: [docs/RELEASE.md](docs/RELEASE.md).
 
-**Stack:** Flutter (Material 3 com sistema de design próprio, tema claro e escuro), Riverpod, go_router,
-drift (SQLite), `fsrs`, `flutter_local_notifications`, AppFlowy Editor
+**Stack:** Flutter (Material 3 com sistema de design próprio, tema claro, escuro e Lights out), Riverpod, go_router,
+drift (SQLite), `fsrs`, `flutter_local_notifications`, `flutter_tts`, AppFlowy Editor
 ([fork](https://github.com/edenilsonmota/appflowy-editor/tree/cadence/file-picker-13)), `google_sign_in` +
 Drive API, `fl_chart`, ícones Lucide e fontes Inter, Literata e JetBrains Mono (OFL).
 

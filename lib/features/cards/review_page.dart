@@ -94,6 +94,7 @@ class ReviewPage extends ConsumerWidget {
             );
           }
           final soon = due == 0 ? nextDueSoon(all, now) : null;
+          final hasActive = all.any((c) => !c.suspended);
           return ListView(
             padding: EdgeInsets.only(
               bottom: 88 + MediaQuery.paddingOf(context).bottom,
@@ -105,6 +106,9 @@ class ReviewPage extends ConsumerWidget {
                     ? null
                     : (soon.difference(now).inSeconds / 60).ceil(),
                 onReview: () => context.push(Routes.reviewSession()),
+                onPractice: hasActive
+                    ? () => context.push(Routes.reviewSession(practice: true))
+                    : null,
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 8, 0),
@@ -153,16 +157,19 @@ class _DueCard extends StatelessWidget {
     required this.due,
     required this.soonMinutes,
     required this.onReview,
+    this.onPractice,
   });
 
   final int due;
   final int? soonMinutes;
   final VoidCallback onReview;
+  final VoidCallback? onPractice;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final space = context.space;
     return Card.filled(
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: Padding(
@@ -176,12 +183,28 @@ class _DueCard extends StatelessWidget {
             ),
             if (soonMinutes case final m?)
               Text(l10n.reviewNextIn(m <= 1 ? 1 : m)),
-            if (due > 0) ...[
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                icon: const Icon(AppIcons.play),
-                label: Text(l10n.reviewAll),
-                onPressed: onReview,
+            if (due > 0 || onPractice != null) ...[
+              SizedBox(height: space.md),
+              Wrap(
+                spacing: space.sm,
+                runSpacing: space.sm,
+                children: [
+                  if (due > 0)
+                    FilledButton.icon(
+                      icon: const Icon(AppIcons.play),
+                      label: Text(l10n.reviewAll),
+                      onPressed: onReview,
+                    ),
+                  if (onPractice != null)
+                    OutlinedButton.icon(
+                      icon: const Icon(
+                        AppIcons.cardBack,
+                        size: AppIconSize.standard,
+                      ),
+                      label: Text(l10n.reviewPracticeButton),
+                      onPressed: onPractice,
+                    ),
+                ],
               ),
             ],
           ],

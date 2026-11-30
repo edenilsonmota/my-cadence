@@ -21,6 +21,7 @@ import 'data/db/database.dart';
 import 'data/providers.dart';
 import 'data/repositories/settings_repository.dart';
 import 'features/calendar/calendar_providers.dart';
+import 'features/share/share_intent_bridge.dart';
 import 'features/sync/sync_providers.dart';
 import 'features/tasks/alarms.dart';
 import 'features/tasks/daily_reminders_providers.dart';
@@ -92,6 +93,12 @@ Future<void> main() async {
   final widgetBridge = container.read(homeWidgetBridgeProvider);
   widgetBridge.setUriListener(widgetNavigator.open);
 
+  final router = container.read(routerProvider);
+  final shareBridge = container.read(shareIntentBridgeProvider);
+  shareBridge.setListener(
+    (payload) => router.push(Routes.share, extra: payload),
+  );
+
   runApp(
     UncontrolledProviderScope(container: container, child: const CadenceApp()),
   );
@@ -104,11 +111,15 @@ Future<void> main() async {
         .catchError((_) => null),
   );
 
-  // App aberto por um toque na notificação ou num widget da tela inicial.
+  // App aberto por um toque na notificação, num widget ou via Compartilhar.
   final launchPayload = await notifications.launchPayload();
   if (launchPayload != null) navigator.open(launchPayload);
   final launchWidgetUri = await widgetBridge.consumeLaunchUri();
   if (launchWidgetUri != null) widgetNavigator.open(launchWidgetUri);
+  final launchShare = await shareBridge.consumeInitialShare();
+  if (launchShare != null) {
+    unawaited(router.push(Routes.share, extra: launchShare));
+  }
 }
 
 /// Licenças OFL das fontes empacotadas (aparecem em "Licenças" do app).

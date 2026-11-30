@@ -594,7 +594,7 @@ class _SubtasksState extends ConsumerState<_Subtasks> {
   }
 }
 
-/// Sequência atual e últimas conclusões de uma rotina.
+/// Sequência atual e acesso ao histórico completo de uma rotina.
 class _RoutineHistory extends ConsumerWidget {
   const _RoutineHistory({
     required this.taskId,
@@ -606,12 +606,11 @@ class _RoutineHistory extends ConsumerWidget {
   final RecurrenceRule rule;
   final DateTime today;
 
-  static const _shown = 10;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final lang = context.lang;
+    final space = context.space;
+    final palette = context.palette;
     final completions =
         ref.watch(completionsProvider(taskId)).value ?? const [];
     final doneList = [
@@ -620,7 +619,6 @@ class _RoutineHistory extends ConsumerWidget {
     ];
     final missedCount = completions.length - doneList.length;
     final theme = Theme.of(context);
-    final danger = context.palette.danger;
     final streak = routineStreak(
       rule,
       doneList.map((c) => c.occurrence),
@@ -660,45 +658,67 @@ class _RoutineHistory extends ConsumerWidget {
           title: Text(streakText),
           subtitle: Text(doneSummary),
         ),
-        if (completions.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                for (final c in completions.take(_shown))
-                  if (c.status == OccurrenceStatus.naoConcluida)
-                    Tooltip(
-                      message: l10n.routineMarkAsDone,
-                      child: ActionChip(
-                        backgroundColor: danger.tint,
-                        avatar: Icon(
-                          AppIcons.close,
-                          size: 16,
-                          color: danger.strong,
-                        ),
-                        label: Text(
-                          formatDate(c.occurrence, today, lang: lang),
-                          style: TextStyle(color: danger.onTint),
-                        ),
-                        onPressed: () => ref
-                            .read(tasksRepositoryProvider)
-                            .setCompletionStatus(
-                              c.id,
-                              OccurrenceStatus.concluida,
-                            ),
-                      ),
-                    )
-                  else
-                    Chip(
-                      avatar: const Icon(AppIcons.check, size: 16),
-                      label: Text(formatDate(c.occurrence, today, lang: lang)),
-                    ),
-              ],
-            ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(space.page, space.xs, space.page, 0),
+          child: Wrap(
+            spacing: space.sm,
+            runSpacing: space.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              FilledButton.tonalIcon(
+                onPressed: () => context.push(Routes.taskHistory(taskId)),
+                icon: const Icon(AppIcons.history, size: AppIconSize.standard),
+                label: Text(l10n.routineViewHistory),
+              ),
+              _HistoryCountBadge(
+                icon: AppIcons.check,
+                label: l10n.routineDoneCount(doneList.length),
+                tones: palette.success,
+              ),
+              _HistoryCountBadge(
+                icon: AppIcons.close,
+                label: l10n.routineMissedCount(missedCount),
+                tones: palette.danger,
+              ),
+            ],
           ),
+        ),
       ],
+    );
+  }
+}
+
+class _HistoryCountBadge extends StatelessWidget {
+  const _HistoryCountBadge({
+    required this.icon,
+    required this.label,
+    required this.tones,
+  });
+
+  final IconData icon;
+  final String label;
+  final Tones tones;
+
+  @override
+  Widget build(BuildContext context) {
+    final space = context.space;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: space.sm, vertical: space.xs),
+      decoration: BoxDecoration(
+        color: tones.tint,
+        borderRadius: context.radius.pillAll,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: AppIconSize.meta, color: tones.strong),
+          SizedBox(width: space.xs),
+          Text(
+            label,
+            style: context.text.labelMedium?.copyWith(color: tones.onTint),
+          ),
+        ],
+      ),
     );
   }
 }

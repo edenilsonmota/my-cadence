@@ -1473,5 +1473,82 @@
         "type": "int"
       }
     }
-  }
+  },
+  "routineViewHistory": "Ver histórico",
+  "routineDoneCount": "{count, plural, =1{1 concluída} other{{count} concluídas}}",
+  "@routineDoneCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routineHistorySearchHint": "Buscar por dia (ex.: 26/11 ou qui)",
+  "routineHistoryPickDate": "Filtrar por data",
+  "routineHistoryFilterAll": "Todos ({count})",
+  "@routineHistoryFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routineHistoryFilterDone": "Concluídas ({count})",
+  "@routineHistoryFilterDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routineHistoryFilterMissed": "Não concluídas ({count})",
+  "@routineHistoryFilterMissed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routineHistoryEmpty": "Nenhuma ocorrência registrada ainda.",
+  "routineHistoryNoMatches": "Nenhum dia encontrado para esse filtro.",
+  "routineStatusDone": "Concluída",
+  "routineStatusMissed": "Não concluída",
+  "routineMarkAsMissed": "Marcar como não concluída",
+  "shareReceiveTitle": "Salvar no Cadence",
+  "shareTargetTask": "Tarefa",
+  "shareTargetCard": "Card",
+  "shareTargetNote": "Nota",
+  "shareSavedTask": "Tarefa salva.",
+  "shareSavedCard": "Card salvo.",
+  "shareSavedNote": "Página salva no book.",
+  "shareDefaultBook": "Notas rápidas",
+  "shareSwapSides": "Inverter frente e verso",
+  "shareNoteContent": "Conteúdo",
+  "reviewPracticeTitle": "Prática livre",
+  "reviewPracticeButton": "Praticar",
+  "reviewPracticeBanner": "Sem alterar o agendamento",
+  "reviewReversedBadge": "Verso → Frente",
+  "reviewToggleReversed": "Inverter frente e verso",
+  "reviewPracticeNormal": "Frente → Verso",
+  "reviewPracticeNormalHint": "Estude todos os cards sem alterar o FSRS.",
+  "reviewPracticeReversed": "Invertido (Verso → Frente)",
+  "reviewPracticeReversedHint": "Começa pelo verso — ideal para idiomas.",
+  "reviewPracticeAgain": "Repetir depois",
+  "reviewPracticeNext": "Acertei",
+  "reviewPracticeEmpty": "Nenhum card ativo para praticar.",
+  "reviewPracticeRestart": "Praticar novamente",
+  "settingsDailyGoals": "Metas diárias",
+  "settingsDailyFocusGoal": "Meta de foco (min/dia)",
+  "settingsDailyReviewGoal": "Meta de revisões (cards/dia)",
+  "settingsDailyGoalOff": "Desativada",
+  "settingsDailyReviewGoalValue": "{count} cards/dia",
+  "@settingsDailyReviewGoalValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyGoalFocusToday": "Foco hoje",
+  "dailyGoalReviewsToday": "Revisões hoje"
 }

@@ -17,7 +17,10 @@ import '../features/search/search_page.dart';
 import '../features/settings/alarm_diagnostics_page.dart';
 import '../features/settings/nav_bar_settings_page.dart';
 import '../features/settings/settings_page.dart';
+import '../features/share/share_payload.dart';
+import '../features/share/share_receive_page.dart';
 import '../features/stats/stats_page.dart';
+import '../features/tasks/routine_history_page.dart';
 import '../features/tasks/tags_page.dart';
 import '../features/tasks/task_draft.dart';
 import '../features/tasks/task_form_page.dart';
@@ -45,6 +48,7 @@ abstract final class Routes {
   /// Catálogo de componentes (só em debug).
   static const devComponents = '/dev/componentes';
   static const search = '/busca';
+  static const share = '/compartilhar';
   static const weekReview = '/semana';
   static const tags = '/tags';
   static const trash = '/lixeira';
@@ -52,12 +56,23 @@ abstract final class Routes {
   /// Hub da tarefa (também alvo dos deep links das notificações).
   static String task(String id) => '/tarefa/$id';
   static String editTask(String id) => '/tarefa/$id/editar';
+  static String taskHistory(String id) => '/tarefa/$id/historico';
 
   /// Telas de revisão, cards, pomodoro e books.
   static String reviewTask(String taskId) => reviewSession(taskId: taskId);
-  static String reviewSession({String? deckId, String? taskId}) => Uri(
+  static String reviewSession({
+    String? deckId,
+    String? taskId,
+    bool practice = false,
+    bool reversed = false,
+  }) => Uri(
     path: '/revisao',
-    queryParameters: {'deck': ?deckId, 'tarefa': ?taskId},
+    queryParameters: {
+      'deck': ?deckId,
+      'tarefa': ?taskId,
+      if (practice) 'pratica': '1',
+      if (reversed) 'invertido': '1',
+    },
   ).toString();
 
   /// Lista de cards (todos, ou de um deck).
@@ -175,11 +190,23 @@ GoRouter buildRouter({String initialLocation = Routes.today}) {
         builder: (_, _) => const SearchPage(),
       ),
       GoRoute(
+        path: Routes.share,
+        parentNavigatorKey: rootKey,
+        builder: (_, state) {
+          final payload = state.extra is SharedTextPayload
+              ? state.extra! as SharedTextPayload
+              : const SharedTextPayload(text: '');
+          return ShareReceivePage(payload: payload);
+        },
+      ),
+      GoRoute(
         path: '/revisao',
         parentNavigatorKey: rootKey,
         builder: (_, state) => ReviewSessionPage(
           deckId: state.uri.queryParameters['deck'],
           taskId: state.uri.queryParameters['tarefa'],
+          practice: state.uri.queryParameters['pratica'] == '1',
+          reversed: state.uri.queryParameters['invertido'] == '1',
         ),
       ),
       GoRoute(
@@ -234,6 +261,12 @@ GoRouter buildRouter({String initialLocation = Routes.today}) {
             parentNavigatorKey: rootKey,
             builder: (_, state) =>
                 TaskFormPage(taskId: state.pathParameters['id']),
+          ),
+          GoRoute(
+            path: 'historico',
+            parentNavigatorKey: rootKey,
+            builder: (_, state) =>
+                RoutineHistoryPage(taskId: state.pathParameters['id']!),
           ),
         ],
       ),

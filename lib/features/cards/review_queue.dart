@@ -141,3 +141,17 @@ bool _matchesFilter(Flashcard card, CardListFilter filter, DateTime now) =>
       CardListFilter.newCards => !card.suspended && isNewCard(card),
       CardListFilter.suspended => card.suspended,
     };
+
+/// Fila para prática livre (sem mexer no FSRS): inclui todos os cards ativos
+/// (não suspensos), independente do vencimento.
+List<Flashcard> buildPracticeQueue(Iterable<Flashcard> cards) {
+  final active = [
+    for (final c in cards)
+      if (!c.suspended) c,
+  ];
+  active.sort((a, b) {
+    final byDue = a.due.compareTo(b.due);
+    return byDue != 0 ? byDue : a.id.compareTo(b.id);
+  });
+  return active;
+}

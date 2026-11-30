@@ -16,6 +16,7 @@ import '../../shared/widgets/share_row.dart';
 import '../../shared/widgets/tab_scaffold.dart';
 import '../tasks/hub/hub_stats.dart' show formatDuration;
 import '../tasks/task_providers.dart';
+import 'daily_goals_strip.dart';
 import 'stats_logic.dart';
 import 'stats_providers.dart';
 
@@ -35,6 +36,7 @@ class StatsPage extends ConsumerWidget {
           32 + MediaQuery.paddingOf(context).bottom,
         ),
         children: const [
+          DailyGoalsStrip(padding: EdgeInsets.only(top: 8)),
           _FocusSection(),
           _FocusBySection(),
           _EstimateSection(),

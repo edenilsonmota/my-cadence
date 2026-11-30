@@ -2558,4 +2558,148 @@ class AppLocalizationsEn extends AppLocalizations {
   String statsRoutineSummary(int done, int missed, int rate, int weeks) {
     return '$done completed · $missed missed ($rate%) in the last $weeks weeks';
   }
+
+  @override
+  String get routineViewHistory => 'View history';
+
+  @override
+  String routineDoneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count completed',
+      one: '1 completed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routineHistorySearchHint => 'Search by day (e.g. 11/26 or Thu)';
+
+  @override
+  String get routineHistoryPickDate => 'Filter by date';
+
+  @override
+  String routineHistoryFilterAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String routineHistoryFilterDone(int count) {
+    return 'Completed ($count)';
+  }
+
+  @override
+  String routineHistoryFilterMissed(int count) {
+    return 'Missed ($count)';
+  }
+
+  @override
+  String get routineHistoryEmpty => 'No occurrences logged yet.';
+
+  @override
+  String get routineHistoryNoMatches => 'No days match this filter.';
+
+  @override
+  String get routineStatusDone => 'Completed';
+
+  @override
+  String get routineStatusMissed => 'Not completed';
+
+  @override
+  String get routineMarkAsMissed => 'Mark as not completed';
+
+  @override
+  String get shareReceiveTitle => 'Save to Cadence';
+
+  @override
+  String get shareTargetTask => 'Task';
+
+  @override
+  String get shareTargetCard => 'Card';
+
+  @override
+  String get shareTargetNote => 'Note';
+
+  @override
+  String get shareSavedTask => 'Task saved.';
+
+  @override
+  String get shareSavedCard => 'Card saved.';
+
+  @override
+  String get shareSavedNote => 'Page saved to book.';
+
+  @override
+  String get shareDefaultBook => 'Quick notes';
+
+  @override
+  String get shareSwapSides => 'Swap front and back';
+
+  @override
+  String get shareNoteContent => 'Content';
+
+  @override
+  String get reviewPracticeTitle => 'Free practice';
+
+  @override
+  String get reviewPracticeButton => 'Practice';
+
+  @override
+  String get reviewPracticeBanner => 'Doesn\'t affect schedule';
+
+  @override
+  String get reviewReversedBadge => 'Back → Front';
+
+  @override
+  String get reviewToggleReversed => 'Flip front and back';
+
+  @override
+  String get reviewPracticeNormal => 'Front → Back';
+
+  @override
+  String get reviewPracticeNormalHint =>
+      'Study all cards without affecting FSRS.';
+
+  @override
+  String get reviewPracticeReversed => 'Reversed (Back → Front)';
+
+  @override
+  String get reviewPracticeReversedHint =>
+      'Starts from the back — great for languages.';
+
+  @override
+  String get reviewPracticeAgain => 'Repeat later';
+
+  @override
+  String get reviewPracticeNext => 'Got it';
+
+  @override
+  String get reviewPracticeEmpty => 'No active cards to practice.';
+
+  @override
+  String get reviewPracticeRestart => 'Practice again';
+
+  @override
+  String get settingsDailyGoals => 'Daily goals';
+
+  @override
+  String get settingsDailyFocusGoal => 'Focus goal (min/day)';
+
+  @override
+  String get settingsDailyReviewGoal => 'Review goal (cards/day)';
+
+  @override
+  String get settingsDailyGoalOff => 'Off';
+
+  @override
+  String settingsDailyReviewGoalValue(int count) {
+    return '$count cards/day';
+  }
+
+  @override
+  String get dailyGoalFocusToday => 'Focus today';
+
+  @override
+  String get dailyGoalReviewsToday => 'Reviews today';
 }

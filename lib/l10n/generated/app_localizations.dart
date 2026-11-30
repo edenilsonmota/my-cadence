@@ -4401,6 +4401,258 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{done} concluídas · {missed} não concluídas ({rate}%) nas últimas {weeks} semanas'**
   String statsRoutineSummary(int done, int missed, int rate, int weeks);
+
+  /// No description provided for @routineViewHistory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver histórico'**
+  String get routineViewHistory;
+
+  /// No description provided for @routineDoneCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 concluída} other{{count} concluídas}}'**
+  String routineDoneCount(int count);
+
+  /// No description provided for @routineHistorySearchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscar por dia (ex.: 26/11 ou qui)'**
+  String get routineHistorySearchHint;
+
+  /// No description provided for @routineHistoryPickDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Filtrar por data'**
+  String get routineHistoryPickDate;
+
+  /// No description provided for @routineHistoryFilterAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos ({count})'**
+  String routineHistoryFilterAll(int count);
+
+  /// No description provided for @routineHistoryFilterDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluídas ({count})'**
+  String routineHistoryFilterDone(int count);
+
+  /// No description provided for @routineHistoryFilterMissed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não concluídas ({count})'**
+  String routineHistoryFilterMissed(int count);
+
+  /// No description provided for @routineHistoryEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma ocorrência registrada ainda.'**
+  String get routineHistoryEmpty;
+
+  /// No description provided for @routineHistoryNoMatches.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum dia encontrado para esse filtro.'**
+  String get routineHistoryNoMatches;
+
+  /// No description provided for @routineStatusDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Concluída'**
+  String get routineStatusDone;
+
+  /// No description provided for @routineStatusMissed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não concluída'**
+  String get routineStatusMissed;
+
+  /// No description provided for @routineMarkAsMissed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcar como não concluída'**
+  String get routineMarkAsMissed;
+
+  /// No description provided for @shareReceiveTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Salvar no Cadence'**
+  String get shareReceiveTitle;
+
+  /// No description provided for @shareTargetTask.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tarefa'**
+  String get shareTargetTask;
+
+  /// No description provided for @shareTargetCard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Card'**
+  String get shareTargetCard;
+
+  /// No description provided for @shareTargetNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nota'**
+  String get shareTargetNote;
+
+  /// No description provided for @shareSavedTask.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tarefa salva.'**
+  String get shareSavedTask;
+
+  /// No description provided for @shareSavedCard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Card salvo.'**
+  String get shareSavedCard;
+
+  /// No description provided for @shareSavedNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Página salva no book.'**
+  String get shareSavedNote;
+
+  /// No description provided for @shareDefaultBook.
+  ///
+  /// In pt, this message translates to:
+  /// **'Notas rápidas'**
+  String get shareDefaultBook;
+
+  /// No description provided for @shareSwapSides.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inverter frente e verso'**
+  String get shareSwapSides;
+
+  /// No description provided for @shareNoteContent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conteúdo'**
+  String get shareNoteContent;
+
+  /// No description provided for @reviewPracticeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Prática livre'**
+  String get reviewPracticeTitle;
+
+  /// No description provided for @reviewPracticeButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Praticar'**
+  String get reviewPracticeButton;
+
+  /// No description provided for @reviewPracticeBanner.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem alterar o agendamento'**
+  String get reviewPracticeBanner;
+
+  /// No description provided for @reviewReversedBadge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verso → Frente'**
+  String get reviewReversedBadge;
+
+  /// No description provided for @reviewToggleReversed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inverter frente e verso'**
+  String get reviewToggleReversed;
+
+  /// No description provided for @reviewPracticeNormal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Frente → Verso'**
+  String get reviewPracticeNormal;
+
+  /// No description provided for @reviewPracticeNormalHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estude todos os cards sem alterar o FSRS.'**
+  String get reviewPracticeNormalHint;
+
+  /// No description provided for @reviewPracticeReversed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Invertido (Verso → Frente)'**
+  String get reviewPracticeReversed;
+
+  /// No description provided for @reviewPracticeReversedHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Começa pelo verso — ideal para idiomas.'**
+  String get reviewPracticeReversedHint;
+
+  /// No description provided for @reviewPracticeAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Repetir depois'**
+  String get reviewPracticeAgain;
+
+  /// No description provided for @reviewPracticeNext.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acertei'**
+  String get reviewPracticeNext;
+
+  /// No description provided for @reviewPracticeEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum card ativo para praticar.'**
+  String get reviewPracticeEmpty;
+
+  /// No description provided for @reviewPracticeRestart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Praticar novamente'**
+  String get reviewPracticeRestart;
+
+  /// No description provided for @settingsDailyGoals.
+  ///
+  /// In pt, this message translates to:
+  /// **'Metas diárias'**
+  String get settingsDailyGoals;
+
+  /// No description provided for @settingsDailyFocusGoal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meta de foco (min/dia)'**
+  String get settingsDailyFocusGoal;
+
+  /// No description provided for @settingsDailyReviewGoal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meta de revisões (cards/dia)'**
+  String get settingsDailyReviewGoal;
+
+  /// No description provided for @settingsDailyGoalOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desativada'**
+  String get settingsDailyGoalOff;
+
+  /// No description provided for @settingsDailyReviewGoalValue.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} cards/dia'**
+  String settingsDailyReviewGoalValue(int count);
+
+  /// No description provided for @dailyGoalFocusToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foco hoje'**
+  String get dailyGoalFocusToday;
+
+  /// No description provided for @dailyGoalReviewsToday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Revisões hoje'**
+  String get dailyGoalReviewsToday;
 }
 
 class _AppLocalizationsDelegate

@@ -24,4 +24,71 @@ void main() {
     expect(addDays(DateTime(2026, 12, 31, 8), 1), DateTime(2027, 1, 1, 8));
     expect(addDays(DateTime(2026, 3, 1, 8), -1), DateTime(2026, 2, 28, 8));
   });
+
+  test('formatTaskSchedule exibe intervalo início – fim quando há hora', () {
+    expect(
+      formatTaskSchedule(
+        startAt: DateTime(2026, 11, 23, 9),
+        dueAt: DateTime(2026, 11, 23, 10, 30),
+        hasTime: true,
+        today: now,
+      ),
+      'Hoje, 09:00 – 10:30',
+    );
+    expect(
+      formatTaskSchedule(
+        startAt: DateTime(2026, 11, 24, 8),
+        dueAt: DateTime(2026, 11, 24, 9),
+        hasTime: true,
+        today: now,
+        lang: 'en',
+      ),
+      'Tomorrow, 08:00 – 09:00',
+    );
+    expect(
+      formatTaskSchedule(
+        startAt: DateTime(2026, 11, 23, 9),
+        dueAt: DateTime(2026, 11, 24, 18),
+        hasTime: true,
+        today: now,
+      ),
+      'Hoje, 09:00 – Amanhã, 18:00',
+    );
+    expect(
+      formatTaskSchedule(
+        startAt: DateTime(2026, 11, 23, 9),
+        dueAt: DateTime(2026, 11, 23, 9),
+        hasTime: true,
+        today: now,
+      ),
+      'Hoje, 09:00',
+    );
+    expect(
+      formatTaskSchedule(
+        startAt: null,
+        dueAt: DateTime(2026, 11, 23, 14, 5),
+        hasTime: true,
+        today: now,
+      ),
+      'Hoje, 14:05',
+    );
+    expect(
+      formatTaskSchedule(
+        startAt: DateTime(2026, 11, 23, 9),
+        dueAt: DateTime(2026, 11, 23, 10),
+        hasTime: false,
+        today: now,
+      ),
+      'Hoje',
+    );
+    expect(
+      formatTaskSchedule(
+        startAt: null,
+        dueAt: null,
+        hasTime: false,
+        today: now,
+      ),
+      isNull,
+    );
+  });
 }

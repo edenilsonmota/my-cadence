@@ -17,16 +17,20 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var widgetChannel: MethodChannel? = null
     private var pendingWidgetUri: String? = null
+    private var shareChannel: MethodChannel? = null
+    private var pendingShare: Map<String, String?>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         captureWidgetIntent(intent)
+        captureShareIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         captureWidgetIntent(intent)
+        captureShareIntent(intent)
     }
 
     private fun captureWidgetIntent(intent: Intent?) {
@@ -37,6 +41,27 @@ class MainActivity : FlutterActivity() {
             ch.invokeMethod("onWidgetUri", uri)
         } else {
             pendingWidgetUri = uri
+        }
+    }
+
+    private fun captureShareIntent(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_SEND) return
+        val mime = intent.type ?: return
+        if (!mime.startsWith("text/")) return
+        val text = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()
+        if (text.isNullOrEmpty()) return
+        val subject = intent.getStringExtra(Intent.EXTRA_SUBJECT)?.trim()
+        intent.removeExtra(Intent.EXTRA_TEXT)
+        intent.removeExtra(Intent.EXTRA_SUBJECT)
+        val payload = mapOf<String, String?>(
+            "text" to text,
+            "subject" to subject?.ifEmpty { null },
+        )
+        val ch = shareChannel
+        if (ch != null) {
+            ch.invokeMethod("onSharedText", payload)
+        } else {
+            pendingShare = payload
         }
     }
 
@@ -92,6 +117,22 @@ class MainActivity : FlutterActivity() {
                     val uri = pendingWidgetUri
                     pendingWidgetUri = null
                     result.success(uri)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        val share = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.nextinfor.mycadence/share_intent",
+        )
+        shareChannel = share
+        share.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "consumeInitialShare" -> {
+                    val payload = pendingShare
+                    pendingShare = null
+                    result.success(payload)
                 }
                 else -> result.notImplemented()
             }

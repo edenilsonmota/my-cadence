@@ -130,6 +130,10 @@ String two(int n) => n.toString().padLeft(2, '0');
 /// "14:05".
 String formatTime(DateTime d) => '${two(d.hour)}:${two(d.minute)}';
 
+/// "09:00 – 10:00".
+String formatTimeRange(DateTime start, DateTime end) =>
+    '${formatTime(start)} – ${formatTime(end)}';
+
 /// "seg, 24 nov" / "Mon, Nov 24" / "lun, 24 nov" (com o ano só se diferente).
 String formatDate(DateTime d, DateTime now, {String lang = 'pt'}) {
   final wd = weekdaysShortFor(lang)[d.weekday - 1];
@@ -160,4 +164,36 @@ String formatRelative(
     _ => formatDate(d, now, lang: lang),
   };
   return withTime ? '$label, ${formatTime(d)}' : label;
+}
+
+/// Rótulo de agenda de uma tarefa: quando tem hora marcada e tanto [startAt]
+/// quanto [dueAt] estão preenchidos com horários distintos, exibe o intervalo
+/// (`Hoje, 09:00 – 10:00` no mesmo dia, ou `Hoje, 09:00 – Amanhã, 18:00` em
+/// dias diferentes). Nos demais casos cai em [formatRelative].
+String? formatTaskSchedule({
+  required DateTime? startAt,
+  required DateTime? dueAt,
+  required bool hasTime,
+  required DateTime today,
+  String lang = 'pt',
+}) {
+  if (dueAt == null && startAt == null) return null;
+  if (!hasTime) {
+    return formatRelative(dueAt ?? startAt!, today, lang: lang);
+  }
+  if (startAt != null && dueAt != null && !startAt.isAtSameMomentAs(dueAt)) {
+    if (isSameDay(startAt, dueAt)) {
+      final day = formatRelative(dueAt, today, lang: lang);
+      return '$day, ${formatTimeRange(startAt, dueAt)}';
+    }
+    final startLabel = formatRelative(
+      startAt,
+      today,
+      withTime: true,
+      lang: lang,
+    );
+    final dueLabel = formatRelative(dueAt, today, withTime: true, lang: lang);
+    return '$startLabel – $dueLabel';
+  }
+  return formatRelative(dueAt ?? startAt!, today, withTime: true, lang: lang);
 }

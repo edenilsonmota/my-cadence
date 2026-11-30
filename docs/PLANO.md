@@ -406,6 +406,11 @@ A 16.1 saiu sozinha (1.4.0); da 16.2 à 16.8 saíram juntas (1.5.0).
   corrigir retroativamente), no hub da tarefa, nas métricas e na revisão da semana.
 - **Adiar (soneca) só em alarmes com hora:** botão *Adiar* no hub da tarefa e ações *Adiar 10 min / 1 h* na
   notificação aparecem apenas quando a tarefa tem hora definida e lembrete em modo **Alarme**.
+- **Histórico completo de rotinas:** botão **Ver histórico** no hub ao lado dos contadores de concluídas e não
+  concluídas, abrindo a lista completa com busca por dia/data, filtros por status e alternância direta
+  (*concluída* ↔ *não concluída*) para corrigir qualquer dia.
+- **Intervalo de horário (`início – fim`) nas listas e widgets:** tarefas com hora de início e prazo exibem
+  `Hoje, 09:00 – 10:00` nas listas (Hoje/Tarefas) e `09:00 – 10:00` nos widgets **Hoje** e **Mês + Hoje**.
 - **Editar e suspender card durante a revisão:** menu `⋮` no topo da sessão de revisão para corrigir ou suspender
   o card atual sem sair da fila (com desfazer ao suspender).
 - **Busca e filtro dentro do deck:** busca por frente/verso e filtros rápidos (*Todos*, *Vencidos*, *Novos*,
@@ -414,16 +419,21 @@ A 16.1 saiu sozinha (1.4.0); da 16.2 à 16.8 saíram juntas (1.5.0).
 - **Lixeira (menu lateral):** listar itens excluídos (tarefas, decks, cards, books, páginas e tags) e restaurar
   em um toque.
 
-### Etapa 19: Próximas evoluções e arrumação de casa (a fazer)
-- **Compartilhar de outros apps no Android (`ACTION_SEND`):** receber texto/link de outros apps (navegador,
-  WhatsApp, leitor) para criar rapidamente uma **tarefa**, um **flashcard** ou uma **nota num book**.
-- **Modo "Praticar livre / Invertido" nos flashcards:** revisar um deck sem alterar o agendamento FSRS (ex.:
-  antes de uma aula/prova) e com opção de inverter *verso → frente* para idiomas.
-- **Meta diária de foco (ou revisões):** meta configurável com progresso discreto em Hoje e nas Métricas.
-- **Widget "Semanal" e de pomodoro *(opcional)*:** retomar a Etapa 15.2 caso faça falta além de Hoje, Mês e Mês + Hoje.
-- **Arrumação de casa:** atualizar [README.md](../README.md) e `docs/screenshots/` com os recursos recentes
-  (widgets, TTS, revisão semanal, modelos, tags, Lixeira, idiomas e Lights out) e conferir no celular as
-  pendências de testes de alarme anotadas na Etapa 13 (após reboot, lembrete no início e hora de dia inteiro).
+### Etapa 19: Próximas evoluções e arrumação de casa (feito — pendências opcionais/no aparelho abaixo)
+- **Compartilhar de outros apps no Android (`ACTION_SEND`) — feito (1.8.0):** receber texto/link de outros apps
+  (navegador, WhatsApp, leitor) na tela *Salvar no Cadence* para criar rapidamente uma **tarefa**, um
+  **flashcard** ou uma **nota num book**.
+- **Modo "Praticar livre / Invertido" nos flashcards — feito (1.8.0):** revisar qualquer deck sem alterar o
+  agendamento FSRS (com *Repetir depois*, *Acertei* e *Desfazer*), opção de iniciar invertido (*Verso → Frente*)
+  e alternar frente/verso pelo menu `⋮` durante a sessão.
+- **Meta diária de foco e revisões — feito (1.8.0):** metas configuráveis em *Ajustes → Metas diárias* (foco em
+  min/dia e revisões em cards/dia, sincronizadas no banco) com faixa discreta de progresso em **Hoje** e nas
+  **Métricas**.
+- **README atualizado — feito (1.8.0):** [README.md](../README.md) atualizado com todos os recursos recentes.
+- **Pendências opcionais / no aparelho:**
+  - **Widget "Semanal" e de pomodoro *(opcional)*:** retomar a Etapa 15.2 caso faça falta além de Hoje, Mês e Mês + Hoje.
+  - **Screenshots e testes no aparelho:** atualizar `docs/screenshots/` com capturas novas no celular e conferir as
+    pendências de testes de alarme anotadas na Etapa 13 (após reboot, lembrete no início e hora de dia inteiro).
 
 ---
 

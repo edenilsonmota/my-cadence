@@ -87,6 +87,52 @@ class _CardsListPageState extends ConsumerState<CardsListPage> {
     });
   }
 
+  Future<void> _openPracticeSheet(BuildContext context, String? deckId) async {
+    final l10n = context.l10n;
+    final reversed = await showModalBottomSheet<bool>(
+      useRootNavigator: true,
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                ctx.space.page,
+                0,
+                ctx.space.page,
+                ctx.space.xs,
+              ),
+              child: Text(
+                l10n.reviewPracticeTitle,
+                style: ctx.text.titleMedium,
+              ),
+            ),
+            ListTile(
+              leading: const Icon(AppIcons.play),
+              title: Text(l10n.reviewPracticeNormal),
+              subtitle: Text(l10n.reviewPracticeNormalHint),
+              onTap: () => Navigator.of(ctx).pop(false),
+            ),
+            ListTile(
+              leading: const Icon(AppIcons.cardBack),
+              title: Text(l10n.reviewPracticeReversed),
+              subtitle: Text(l10n.reviewPracticeReversedHint),
+              onTap: () => Navigator.of(ctx).pop(true),
+            ),
+            SizedBox(height: ctx.space.sm),
+          ],
+        ),
+      ),
+    );
+    if (reversed == null || !context.mounted) return;
+    await context.push(
+      Routes.reviewSession(deckId: deckId, practice: true, reversed: reversed),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -212,11 +258,14 @@ class _CardsListPageState extends ConsumerState<CardsListPage> {
             query: _query.text,
             filter: _filter,
           );
+          final activeCount = cards.where((c) => !c.suspended).length;
           final space = context.space;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (due > 0 && !_searching && _filter == CardListFilter.all)
+              if (activeCount > 0 &&
+                  !_searching &&
+                  _filter == CardListFilter.all)
                 Padding(
                   padding: EdgeInsets.fromLTRB(
                     space.lg,
@@ -224,11 +273,27 @@ class _CardsListPageState extends ConsumerState<CardsListPage> {
                     space.lg,
                     space.xs,
                   ),
-                  child: FilledButton.tonalIcon(
-                    icon: const Icon(AppIcons.play),
-                    label: Text(l10n.cardsReviewCount(due)),
-                    onPressed: () =>
-                        context.push(Routes.reviewSession(deckId: deckId)),
+                  child: Wrap(
+                    spacing: space.sm,
+                    runSpacing: space.sm,
+                    children: [
+                      if (due > 0)
+                        FilledButton.tonalIcon(
+                          icon: const Icon(AppIcons.play),
+                          label: Text(l10n.cardsReviewCount(due)),
+                          onPressed: () => context.push(
+                            Routes.reviewSession(deckId: deckId),
+                          ),
+                        ),
+                      OutlinedButton.icon(
+                        icon: const Icon(
+                          AppIcons.cardBack,
+                          size: AppIconSize.standard,
+                        ),
+                        label: Text(l10n.reviewPracticeButton),
+                        onPressed: () => _openPracticeSheet(context, deckId),
+                      ),
+                    ],
                   ),
                 ),
               SingleChildScrollView(

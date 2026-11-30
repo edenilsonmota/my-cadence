@@ -109,6 +109,79 @@ void main() {
       expect(snap.todayDateLabel, 'Ter, 24 nov');
     });
 
+    test(
+      'exibe intervalo início – fim no widget Hoje quando ambos têm hora',
+      () {
+        final ranged = makeTask(
+          'ranged',
+          title: 'Reunião',
+          dueAt: DateTime(2026, 11, 24, 10, 30),
+          hasTime: true,
+        ).copyWith(startAt: Value(DateTime(2026, 11, 24, 9)));
+        final overdueRanged = makeTask(
+          'overdue-ranged',
+          title: 'Estudo',
+          dueAt: DateTime(2026, 11, 23, 19),
+          hasTime: true,
+        ).copyWith(startAt: Value(DateTime(2026, 11, 23, 18)));
+        final singleTimed = makeTask(
+          'single',
+          title: 'Ligar',
+          dueAt: DateTime(2026, 11, 24, 15, 30),
+          hasTime: true,
+        );
+
+        final snap = buildHomeWidgetSnapshot(
+          tasks: [ranged, overdueRanged, singleTimed],
+          tags: const [],
+          tagIdsByTask: const {},
+          today: today,
+          theme: const ThemeSettings(),
+          lang: 'pt',
+        );
+
+        final byId = {for (final item in snap.todayItems) item.id: item};
+        expect(byId['ranged']!.timeLabel, '09:00 – 10:30');
+        expect(byId['overdue-ranged']!.timeLabel, 'Ontem, 18:00 – 19:00');
+        expect(byId['single']!.timeLabel, '15:30');
+      },
+    );
+
+    test('exibe intervalo início – fim no widget Hoje quando ambos têm hora', () {
+      final ranged = makeTask(
+        'ranged',
+        title: 'Reunião',
+        dueAt: DateTime(2026, 11, 24, 10, 30),
+        hasTime: true,
+      ).copyWith(startAt: Value(DateTime(2026, 11, 24, 9)));
+      final overdueRanged = makeTask(
+        'overdue-ranged',
+        title: 'Estudo',
+        dueAt: DateTime(2026, 11, 23, 19),
+        hasTime: true,
+      ).copyWith(startAt: Value(DateTime(2026, 11, 23, 18)));
+      final singleTimed = makeTask(
+        'single',
+        title: 'Ligar',
+        dueAt: DateTime(2026, 11, 24, 15, 30),
+        hasTime: true,
+      );
+
+      final snap = buildHomeWidgetSnapshot(
+        tasks: [ranged, overdueRanged, singleTimed],
+        tags: const [],
+        tagIdsByTask: const {},
+        today: today,
+        theme: const ThemeSettings(),
+        lang: 'pt',
+      );
+
+      final byId = {for (final item in snap.todayItems) item.id: item};
+      expect(byId['ranged']!.timeLabel, '09:00 – 10:30');
+      expect(byId['overdue-ranged']!.timeLabel, 'Ontem, 18:00 – 19:00');
+      expect(byId['single']!.timeLabel, '15:30');
+    });
+
     test('herda cor da tag quando tarefa não tem cor própria', () {
       final tag = Tag(
         id: 'tag1',

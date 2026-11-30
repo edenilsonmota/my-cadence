@@ -14,11 +14,14 @@ import '../cards/cards_providers.dart';
 import '../cards/review_queue.dart';
 import '../pomodoro/pomodoro_controller.dart';
 import '../pomodoro/pomodoro_logic.dart';
+import '../stats/daily_goals.dart';
+import '../stats/daily_goals_providers.dart';
 import '../sync/presentation/backup_actions.dart';
 import '../tasks/alarm_diagnostics.dart';
 import '../tasks/alarms.dart';
 import '../tasks/daily_reminders.dart';
 import '../tasks/daily_reminders_providers.dart';
+import '../tasks/hub/hub_stats.dart' show formatDuration;
 import '../update/update_widgets.dart';
 
 final _allDayHourProvider = StreamProvider.autoDispose<String?>(
@@ -85,6 +88,7 @@ class SettingsPage extends ConsumerWidget {
     final daily =
         ref.watch(dailyReminderSettingsProvider).value ??
         const DailyReminderSettings();
+    final goals = ref.watch(dailyGoalsProvider).value ?? const DailyGoals();
     final diagnostics =
         ref.watch(alarmDiagnosticsProvider).value ?? AlarmDiagnostics.allGood;
     final repo = ref.read(settingsRepositoryProvider);
@@ -327,6 +331,39 @@ class SettingsPage extends ConsumerWidget {
                     setInt(DailyReminderSettings.keyReviewHour, v),
               ),
             ),
+          _Header(l10n.settingsDailyGoals),
+          ListTile(
+            title: Text(l10n.settingsDailyFocusGoal),
+            subtitle: Text(
+              goals.hasFocus
+                  ? formatDuration(Duration(minutes: goals.focusMinutes))
+                  : l10n.settingsDailyGoalOff,
+            ),
+            trailing: NumberStepper(
+              value: goals.focusMinutes,
+              min: 0,
+              max: DailyGoals.maxFocusMinutes,
+              step: 15,
+              semanticLabel: l10n.settingsDailyFocusGoal,
+              onChanged: (v) => setInt(DailyGoals.keyFocusMinutes, v),
+            ),
+          ),
+          ListTile(
+            title: Text(l10n.settingsDailyReviewGoal),
+            subtitle: Text(
+              goals.hasReviews
+                  ? l10n.settingsDailyReviewGoalValue(goals.reviews)
+                  : l10n.settingsDailyGoalOff,
+            ),
+            trailing: NumberStepper(
+              value: goals.reviews,
+              min: 0,
+              max: DailyGoals.maxReviews,
+              step: 5,
+              semanticLabel: l10n.settingsDailyReviewGoal,
+              onChanged: (v) => setInt(DailyGoals.keyReviews, v),
+            ),
+          ),
           _Header(l10n.settingsBackup),
           ListTile(
             leading: const Icon(AppIcons.export),

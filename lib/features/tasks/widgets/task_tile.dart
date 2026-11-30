@@ -159,16 +159,18 @@ class _TaskTileState extends ConsumerState<TaskTile> {
 
     final l10n = context.l10n;
     final lang = context.lang;
+    final scheduleLabel = formatTaskSchedule(
+      startAt: task.startAt,
+      dueAt: task.dueAt,
+      hasTime: task.hasTime,
+      today: widget.today,
+      lang: lang,
+    );
     final meta = <Widget>[
-      if (task.dueAt case final due?)
+      if (scheduleLabel != null)
         _Meta(
           icon: task.hasTime ? AppIcons.time : AppIcons.date,
-          text: formatRelative(
-            due,
-            widget.today,
-            withTime: task.hasTime,
-            lang: lang,
-          ),
+          text: scheduleLabel,
           color: overdue ? palette.danger.strong : null,
         ),
       if (task.recurrenceRule != null) const _Meta(icon: AppIcons.repeat),

@@ -20,13 +20,28 @@ import 'review_queue.dart';
 /// Uma revisão feita nesta sessão, para poder desfazer.
 typedef _Answered = ({String cardId, CardSchedule previous, String logId});
 
+/// Um passo na prática livre (em memória), para poder desfazer.
+typedef _PracticeStep = ({String cardId, bool repeated});
+
 /// Sessão de revisão de um escopo: tudo, um deck ([deckId]) ou uma tarefa
 /// com as subtarefas ([taskId]).
+///
+/// Com [practice] ligado, estuda todos os cards ativos do escopo sem alterar
+/// o agendamento FSRS. Com [reversed] ligado, exibe o verso como pergunta e a
+/// frente como resposta.
 class ReviewSessionPage extends ConsumerStatefulWidget {
-  const ReviewSessionPage({this.deckId, this.taskId, super.key});
+  const ReviewSessionPage({
+    this.deckId,
+    this.taskId,
+    this.practice = false,
+    this.reversed = false,
+    super.key,
+  });
 
   final String? deckId;
   final String? taskId;
+  final bool practice;
+  final bool reversed;
 
   @override
   ConsumerState<ReviewSessionPage> createState() => _ReviewSessionPageState();
@@ -37,6 +52,7 @@ class _ReviewSessionPageState extends ConsumerState<ReviewSessionPage> {
     deckId: widget.deckId,
     taskId: widget.taskId,
   );
+  late bool _reversed = widget.reversed;
 
   /// Card na tela (fica fixo até ser respondido, mesmo que a fila mude).
   String? _currentId;
@@ -57,7 +73,13 @@ class _ReviewSessionPageState extends ConsumerState<ReviewSessionPage> {
   String? _undoneId;
   bool _busy = false;
 
-  /// Card cuja frente já foi lida automaticamente.
+  // Estado em memória da prática livre (não grava no FSRS).
+  List<String>? _practiceOrder;
+  final List<_PracticeStep> _practiceHistory = [];
+  int _practiceCompleted = 0;
+  bool _practiceRevealed = false;
+
+  /// Card cuja face inicial já foi lida automaticamente.
   String? _autoSpokenId;
   late final CardSpeaker _speaker;
 
@@ -86,7 +108,7 @@ class _ReviewSessionPageState extends ConsumerState<ReviewSessionPage> {
 
   DateTime _now() => ref.read(clockProvider)();
 
-  void _reveal(Flashcard card) {
+  void _speakSide(Flashcard card, {required bool answer}) {
     final raw = ref.read(deckSpeechProvider(card.deckId));
     final speech = raw == null
         ? null
@@ -95,8 +117,20 @@ class _ReviewSessionPageState extends ConsumerState<ReviewSessionPage> {
             defaultRaw: raw.fallback,
             appLang: context.lang,
           );
-    if (speech != null && speech.auto && speech.back != null) {
-      _speaker.speak(card.back, speech.back!);
+    if (speech == null || !speech.auto) return;
+    final showBackFirst = _reversed;
+    final useBack = answer ? !showBackFirst : showBackFirst;
+    final lang = useBack ? speech.back : speech.front;
+    if (lang != null) {
+      _speaker.speak(useBack ? card.back : card.front, lang);
+    }
+  }
+
+  void _reveal(Flashcard card) {
+    _speakSide(card, answer: true);
+    if (widget.practice) {
+      setState(() => _practiceRevealed = true);
+      return;
     }
     final settings =
         ref.read(cardSettingsProvider).value ?? const CardSettings();
@@ -145,7 +179,60 @@ class _ReviewSessionPageState extends ConsumerState<ReviewSessionPage> {
     });
   }
 
+  void _practiceAdvance(Flashcard card, {required bool repeatLater}) {
+    final order = _practiceOrder;
+    if (order == null || order.isEmpty) return;
+    _speaker.stop();
+    setState(() {
+      order.remove(card.id);
+      if (repeatLater) {
+        order.add(card.id);
+      } else {
+        _practiceCompleted++;
+      }
+      _practiceHistory.add((cardId: card.id, repeated: repeatLater));
+      _practiceRevealed = false;
+      _currentId = null;
+      _autoSpokenId = null;
+    });
+  }
+
+  void _practiceUndo() {
+    final order = _practiceOrder;
+    if (order == null || _practiceHistory.isEmpty) return;
+    _speaker.stop();
+    final last = _practiceHistory.removeLast();
+    setState(() {
+      if (last.repeated) {
+        final idx = order.lastIndexOf(last.cardId);
+        if (idx >= 0) order.removeAt(idx);
+      } else if (_practiceCompleted > 0) {
+        _practiceCompleted--;
+      }
+      order.insert(0, last.cardId);
+      _practiceRevealed = false;
+      _currentId = last.cardId;
+      _autoSpokenId = null;
+    });
+  }
+
+  void _practiceRestart(List<Flashcard> scopeCards) {
+    _speaker.stop();
+    setState(() {
+      _practiceOrder = [for (final c in buildPracticeQueue(scopeCards)) c.id];
+      _practiceHistory.clear();
+      _practiceCompleted = 0;
+      _practiceRevealed = false;
+      _currentId = null;
+      _autoSpokenId = null;
+    });
+  }
+
   Future<void> _undo() async {
+    if (widget.practice) {
+      _practiceUndo();
+      return;
+    }
     if (_history.isEmpty || _busy) return;
     final last = _history.removeLast();
     setState(() => _busy = true);
@@ -184,6 +271,8 @@ class _ReviewSessionPageState extends ConsumerState<ReviewSessionPage> {
     if (!mounted) return;
     setState(() {
       if (_undoneId == card.id) _undoneId = null;
+      _practiceOrder?.remove(card.id);
+      _practiceRevealed = false;
       _currentId = null;
       _preview = null;
     });
@@ -200,13 +289,128 @@ class _ReviewSessionPageState extends ConsumerState<ReviewSessionPage> {
       );
   }
 
+  void _toggleReversed() {
+    _speaker.stop();
+    setState(() {
+      _reversed = !_reversed;
+      _autoSpokenId = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final queue = ref.watch(reviewQueueProvider(_scope));
-    final scopeCards = ref.watch(scopeCardsProvider(_scope)).value ?? const [];
+    final scopeCardsAsync = ref.watch(scopeCardsProvider(_scope));
+    final scopeCards = scopeCardsAsync.value ?? const <Flashcard>[];
+    final queue = widget.practice
+        ? null
+        : ref.watch(reviewQueueProvider(_scope));
     final now = ref.watch(reviewNowProvider);
-    final queueList = queue.value;
+
+    if (widget.practice) {
+      if (scopeCardsAsync.hasValue && _practiceOrder == null) {
+        _practiceOrder = [for (final c in buildPracticeQueue(scopeCards)) c.id];
+      }
+      final byId = {
+        for (final c in scopeCards)
+          if (!c.suspended) c.id: c,
+      };
+      final order = _practiceOrder;
+      order?.removeWhere((id) => !byId.containsKey(id));
+      final activeCard = order == null || order.isEmpty
+          ? null
+          : byId[order.first];
+      final canUndo = _practiceHistory.isNotEmpty;
+
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.reviewPracticeTitle),
+          actions: [
+            IconButton(
+              tooltip: l10n.reviewUndoLast,
+              icon: const Icon(AppIcons.undo),
+              onPressed: canUndo ? _undo : null,
+            ),
+            if (activeCard != null)
+              PopupMenuButton<String>(
+                tooltip: l10n.cardOptions,
+                onSelected: (v) => switch (v) {
+                  'inverter' => _toggleReversed(),
+                  'editar' => _editCurrentCard(activeCard),
+                  'suspender' => _suspendCurrentCard(activeCard),
+                  _ => null,
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'inverter',
+                    child: Text(l10n.reviewToggleReversed),
+                  ),
+                  PopupMenuItem(value: 'editar', child: Text(l10n.cardEdit)),
+                  PopupMenuItem(
+                    value: 'suspender',
+                    child: Text(l10n.cardSuspend),
+                  ),
+                ],
+              ),
+          ],
+        ),
+        body: scopeCardsAsync.when(
+          loading: () => const SkeletonList(),
+          error: (_, _) =>
+              EmptyState(icon: AppIcons.error, message: l10n.reviewLoadError),
+          data: (cards) {
+            final card = activeCard;
+            if (card == null) {
+              return _Done(
+                reviewed: _practiceCompleted,
+                nextSoon: null,
+                now: now,
+                practice: true,
+                onRestart: buildPracticeQueue(cards).isEmpty
+                    ? null
+                    : () => _practiceRestart(cards),
+              );
+            }
+            if (card.id != _currentId) {
+              _currentId = card.id;
+              _practiceRevealed = false;
+            }
+            final speech =
+                effectiveSpeech(ref, card.deckId, context.lang) ??
+                DeckSpeech.off;
+            final promptLang = _reversed ? speech.back : speech.front;
+            final promptText = _reversed ? card.back : card.front;
+            if (speech.auto &&
+                promptLang != null &&
+                _autoSpokenId != card.id &&
+                !_practiceRevealed) {
+              _autoSpokenId = card.id;
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => _speaker.speak(promptText, promptLang),
+              );
+            }
+            return _CardView(
+              card: card,
+              speech: speech,
+              reviewed: _practiceCompleted,
+              remaining: order!.length,
+              preview: null,
+              previewAt: now,
+              busy: false,
+              practice: true,
+              practiceRevealed: _practiceRevealed,
+              reversed: _reversed,
+              onReveal: () => _reveal(card),
+              onAnswer: (_) {},
+              onPracticeAgain: () => _practiceAdvance(card, repeatLater: true),
+              onPracticeNext: () => _practiceAdvance(card, repeatLater: false),
+            );
+          },
+        ),
+      );
+    }
+
+    final queueList = queue!.value;
     if (queueList != null) {
       // Esquece as cópias velhas assim que o banco devolve a nova.
       _justAnswered.removeWhere(
@@ -237,11 +441,16 @@ class _ReviewSessionPageState extends ConsumerState<ReviewSessionPage> {
             PopupMenuButton<String>(
               tooltip: l10n.cardOptions,
               onSelected: (v) => switch (v) {
+                'inverter' => _toggleReversed(),
                 'editar' => _editCurrentCard(activeCard),
                 'suspender' => _suspendCurrentCard(activeCard),
                 _ => null,
               },
               itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'inverter',
+                  child: Text(l10n.reviewToggleReversed),
+                ),
                 PopupMenuItem(value: 'editar', child: Text(l10n.cardEdit)),
                 PopupMenuItem(
                   value: 'suspender',
@@ -271,13 +480,15 @@ class _ReviewSessionPageState extends ConsumerState<ReviewSessionPage> {
           }
           final speech =
               effectiveSpeech(ref, card.deckId, context.lang) ?? DeckSpeech.off;
+          final promptLang = _reversed ? speech.back : speech.front;
+          final promptText = _reversed ? card.back : card.front;
           if (speech.auto &&
-              speech.front != null &&
+              promptLang != null &&
               _autoSpokenId != card.id &&
               _preview == null) {
             _autoSpokenId = card.id;
             WidgetsBinding.instance.addPostFrameCallback(
-              (_) => _speaker.speak(card.front, speech.front!),
+              (_) => _speaker.speak(promptText, promptLang),
             );
           }
           final remaining =
@@ -295,6 +506,7 @@ class _ReviewSessionPageState extends ConsumerState<ReviewSessionPage> {
             preview: _preview,
             previewAt: _previewAt ?? now,
             busy: _busy,
+            reversed: _reversed,
             onReveal: () => _reveal(card),
             onAnswer: (grade) => _answer(card, grade),
           );
@@ -315,6 +527,11 @@ class _CardView extends StatelessWidget {
     required this.busy,
     required this.onReveal,
     required this.onAnswer,
+    this.practice = false,
+    this.practiceRevealed = false,
+    this.reversed = false,
+    this.onPracticeAgain,
+    this.onPracticeNext,
   });
 
   final Flashcard card;
@@ -326,15 +543,42 @@ class _CardView extends StatelessWidget {
   final Map<Grade, CardSchedule>? preview;
   final DateTime previewAt;
   final bool busy;
+  final bool practice;
+  final bool practiceRevealed;
+  final bool reversed;
   final VoidCallback onReveal;
   final ValueChanged<Grade> onAnswer;
+  final VoidCallback? onPracticeAgain;
+  final VoidCallback? onPracticeNext;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final space = context.space;
-    final revealed = preview != null;
+    final revealed = practice ? practiceRevealed : preview != null;
+    final promptText = reversed ? card.back : card.front;
+    final answerText = reversed ? card.front : card.back;
+    final promptLang = reversed ? speech.back : speech.front;
+    final answerLang = reversed ? speech.front : speech.back;
+    final promptTooltip = reversed ? l10n.speakBack : l10n.speakFront;
+    final promptSlowTooltip = reversed
+        ? l10n.speakBackSlow
+        : l10n.speakFrontSlow;
+    final answerTooltip = reversed ? l10n.speakFront : l10n.speakBack;
+    final answerSlowTooltip = reversed
+        ? l10n.speakFrontSlow
+        : l10n.speakBackSlow;
+
+    final metaParts = <String>[
+      '$remaining ${remaining == 1 ? l10n.reviewRemainingSingular : l10n.reviewRemainingPlural}',
+      if (practice)
+        l10n.reviewPracticeBanner
+      else if (isNewCard(card))
+        l10n.reviewCardNew,
+      if (reversed) l10n.reviewReversedBadge,
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -347,9 +591,7 @@ class _CardView extends StatelessWidget {
         Padding(
           padding: EdgeInsets.fromLTRB(space.page, space.md, space.page, 0),
           child: Text(
-            '$remaining '
-            '${remaining == 1 ? l10n.reviewRemainingSingular : l10n.reviewRemainingPlural}'
-            '${isNewCard(card) ? ' · ${l10n.reviewCardNew}' : ''}',
+            metaParts.join(' · '),
             style: theme.textTheme.labelLarge?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -372,33 +614,33 @@ class _CardView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SimpleMarkdown(
-                      card.front,
+                      promptText,
                       style: theme.textTheme.headlineSmall,
                       textAlign: TextAlign.center,
                     ),
-                    if (speech.front case final lang?)
+                    if (promptLang case final lang?)
                       Center(
                         child: SpeakButton(
-                          text: card.front,
+                          text: promptText,
                           lang: lang,
-                          tooltip: l10n.speakFront,
-                          slowTooltip: l10n.speakFrontSlow,
+                          tooltip: promptTooltip,
+                          slowTooltip: promptSlowTooltip,
                         ),
                       ),
                     if (revealed) ...[
                       Divider(height: space.xxxl),
                       SimpleMarkdown(
-                        card.back,
+                        answerText,
                         style: context.type.reading,
                         textAlign: TextAlign.center,
                       ),
-                      if (speech.back case final lang?)
+                      if (answerLang case final lang?)
                         Center(
                           child: SpeakButton(
-                            text: card.back,
+                            text: answerText,
                             lang: lang,
-                            tooltip: l10n.speakBack,
-                            slowTooltip: l10n.speakBackSlow,
+                            tooltip: answerTooltip,
+                            slowTooltip: answerSlowTooltip,
                           ),
                         ),
                     ],
@@ -412,8 +654,30 @@ class _CardView extends StatelessWidget {
           top: false,
           child: Padding(
             padding: EdgeInsets.fromLTRB(space.md, 0, space.md, space.md),
-            child: revealed
+            child: !revealed
+                ? FilledButton(
+                    onPressed: onReveal,
+                    child: Text(l10n.reviewShowAnswer),
+                  )
+                : practice
                 ? Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: onPracticeAgain,
+                          child: Text(l10n.reviewPracticeAgain),
+                        ),
+                      ),
+                      SizedBox(width: space.sm),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: onPracticeNext,
+                          child: Text(l10n.reviewPracticeNext),
+                        ),
+                      ),
+                    ],
+                  )
+                : Row(
                     children: [
                       for (final grade in Grade.values)
                         Expanded(
@@ -431,10 +695,6 @@ class _CardView extends StatelessWidget {
                           ),
                         ),
                     ],
-                  )
-                : FilledButton(
-                    onPressed: onReveal,
-                    child: Text(l10n.reviewShowAnswer),
                   ),
           ),
         ),
@@ -496,11 +756,15 @@ class _Done extends StatelessWidget {
     required this.reviewed,
     required this.nextSoon,
     required this.now,
+    this.practice = false,
+    this.onRestart,
   });
 
   final int reviewed;
   final DateTime? nextSoon;
   final DateTime now;
+  final bool practice;
+  final VoidCallback? onRestart;
 
   @override
   Widget build(BuildContext context) {
@@ -516,10 +780,16 @@ class _Done extends StatelessWidget {
     return EmptyState(
       icon: AppIcons.celebrate,
       message: reviewed == 0
-          ? l10n.reviewNothingDueDot
+          ? (practice ? l10n.reviewPracticeEmpty : l10n.reviewNothingDueDot)
           : l10n.reviewAllDone(
               reviewed,
               reviewed == 1 ? l10n.unitCard : l10n.unitCards,
+            ),
+      action: onRestart == null
+          ? null
+          : OutlinedButton(
+              onPressed: onRestart,
+              child: Text(l10n.reviewPracticeRestart),
             ),
     );
   }

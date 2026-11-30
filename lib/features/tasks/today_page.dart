@@ -9,6 +9,7 @@ import '../../shared/widgets/gradient_fab.dart';
 import '../../shared/widgets/section_header.dart';
 import '../../shared/widgets/skeleton.dart';
 import '../../shared/widgets/tab_scaffold.dart';
+import '../stats/daily_goals_strip.dart';
 import 'quick_add_sheet.dart';
 import 'task_providers.dart';
 import 'widgets/task_tile.dart';
@@ -32,13 +33,20 @@ class TodayPage extends ConsumerWidget {
     } else if (overdue.requireValue.isEmpty &&
         dueToday.requireValue.isEmpty &&
         undated.requireValue.isEmpty) {
-      body = EmptyState(
-        icon: AppIcons.today,
-        message: l10n.todayEmpty,
-        action: FilledButton.tonal(
-          onPressed: () => showQuickAdd(context, dueToday: true),
-          child: Text(l10n.tasksCreate),
-        ),
+      body = Column(
+        children: [
+          const DailyGoalsStrip(),
+          Expanded(
+            child: EmptyState(
+              icon: AppIcons.today,
+              message: l10n.todayEmpty,
+              action: FilledButton.tonal(
+                onPressed: () => showQuickAdd(context, dueToday: true),
+                child: Text(l10n.tasksCreate),
+              ),
+            ),
+          ),
+        ],
       );
     } else {
       List<Widget> tiles(List<Task> tasks) => [
@@ -53,6 +61,7 @@ class TodayPage extends ConsumerWidget {
           bottom: context.space.xxxl * 2 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
+          const DailyGoalsStrip(),
           if (overdue.requireValue.isNotEmpty) ...[
             SectionHeader(
               l10n.todayOverdue,
