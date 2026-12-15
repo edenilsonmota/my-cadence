@@ -817,6 +817,20 @@ void main() {
     await settle(tester);
 
     expect(pickedFrom, ImagePickSource.gallery);
+    // Mini editor de recorte abre com proporções rápidas, giro e "Inserir inteira".
+    expect(find.text('Recortar imagem'), findsOneWidget);
+    expect(find.text('Livre'), findsOneWidget);
+    expect(find.text('1:1'), findsOneWidget);
+    expect(find.text('Inserir inteira'), findsOneWidget);
+    expect(find.text('Recortar e inserir'), findsOneWidget);
+
+    await tester.tap(find.text('1:1'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Girar 90°'));
+    await settle(tester);
+    await tester.tap(find.text('Inserir inteira'));
+    await settle(tester);
+
     final imageBlock = editor.document.root.children.first;
     expect(imageBlock.type, ImageBlockKeys.type);
     expect(

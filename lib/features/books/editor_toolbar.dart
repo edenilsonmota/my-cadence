@@ -11,6 +11,7 @@ import 'code_block_component.dart';
 import 'editor_sheets.dart';
 import 'editor_toolbar_items.dart';
 import 'image_block_component.dart';
+import 'image_crop_page.dart';
 import 'table_block_component.dart';
 import 'table_ops.dart';
 
@@ -256,19 +257,31 @@ class _CadenceEditorToolbarState extends State<CadenceEditorToolbar> {
       switch (choice) {
         case InsertImageChoice.camera:
           final picked = await widget.pickImage(ImagePickSource.camera);
-          if (picked != null) {
-            imageSrc = await widget.attachments.saveBytes(
-              picked.bytes,
-              extension: picked.extension,
+          if (picked != null && rootContext.mounted) {
+            final result = await showImageCropPage(
+              rootContext,
+              bytes: picked.bytes,
             );
+            if (result != null) {
+              imageSrc = await widget.attachments.saveBytes(
+                result.bytes,
+                extension: result.cropped ? 'png' : picked.extension,
+              );
+            }
           }
         case InsertImageChoice.gallery:
           final picked = await widget.pickImage(ImagePickSource.gallery);
-          if (picked != null) {
-            imageSrc = await widget.attachments.saveBytes(
-              picked.bytes,
-              extension: picked.extension,
+          if (picked != null && rootContext.mounted) {
+            final result = await showImageCropPage(
+              rootContext,
+              bytes: picked.bytes,
             );
+            if (result != null) {
+              imageSrc = await widget.attachments.saveBytes(
+                result.bytes,
+                extension: result.cropped ? 'png' : picked.extension,
+              );
+            }
           }
         case InsertImageChoice.url:
           if (!rootContext.mounted) return;

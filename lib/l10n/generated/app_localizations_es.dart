@@ -1605,6 +1605,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editorImageViewFull => 'Ver en pantalla completa';
 
   @override
+  String get editorImageCropTitle => 'Recortar imagen';
+
+  @override
+  String get editorImageCropApply => 'Recortar e insertar';
+
+  @override
+  String get editorImageInsertFull => 'Insertar completa';
+
+  @override
+  String get editorImageCropFree => 'Libre';
+
+  @override
+  String get editorImageCropRotate => 'Girar 90°';
+
+  @override
   String get editorTableInsert => 'Insertar tabla';
 
   @override

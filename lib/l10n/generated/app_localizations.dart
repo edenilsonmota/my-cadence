@@ -2962,6 +2962,36 @@ abstract class AppLocalizations {
   /// **'Ver imagem em tela cheia'**
   String get editorImageViewFull;
 
+  /// No description provided for @editorImageCropTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recortar imagem'**
+  String get editorImageCropTitle;
+
+  /// No description provided for @editorImageCropApply.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recortar e inserir'**
+  String get editorImageCropApply;
+
+  /// No description provided for @editorImageInsertFull.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inserir inteira'**
+  String get editorImageInsertFull;
+
+  /// No description provided for @editorImageCropFree.
+  ///
+  /// In pt, this message translates to:
+  /// **'Livre'**
+  String get editorImageCropFree;
+
+  /// No description provided for @editorImageCropRotate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Girar 90°'**
+  String get editorImageCropRotate;
+
   /// No description provided for @editorTableInsert.
   ///
   /// In pt, this message translates to:

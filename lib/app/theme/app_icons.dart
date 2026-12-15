@@ -62,6 +62,8 @@ abstract final class AppIcons {
   static const image = _I.imagePlus;
   static const camera = _I.camera;
   static const gallery = _I.image;
+  static const crop = _I.crop;
+  static const rotateCw = _I.rotateCw;
   static const code = _I.code;
   static const quote = _I.quote;
   static const bulletList = _I.list;
