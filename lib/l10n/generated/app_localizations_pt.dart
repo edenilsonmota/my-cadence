@@ -1673,6 +1673,111 @@ class AppLocalizationsPt extends AppLocalizations {
   String get editorLinkDelete => 'Excluir card';
 
   @override
+  String get editorBlocksTitle => 'Inserir ou transformar';
+
+  @override
+  String get editorBlockText => 'Texto';
+
+  @override
+  String get editorBlockHeading1 => 'Título 1';
+
+  @override
+  String get editorBlockHeading2 => 'Título 2';
+
+  @override
+  String get editorBlockHeading3 => 'Título 3';
+
+  @override
+  String get editorBlockSubpage => 'Subpágina';
+
+  @override
+  String get editorBlockBulletedList => 'Lista com marcadores';
+
+  @override
+  String get editorBlockNumberedList => 'Lista numerada';
+
+  @override
+  String get editorBlockTodoList => 'Lista de tarefas';
+
+  @override
+  String get editorBlockCode => 'Código';
+
+  @override
+  String get editorBlockQuote => 'Citação';
+
+  @override
+  String get editorBlockTable => 'Tabela';
+
+  @override
+  String get editorBlockImage => 'Imagem';
+
+  @override
+  String get editorBlockDivider => 'Divisor';
+
+  @override
+  String get editorCodeLanguage => 'Linguagem do código';
+
+  @override
+  String get editorCodeCopied => 'Código copiado.';
+
+  @override
+  String get editorCodePlaceholder => 'Escreva seu código aqui…';
+
+  @override
+  String get editorFormatTitle => 'Formatação';
+
+  @override
+  String get editorFormatBold => 'Negrito';
+
+  @override
+  String get editorFormatItalic => 'Itálico';
+
+  @override
+  String get editorFormatUnderline => 'Sublinhado';
+
+  @override
+  String get editorFormatStrike => 'Tachado';
+
+  @override
+  String get editorFormatInlineCode => 'Código inline';
+
+  @override
+  String get editorColorTitle => 'Cor';
+
+  @override
+  String get editorColorLastUsed => 'Usada por último';
+
+  @override
+  String get editorColorText => 'Cor do texto';
+
+  @override
+  String get editorColorBackground => 'Cor de fundo';
+
+  @override
+  String get editorColorDefaultText => 'Texto padrão';
+
+  @override
+  String get editorColorDefaultBg => 'Fundo padrão';
+
+  @override
+  String get editorIndent => 'Recuar';
+
+  @override
+  String get editorOutdent => 'Diminuir recuo';
+
+  @override
+  String get editorMoveBlockUp => 'Mover bloco para cima';
+
+  @override
+  String get editorMoveBlockDown => 'Mover bloco para baixo';
+
+  @override
+  String get editorDeleteBlock => 'Excluir bloco';
+
+  @override
+  String get editorHideKeyboard => 'Fechar teclado';
+
+  @override
   String get actionInsert => 'Inserir';
 
   @override

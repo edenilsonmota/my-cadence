@@ -1671,6 +1671,111 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorLinkDelete => 'Delete card';
 
   @override
+  String get editorBlocksTitle => 'Insert or turn into';
+
+  @override
+  String get editorBlockText => 'Text';
+
+  @override
+  String get editorBlockHeading1 => 'Heading 1';
+
+  @override
+  String get editorBlockHeading2 => 'Heading 2';
+
+  @override
+  String get editorBlockHeading3 => 'Heading 3';
+
+  @override
+  String get editorBlockSubpage => 'Subpage';
+
+  @override
+  String get editorBlockBulletedList => 'Bulleted list';
+
+  @override
+  String get editorBlockNumberedList => 'Numbered list';
+
+  @override
+  String get editorBlockTodoList => 'To-do list';
+
+  @override
+  String get editorBlockCode => 'Code';
+
+  @override
+  String get editorBlockQuote => 'Quote';
+
+  @override
+  String get editorBlockTable => 'Table';
+
+  @override
+  String get editorBlockImage => 'Image';
+
+  @override
+  String get editorBlockDivider => 'Divider';
+
+  @override
+  String get editorCodeLanguage => 'Code language';
+
+  @override
+  String get editorCodeCopied => 'Code copied.';
+
+  @override
+  String get editorCodePlaceholder => 'Write your code here…';
+
+  @override
+  String get editorFormatTitle => 'Formatting';
+
+  @override
+  String get editorFormatBold => 'Bold';
+
+  @override
+  String get editorFormatItalic => 'Italic';
+
+  @override
+  String get editorFormatUnderline => 'Underline';
+
+  @override
+  String get editorFormatStrike => 'Strikethrough';
+
+  @override
+  String get editorFormatInlineCode => 'Inline code';
+
+  @override
+  String get editorColorTitle => 'Color';
+
+  @override
+  String get editorColorLastUsed => 'Last used';
+
+  @override
+  String get editorColorText => 'Text color';
+
+  @override
+  String get editorColorBackground => 'Background color';
+
+  @override
+  String get editorColorDefaultText => 'Default text';
+
+  @override
+  String get editorColorDefaultBg => 'Default background';
+
+  @override
+  String get editorIndent => 'Indent';
+
+  @override
+  String get editorOutdent => 'Outdent';
+
+  @override
+  String get editorMoveBlockUp => 'Move block up';
+
+  @override
+  String get editorMoveBlockDown => 'Move block down';
+
+  @override
+  String get editorDeleteBlock => 'Delete block';
+
+  @override
+  String get editorHideKeyboard => 'Hide keyboard';
+
+  @override
   String get actionInsert => 'Insert';
 
   @override

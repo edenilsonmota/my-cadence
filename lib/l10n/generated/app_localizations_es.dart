@@ -1674,6 +1674,111 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editorLinkDelete => 'Eliminar tarjeta';
 
   @override
+  String get editorBlocksTitle => 'Insertar o transformar';
+
+  @override
+  String get editorBlockText => 'Texto';
+
+  @override
+  String get editorBlockHeading1 => 'Título 1';
+
+  @override
+  String get editorBlockHeading2 => 'Título 2';
+
+  @override
+  String get editorBlockHeading3 => 'Título 3';
+
+  @override
+  String get editorBlockSubpage => 'Subpágina';
+
+  @override
+  String get editorBlockBulletedList => 'Lista con viñetas';
+
+  @override
+  String get editorBlockNumberedList => 'Lista numerada';
+
+  @override
+  String get editorBlockTodoList => 'Lista de tareas';
+
+  @override
+  String get editorBlockCode => 'Código';
+
+  @override
+  String get editorBlockQuote => 'Cita';
+
+  @override
+  String get editorBlockTable => 'Tabla';
+
+  @override
+  String get editorBlockImage => 'Imagen';
+
+  @override
+  String get editorBlockDivider => 'Divisor';
+
+  @override
+  String get editorCodeLanguage => 'Lenguaje de código';
+
+  @override
+  String get editorCodeCopied => 'Código copiado.';
+
+  @override
+  String get editorCodePlaceholder => 'Escribe tu código aquí…';
+
+  @override
+  String get editorFormatTitle => 'Formato';
+
+  @override
+  String get editorFormatBold => 'Negrita';
+
+  @override
+  String get editorFormatItalic => 'Cursiva';
+
+  @override
+  String get editorFormatUnderline => 'Subrayado';
+
+  @override
+  String get editorFormatStrike => 'Tachado';
+
+  @override
+  String get editorFormatInlineCode => 'Código en línea';
+
+  @override
+  String get editorColorTitle => 'Color';
+
+  @override
+  String get editorColorLastUsed => 'Usado recientemente';
+
+  @override
+  String get editorColorText => 'Color de texto';
+
+  @override
+  String get editorColorBackground => 'Color de fondo';
+
+  @override
+  String get editorColorDefaultText => 'Texto predeterminado';
+
+  @override
+  String get editorColorDefaultBg => 'Fondo predeterminado';
+
+  @override
+  String get editorIndent => 'Aumentar sangría';
+
+  @override
+  String get editorOutdent => 'Disminuir sangría';
+
+  @override
+  String get editorMoveBlockUp => 'Subir bloque';
+
+  @override
+  String get editorMoveBlockDown => 'Bajar bloque';
+
+  @override
+  String get editorDeleteBlock => 'Eliminar bloque';
+
+  @override
+  String get editorHideKeyboard => 'Ocultar teclado';
+
+  @override
   String get actionInsert => 'Insertar';
 
   @override

@@ -3100,6 +3100,216 @@ abstract class AppLocalizations {
   /// **'Excluir card'**
   String get editorLinkDelete;
 
+  /// No description provided for @editorBlocksTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inserir ou transformar'**
+  String get editorBlocksTitle;
+
+  /// No description provided for @editorBlockText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Texto'**
+  String get editorBlockText;
+
+  /// No description provided for @editorBlockHeading1.
+  ///
+  /// In pt, this message translates to:
+  /// **'Título 1'**
+  String get editorBlockHeading1;
+
+  /// No description provided for @editorBlockHeading2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Título 2'**
+  String get editorBlockHeading2;
+
+  /// No description provided for @editorBlockHeading3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Título 3'**
+  String get editorBlockHeading3;
+
+  /// No description provided for @editorBlockSubpage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Subpágina'**
+  String get editorBlockSubpage;
+
+  /// No description provided for @editorBlockBulletedList.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista com marcadores'**
+  String get editorBlockBulletedList;
+
+  /// No description provided for @editorBlockNumberedList.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista numerada'**
+  String get editorBlockNumberedList;
+
+  /// No description provided for @editorBlockTodoList.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista de tarefas'**
+  String get editorBlockTodoList;
+
+  /// No description provided for @editorBlockCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código'**
+  String get editorBlockCode;
+
+  /// No description provided for @editorBlockQuote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Citação'**
+  String get editorBlockQuote;
+
+  /// No description provided for @editorBlockTable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tabela'**
+  String get editorBlockTable;
+
+  /// No description provided for @editorBlockImage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Imagem'**
+  String get editorBlockImage;
+
+  /// No description provided for @editorBlockDivider.
+  ///
+  /// In pt, this message translates to:
+  /// **'Divisor'**
+  String get editorBlockDivider;
+
+  /// No description provided for @editorCodeLanguage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linguagem do código'**
+  String get editorCodeLanguage;
+
+  /// No description provided for @editorCodeCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código copiado.'**
+  String get editorCodeCopied;
+
+  /// No description provided for @editorCodePlaceholder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreva seu código aqui…'**
+  String get editorCodePlaceholder;
+
+  /// No description provided for @editorFormatTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Formatação'**
+  String get editorFormatTitle;
+
+  /// No description provided for @editorFormatBold.
+  ///
+  /// In pt, this message translates to:
+  /// **'Negrito'**
+  String get editorFormatBold;
+
+  /// No description provided for @editorFormatItalic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Itálico'**
+  String get editorFormatItalic;
+
+  /// No description provided for @editorFormatUnderline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sublinhado'**
+  String get editorFormatUnderline;
+
+  /// No description provided for @editorFormatStrike.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tachado'**
+  String get editorFormatStrike;
+
+  /// No description provided for @editorFormatInlineCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código inline'**
+  String get editorFormatInlineCode;
+
+  /// No description provided for @editorColorTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cor'**
+  String get editorColorTitle;
+
+  /// No description provided for @editorColorLastUsed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usada por último'**
+  String get editorColorLastUsed;
+
+  /// No description provided for @editorColorText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cor do texto'**
+  String get editorColorText;
+
+  /// No description provided for @editorColorBackground.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cor de fundo'**
+  String get editorColorBackground;
+
+  /// No description provided for @editorColorDefaultText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Texto padrão'**
+  String get editorColorDefaultText;
+
+  /// No description provided for @editorColorDefaultBg.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fundo padrão'**
+  String get editorColorDefaultBg;
+
+  /// No description provided for @editorIndent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recuar'**
+  String get editorIndent;
+
+  /// No description provided for @editorOutdent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Diminuir recuo'**
+  String get editorOutdent;
+
+  /// No description provided for @editorMoveBlockUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover bloco para cima'**
+  String get editorMoveBlockUp;
+
+  /// No description provided for @editorMoveBlockDown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover bloco para baixo'**
+  String get editorMoveBlockDown;
+
+  /// No description provided for @editorDeleteBlock.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir bloco'**
+  String get editorDeleteBlock;
+
+  /// No description provided for @editorHideKeyboard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar teclado'**
+  String get editorHideKeyboard;
+
   /// No description provided for @actionInsert.
   ///
   /// In pt, this message translates to:

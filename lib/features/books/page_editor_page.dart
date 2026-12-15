@@ -25,16 +25,16 @@ import 'book_markdown.dart';
 import 'book_sidebar_drawer.dart';
 import 'book_tree.dart';
 import 'books_providers.dart';
-import 'editor_toolbar_items.dart';
+import 'code_block_component.dart';
+import 'editor_toolbar.dart';
 import 'image_block_component.dart';
 import 'link_card_block_component.dart';
 import 'link_preview.dart';
 import 'table_block_component.dart';
 
-/// Página de um caderno com o editor AppFlowy.
-///
-/// O JSON do editor é a fonte da verdade (coluna `content`). Salva sozinho
-/// 800 ms depois da última mudança e também ao sair da tela.
+/// Página de um caderno com edição fluida estilo Notion (sem troca engessada
+/// entre leitura e edição). O JSON do editor é a fonte da verdade (coluna
+/// `content`). Salva sozinho 800 ms depois da última mudança e ao sair.
 class PageEditorPage extends ConsumerStatefulWidget {
   const PageEditorPage({
     required this.pageId,
@@ -44,7 +44,7 @@ class PageEditorPage extends ConsumerStatefulWidget {
 
   final String pageId;
 
-  /// Abre direto no modo edição (página recém-criada).
+  /// Abre com o cursor/teclado já ativos (página recém-criada).
   final bool startEditing;
 
   @override
@@ -61,13 +61,13 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
   EditorState? _editor;
   EditorScrollController? _scroll;
   StreamSubscription<EditorTransactionValue>? _changes;
-  late bool _editing = widget.startEditing;
   bool _missing = false;
   bool _canUndo = false;
   bool _canRedo = false;
+  bool _hasSelection = false;
 
   /// Último trecho selecionado. Ao tocar no menu, o editor perde o foco e
-  /// limpa a seleção (achado ao testar); o trecho fica guardado aqui.
+  /// limpa a seleção; o trecho fica guardado aqui.
   String? _lastSelectedText;
 
   @override
@@ -86,31 +86,22 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
     final editor = EditorState(document: documentFromContent(page.content));
     _changes = editor.transactionStream.listen((value) {
       final (time, transaction, options) = value;
-      // Só mudanças de conteúdo (mover o cursor também gera transação).
       if (time == TransactionTime.after && transaction.operations.isNotEmpty) {
         _saver.schedule();
-        // Uma nova edição do usuário sempre encerra o ramo de refazer (o
-        // UndoManager do pacote só limpa `redoStack` quando `undoStack` não
-        // está vazia).
+        // Uma nova edição do usuário sempre encerra o ramo de refazer.
         if (options.resolvedSource == TransactionSource.userEdit) {
           editor.undoManager.redoStack.clear();
         }
-        // O UndoManager grava logo após a emissão do stream; atualiza no próximo microtask.
         scheduleMicrotask(_syncHistoryState);
       }
     });
     editor.selectionNotifier.addListener(() {
       final selection = editor.selection;
-      if (selection == null) return; // perdeu o foco: mantém o último trecho
-      if (!_editing && selection.isCollapsed) {
-        // Leitura: tocar no texto não deixa cursor (só seleção de trecho).
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && !_editing && editor.selection == selection) {
-            editor.selection = null;
-          }
-        });
-        return;
+      final hasSel = selection != null;
+      if (hasSel != _hasSelection && mounted) {
+        setState(() => _hasSelection = hasSel);
       }
+      if (selection == null) return;
       _lastSelectedText = selection.isCollapsed ? null : _selectedText();
     });
     _title.text = page.title;
@@ -118,6 +109,7 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
       _page = page;
       _editor = editor;
       _scroll = EditorScrollController(editorState: editor);
+      _hasSelection = widget.startEditing;
     });
   }
 
@@ -134,8 +126,6 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
 
   @override
   void dispose() {
-    // Salva o que estiver pendente ao sair (o repositório foi guardado no
-    // início; o `ref` não vale mais aqui).
     unawaited(_saver.flush());
     _changes?.cancel();
     _scroll?.dispose();
@@ -171,16 +161,6 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
     _syncHistoryState();
   }
 
-  void _toggleEditing() {
-    FocusManager.instance.primaryFocus?.unfocus();
-    if (_editing) {
-      _editor?.selection = null;
-      unawaited(_saver.flush());
-    }
-    setState(() => _editing = !_editing);
-  }
-
-  /// Texto selecionado no editor, ou `null` se não há seleção.
   String? _selectedText() {
     final editor = _editor;
     final selection = editor?.selection;
@@ -278,9 +258,17 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
     await _repo.linkPage(taskId, widget.pageId);
   }
 
-  /// Tema do editor alinhado ao app: corpo na serifada de leitura, títulos
-  /// na escala do TextTheme, código em JetBrains Mono, seleção na cor de
-  /// destaque.
+  Future<void> _createSubpage() async {
+    final page = _page;
+    if (page == null) return;
+    await createPageFlow(
+      context,
+      ref,
+      notebookId: page.notebookId,
+      parentId: page.id,
+    );
+  }
+
   EditorStyle _style(BuildContext context) {
     final colors = context.colors;
     final reading = context.type.reading;
@@ -314,6 +302,9 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
     final onSurface = context.colors.onSurface;
     return {
       ...standardBlockComponentBuilderMap,
+      CadenceCodeBlockKeys.type: CadenceCodeBlockComponentBuilder(
+        editorState: editor,
+      ),
       TableBlockKeys.type: CadenceTableBlockComponentBuilder(
         editorState: editor,
         bookColorKey: bookColorKey,
@@ -329,7 +320,7 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
       ),
       ParagraphBlockKeys.type: ParagraphBlockComponentBuilder(
         configuration: BlockComponentConfiguration(
-          placeholderText: (_) => _editing ? context.l10n.pageWriteHere : '',
+          placeholderText: (_) => context.l10n.pageWriteHere,
         ),
       ),
       HeadingBlockKeys.type: HeadingBlockComponentBuilder(
@@ -340,7 +331,6 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
           _ => text.titleSmall!,
         }.copyWith(color: onSurface),
       ),
-      // Citação com a barra lateral na cor do book.
       QuoteBlockKeys.type: QuoteBlockComponentBuilder(
         iconBuilder: (context, node) => Container(
           alignment: Alignment.center,
@@ -377,6 +367,9 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
         : ancestorsOfNotebook(page.notebookId, allBooks);
     final bookColorKey = book?.colorKey ?? defaultBookColor;
     final bookColor = context.palette.byName(bookColorKey).strong;
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final showToolbar = _hasSelection || keyboardOpen;
+
     final header = _Header(
       pageId: widget.pageId,
       ancestors: ancestors,
@@ -386,33 +379,70 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
       iconColor: bookColor,
       onIconTap: _pickIcon,
       title: _title,
-      editing: _editing,
       onTitleChanged: (_) => _saver.schedule(),
     );
-    // Largura de leitura limitada (~680 px) em telas largas.
+
     final appFlowy = _ReadingWidth(
-      child: AppFlowyEditor(
-        key: ValueKey('editor-$_editing'),
+      child: MobileFloatingToolbar(
         editorState: editor,
-        editorScrollController: _scroll,
-        editable: _editing,
-        // Leitura: sem teclado (tocar no texto não deve abrir o IME).
-        disableKeyboardService: !_editing,
-        // Página nova (aberta já em edição) começa com o cursor e o teclado.
-        autoFocus: widget.startEditing && _editing,
-        editorStyle: _style(context),
-        blockComponentBuilders: _blocks(
-          context,
-          editor,
-          bookColorKey,
-          bookColor,
+        editorScrollController: _scroll!,
+        floatingToolbarHeight: 32,
+        toolbarBuilder: (context, anchor, closeToolbar) =>
+            AdaptiveTextSelectionToolbar.buttonItems(
+              anchors: TextSelectionToolbarAnchors(primaryAnchor: anchor),
+              buttonItems: [
+                ContextMenuButtonItem(
+                  label: context.l10n.actionCopy,
+                  onPressed: () {
+                    copyCommand.execute(editor);
+                    closeToolbar();
+                  },
+                ),
+                ContextMenuButtonItem(
+                  label: context.l10n.actionCut,
+                  onPressed: () {
+                    cutCommand.execute(editor);
+                    closeToolbar();
+                  },
+                ),
+                ContextMenuButtonItem(
+                  label: context.l10n.actionPaste,
+                  onPressed: () {
+                    pasteCommand.execute(editor);
+                    closeToolbar();
+                  },
+                ),
+                ContextMenuButtonItem(
+                  label: context.l10n.pageCreateCard,
+                  onPressed: () {
+                    closeToolbar();
+                    _createCardFromSelection();
+                  },
+                ),
+              ],
+            ),
+        child: AppFlowyEditor(
+          editorState: editor,
+          editorScrollController: _scroll,
+          editable: true,
+          autoFocus: widget.startEditing,
+          characterShortcutEvents: [
+            insertNewLineInCodeBlock,
+            ...standardCharacterShortcutEvents,
+          ],
+          editorStyle: _style(context),
+          blockComponentBuilders: _blocks(
+            context,
+            editor,
+            bookColorKey,
+            bookColor,
+          ),
+          header: header,
+          footer: const SizedBox(height: 160),
         ),
-        header: header,
-        footer: const SizedBox(height: 120),
       ),
     );
 
-    final colors = Theme.of(context).colorScheme;
     return Scaffold(
       key: _scaffoldKey,
       drawer: isTaskNotebook
@@ -435,7 +465,7 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
                 ),
               ),
         actions: [
-          if (_editing) ...[
+          if (_canUndo || _canRedo || showToolbar) ...[
             IconButton(
               tooltip: context.l10n.actionUndo,
               icon: const Icon(AppIcons.undo),
@@ -447,16 +477,10 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
               onPressed: _canRedo ? _redo : null,
             ),
           ],
-          IconButton(
-            tooltip: _editing
-                ? context.l10n.pageReadMode
-                : context.l10n.actionEdit,
-            icon: Icon(_editing ? AppIcons.read : AppIcons.edit),
-            onPressed: _toggleEditing,
-          ),
           PopupMenuButton<String>(
             tooltip: context.l10n.pageOptions,
             onSelected: (v) => switch (v) {
+              'sub' => _createSubpage(),
               'card' => _createCardFromSelection(),
               'vincular' => _linkTask(),
               'icone' => _pickIcon(),
@@ -473,6 +497,7 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
               _ => null,
             },
             itemBuilder: (_) => [
+              PopupMenuItem(value: 'sub', child: Text(context.l10n.pageNewSub)),
               PopupMenuItem(
                 value: 'card',
                 child: Text(context.l10n.pageCreateCardFromSelection),
@@ -496,86 +521,18 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
       ),
       body: SafeArea(
         top: false,
-        child: _editing
-            ? MobileToolbarV2(
-                toolbarHeight: 48,
+        child: Column(
+          children: [
+            Expanded(child: appFlowy),
+            if (showToolbar)
+              CadenceEditorToolbar(
                 editorState: editor,
-                // Cores do tema (o padrão do pacote é sempre claro).
-                backgroundColor: colors.surfaceContainer,
-                foregroundColor: colors.onSurfaceVariant,
-                iconColor: colors.onSurface,
-                itemHighlightColor: colors.primary,
-                itemOutlineColor: colors.outlineVariant,
-                tabBarSelectedBackgroundColor: colors.secondaryContainer,
-                tabBarSelectedForegroundColor: colors.onSecondaryContainer,
-                primaryColor: colors.primary,
-                onPrimaryColor: colors.onPrimary,
-                outlineColor: colors.outlineVariant,
-                toolbarItems: [
-                  textDecorationMobileToolbarItemV2,
-                  buildTextAndBackgroundColorMobileToolbarItem(),
-                  blocksMobileToolbarItem,
-                  buildLinkMobileToolbarItem(
-                    fetchPreview: ref.read(linkPreviewFetcherProvider),
-                  ),
-                  codeMobileToolbarItem,
-                  dividerMobileToolbarItem,
-                  tableMobileToolbarItem,
-                  buildImageMobileToolbarItem(
-                    pickImage: ref.read(bookImagePickerProvider),
-                    attachments: ref.read(attachmentStoreProvider),
-                  ),
-                ],
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: MobileFloatingToolbar(
-                        editorState: editor,
-                        editorScrollController: _scroll!,
-                        floatingToolbarHeight: 32,
-                        toolbarBuilder: (context, anchor, closeToolbar) =>
-                            AdaptiveTextSelectionToolbar.buttonItems(
-                              anchors: TextSelectionToolbarAnchors(
-                                primaryAnchor: anchor,
-                              ),
-                              buttonItems: [
-                                ContextMenuButtonItem(
-                                  label: context.l10n.actionCopy,
-                                  onPressed: () {
-                                    copyCommand.execute(editor);
-                                    closeToolbar();
-                                  },
-                                ),
-                                ContextMenuButtonItem(
-                                  label: context.l10n.actionCut,
-                                  onPressed: () {
-                                    cutCommand.execute(editor);
-                                    closeToolbar();
-                                  },
-                                ),
-                                ContextMenuButtonItem(
-                                  label: context.l10n.actionPaste,
-                                  onPressed: () {
-                                    pasteCommand.execute(editor);
-                                    closeToolbar();
-                                  },
-                                ),
-                                ContextMenuButtonItem(
-                                  label: context.l10n.pageCreateCard,
-                                  onPressed: () {
-                                    closeToolbar();
-                                    _createCardFromSelection();
-                                  },
-                                ),
-                              ],
-                            ),
-                        child: appFlowy,
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            : appFlowy,
+                pickImage: ref.read(bookImagePickerProvider),
+                attachments: ref.read(attachmentStoreProvider),
+                onCreateSubpage: _createSubpage,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -590,7 +547,6 @@ class _Header extends ConsumerWidget {
     required this.iconColor,
     required this.onIconTap,
     required this.title,
-    required this.editing,
     required this.onTitleChanged,
   });
 
@@ -600,7 +556,6 @@ class _Header extends ConsumerWidget {
   final Color iconColor;
   final VoidCallback onIconTap;
   final TextEditingController title;
-  final bool editing;
   final ValueChanged<String> onTitleChanged;
 
   @override
@@ -625,19 +580,18 @@ class _Header extends ConsumerWidget {
                   onPressed: onIconTap,
                   icon: Icon(icon, size: AppIconSize.feature, color: iconColor),
                 ),
-              if (editing)
-                TextField(
-                  controller: title,
-                  style: theme.textTheme.headlineSmall,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    hintText: context.l10n.fieldTitle,
-                    border: InputBorder.none,
-                  ),
-                  onChanged: onTitleChanged,
-                )
-              else
-                Text(title.text, style: theme.textTheme.headlineSmall),
+              TextField(
+                controller: title,
+                style: theme.textTheme.headlineSmall,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  hintText: context.l10n.fieldTitle,
+                  border: InputBorder.none,
+                  filled: false,
+                  contentPadding: EdgeInsets.zero,
+                ),
+                onChanged: onTitleChanged,
+              ),
               if (tasks.isNotEmpty)
                 Wrap(
                   spacing: 8,

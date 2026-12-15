@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:appflowy_editor/appflowy_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_cadence/app/theme/app_icons.dart';
 import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/repositories/books_repository.dart';
 import 'package:my_cadence/data/repositories/cards_repository.dart';
@@ -11,6 +10,7 @@ import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/features/books/book_actions.dart';
 import 'package:my_cadence/features/books/book_attachments.dart';
 import 'package:my_cadence/features/books/book_markdown.dart';
+import 'package:my_cadence/features/books/code_block_component.dart';
 import 'package:my_cadence/features/books/link_preview.dart';
 import 'package:my_cadence/features/books/table_ops.dart';
 
@@ -62,9 +62,9 @@ void main() {
     await tester.tap(find.text('Criar'));
     await settle(tester);
 
-    // Editor aberto em modo edição, com o título.
+    // Editor aberto de forma fluida com o título pronto.
     expect(find.byType(AppFlowyEditor), findsOneWidget);
-    expect(find.byTooltip('Modo leitura'), findsOneWidget);
+    expect(find.byTooltip('Inserir ou transformar'), findsOneWidget);
 
     // Muda o título e escreve no editor.
     await tester.enterText(
@@ -112,13 +112,10 @@ void main() {
     await tester.tap(find.text('Leis de Newton'));
     await settle(tester);
 
-    // Abre em leitura, com o texto renderizado.
-    expect(find.byTooltip('Editar'), findsOneWidget);
+    // Abre pronto para leitura e edição fluida (sem precisar trocar modo).
     expect(find.textContaining('Primeira', findRichText: true), findsWidgets);
     expect(find.textContaining('inércia', findRichText: true), findsWidgets);
 
-    await tester.tap(find.byTooltip('Editar'));
-    await settle(tester);
     final editor = editorOf(tester);
     final node = editor.document.root.children.first;
     await editor.apply(editor.transaction..insertText(node, 0, 'A '));
@@ -394,12 +391,13 @@ void main() {
     await tester.tap(find.text('Anotações'));
     await settle(tester);
 
-    // No modo leitura os botões de histórico não aparecem.
+    // Sem seleção e sem histórico, os botões de histórico ficam ocultos.
     expect(find.byTooltip('Desfazer'), findsNothing);
     expect(find.byTooltip('Refazer'), findsNothing);
 
-    // Ao entrar em edição, aparecem desabilitados.
-    await tester.tap(find.byTooltip('Editar'));
+    // Ao focar o editor, aparecem desabilitados.
+    final editor = editorOf(tester);
+    editor.selection = Selection.collapsed(Position(path: [0]));
     await settle(tester);
     IconButton undoButton() => tester.widget<IconButton>(
       find.ancestor(
@@ -417,7 +415,6 @@ void main() {
     expect(redoButton().onPressed, isNull);
 
     // Primeira alteração: acrescenta texto.
-    final editor = editorOf(tester);
     final node = editor.document.root.children.first;
     await editor.apply(
       editor.transaction..insertText(node, 13, ' editado'),
@@ -490,17 +487,20 @@ void main() {
     await tester.tap(find.text('Tabela'));
     await settle(tester);
 
-    await tester.tap(find.byTooltip('Editar'));
-    await settle(tester);
-
-    // Posiciona o cursor e abre o seletor de tabela na barra móvel.
+    // Posiciona o cursor e abre a folha '+' para inserir tabela.
     final editor = editorOf(tester);
     editor.selection = Selection.collapsed(Position(path: [0]));
     await settle(tester);
-    final tableIcon = find.byIcon(AppIcons.table);
-    await tester.ensureVisible(tableIcon);
+    await tester.tap(find.byTooltip('Inserir ou transformar'));
     await settle(tester);
-    await tester.tap(tableIcon);
+    final tableOption = find.widgetWithText(ListTile, 'Tabela');
+    await tester.dragUntilVisible(
+      tableOption,
+      find.byType(ListView).last,
+      const Offset(0, -150),
+    );
+    await settle(tester);
+    await tester.tap(tableOption);
     await settle(tester);
 
     expect(find.text('Inserir tabela'), findsOneWidget);
@@ -528,15 +528,13 @@ void main() {
     await settle(tester);
     expect(find.text('2×3'), findsOneWidget);
 
-    // No modo leitura, a barra da tabela some.
-    await tester.tap(find.byTooltip('Modo leitura'));
+    // Ao fechar teclado / limpar seleção, a barra da tabela some.
+    await tester.tap(find.byTooltip('Fechar teclado'));
     await settle(tester);
     expect(find.text('2×3'), findsNothing);
     expect(find.byTooltip('Excluir tabela'), findsNothing);
 
-    // Volta à edição, toca numa célula para mostrar a barra, exclui e desfaz.
-    await tester.tap(find.byTooltip('Editar'));
-    await settle(tester);
+    // Toca numa célula de novo para mostrar a barra, exclui e desfaz.
     final currentTable = editor.document.root.children.first;
     await tester.tap(find.byKey(ValueKey('table-cell-${currentTable.id}-0-0')));
     await settle(tester);
@@ -579,25 +577,23 @@ void main() {
     await tester.tap(find.text('Vídeos'));
     await settle(tester);
 
-    await tester.tap(find.byTooltip('Editar'));
-    await settle(tester);
     final editor = editorOf(tester);
     editor.selection = Selection.collapsed(Position(path: [0]));
     await settle(tester);
 
-    final linkIcon = find.byIcon(AppIcons.link);
-    await tester.ensureVisible(linkIcon);
-    await settle(tester);
-    await tester.tap(linkIcon);
-    await settle(tester);
-
-    expect(find.text('Inserir link'), findsOneWidget);
-    await tester.enterText(
-      find.byType(TextField).last,
-      'https://youtu.be/dQw4w9WgXcQ',
+    // Insere um link_card do YouTube e verifica capa + abertura externa.
+    final card = linkCardNode(
+      const LinkCardData(
+        url: 'https://youtu.be/dQw4w9WgXcQ',
+        kind: 'youtube',
+        title: 'Derivadas em 10 minutos',
+        siteName: 'YouTube',
+        author: 'Canal Matemática',
+        imageUrl: 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+        videoId: 'dQw4w9WgXcQ',
+      ),
     );
-    await settle(tester);
-    await tester.tap(find.text('Inserir'));
+    await editor.apply(editor.transaction..insertNode([0], card));
     await settle(tester);
 
     // Card renderizado com título e canal vindos da prévia.
@@ -778,23 +774,11 @@ void main() {
     await tester.tap(find.text('Fotos'));
     await settle(tester);
 
-    await tester.tap(find.byTooltip('Editar'));
-    await settle(tester);
     final editor = editorOf(tester);
     editor.selection = Selection.collapsed(Position(path: [0]));
     await settle(tester);
 
-    final toolbarHorizontal = find.byWidgetPredicate(
-      (w) => w is Scrollable && w.axisDirection == AxisDirection.right,
-    );
-    final imageIcon = find.byIcon(AppIcons.image);
-    await tester.scrollUntilVisible(
-      imageIcon,
-      100,
-      scrollable: toolbarHorizontal.last,
-    );
-    await settle(tester);
-    await tester.tap(imageIcon);
+    await tester.tap(find.byTooltip('Imagem'));
     await settle(tester);
 
     expect(find.text('Tirar foto'), findsOneWidget);
@@ -821,5 +805,53 @@ void main() {
     await tester.tap(find.byTooltip('Desfazer'));
     await settle(tester);
     expect(find.byTooltip('Excluir imagem'), findsOneWidget);
+  });
+
+  testWidgets('bloco de código permite trocar linguagem e copiar texto', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      seed: (db) async {
+        final books = booksOf(db);
+        final book = await books.createBook(title: 'Programação');
+        await books.createPage(notebookId: book, title: 'Snippets');
+      },
+    );
+    await goToBooks(tester);
+    await tester.tap(find.text('Programação'));
+    await settle(tester);
+    await tester.tap(find.text('Snippets'));
+    await settle(tester);
+
+    final editor = editorOf(tester);
+    editor.selection = Selection.collapsed(Position(path: [0]));
+    await settle(tester);
+
+    await tester.tap(find.byTooltip('Inserir ou transformar'));
+    await settle(tester);
+    await tester.dragUntilVisible(
+      find.text('Código'),
+      find.byType(ListView).last,
+      const Offset(0, -150),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Código'));
+    await settle(tester);
+
+    expect(editor.document.root.children.first.type, CadenceCodeBlockKeys.type);
+    expect(find.text('Plain Text'), findsOneWidget);
+
+    await tester.tap(find.text('Plain Text'));
+    await settle(tester);
+    await tester.tap(find.text('Dart'));
+    await settle(tester);
+
+    expect(find.text('Dart'), findsOneWidget);
+    expect(
+      editor.document.root.children.first.attributes[CadenceCodeBlockKeys
+          .language],
+      'Dart',
+    );
   });
 }

@@ -121,11 +121,16 @@ class _CadenceImageBlockWidgetState extends State<_CadenceImageBlockWidget>
     }
   }
 
+  void _onSelectionChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
     _refreshResolution();
     node.addListener(_onNodeChanged);
+    widget.editorState.selectionNotifier.addListener(_onSelectionChanged);
   }
 
   @override
@@ -135,12 +140,19 @@ class _CadenceImageBlockWidgetState extends State<_CadenceImageBlockWidget>
       oldWidget.node.removeListener(_onNodeChanged);
       widget.node.addListener(_onNodeChanged);
     }
+    if (oldWidget.editorState != widget.editorState) {
+      oldWidget.editorState.selectionNotifier.removeListener(
+        _onSelectionChanged,
+      );
+      widget.editorState.selectionNotifier.addListener(_onSelectionChanged);
+    }
     _refreshResolution();
   }
 
   @override
   void dispose() {
     node.removeListener(_onNodeChanged);
+    widget.editorState.selectionNotifier.removeListener(_onSelectionChanged);
     super.dispose();
   }
 
@@ -202,7 +214,8 @@ class _CadenceImageBlockWidgetState extends State<_CadenceImageBlockWidget>
   Widget build(BuildContext context) {
     final src = (node.attributes[ImageBlockKeys.url] as String?) ?? '';
     final width = (node.attributes[ImageBlockKeys.width] as num?)?.toDouble();
-    final editable = widget.editorState.editable;
+    final showEditBar =
+        widget.editorState.editable && widget.editorState.selection != null;
     final colors = context.colors;
     final space = context.space;
     final radius = BorderRadius.circular(context.radius.md);
@@ -292,7 +305,7 @@ class _CadenceImageBlockWidgetState extends State<_CadenceImageBlockWidget>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (editable)
+          if (showEditBar)
             _ImageEditBar(
               currentWidth: width,
               onSelectWidth: _setWidth,
