@@ -68,7 +68,7 @@ class AppDatabase extends _$AppDatabase {
   // Ao mudar o esquema: incrementar a versão, rodar
   // `dart run drift_dev make-migrations` e escrever o passo em `onUpgrade`.
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -156,6 +156,14 @@ class AppDatabase extends _$AppDatabase {
           schema.taskCompletions,
           schema.taskCompletions.status,
         );
+      },
+      // v10: pastas e books aninhados (`parent_notebook_id`, `sort_order`,
+      // `is_folder`).
+      from9To10: (m, schema) async {
+        await m.addColumn(schema.notebooks, schema.notebooks.parentNotebookId);
+        await m.addColumn(schema.notebooks, schema.notebooks.sortOrder);
+        await m.addColumn(schema.notebooks, schema.notebooks.isFolder);
+        await m.createIndex(schema.notebooksParentSort);
       },
     ),
     beforeOpen: (details) async {

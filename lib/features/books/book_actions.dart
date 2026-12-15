@@ -16,6 +16,7 @@ import '../../shared/file_access.dart';
 import '../../shared/widgets/appearance_picker.dart';
 import '../../shared/widgets/text_input_dialog.dart';
 import 'book_markdown.dart';
+import 'book_tree.dart';
 
 export '../../shared/file_access.dart';
 
@@ -25,16 +26,34 @@ void _snack(ScaffoldMessengerState messenger, String text) => messenger
 
 // ─── Books ───────────────────────────────────────────────────────────────────
 
-Future<void> createBookFlow(BuildContext context, WidgetRef ref) async {
+Future<void> createBookFlow(
+  BuildContext context,
+  WidgetRef ref, {
+  String? parentNotebookId,
+  bool isFolder = false,
+  bool openAfter = true,
+}) async {
   final repo = ref.read(booksRepositoryProvider);
+  final l10n = context.l10n;
   final title = await showTextInputDialog(
     context,
-    title: context.l10n.booksNew,
-    label: context.l10n.fieldTitle,
+    title: isFolder
+        ? (parentNotebookId == null
+              ? l10n.booksNewFolder
+              : l10n.booksNewSubFolder)
+        : (parentNotebookId == null ? l10n.booksNew : l10n.booksNewSubBook),
+    label: l10n.fieldTitle,
   );
   if (title == null) return;
-  final id = await repo.createBook(title: title);
-  if (context.mounted) await context.push(Routes.book(id));
+  final existing = await repo.watchBooks().first;
+  final siblings = childrenOfNotebook(parentNotebookId, existing);
+  final id = await repo.createBook(
+    title: title,
+    parentNotebookId: parentNotebookId,
+    isFolder: isFolder,
+    sortOrder: siblings.length,
+  );
+  if (openAfter && context.mounted) await context.push(Routes.book(id));
 }
 
 Future<void> renameBookFlow(
@@ -58,31 +77,153 @@ Future<void> renameBookFlow(
 /// Cor padrão dos books (sem cor própria).
 const defaultBookColor = 'ardosia';
 
-/// Ícone do book: o do catálogo, ou o ícone de book.
-IconData bookIcon(Notebook book) =>
-    AppIcons.of(book.iconKey, fallback: AppIcons.book);
+/// Ícone do book ou pasta: o do catálogo, ou o padrão do tipo.
+IconData bookIcon(Notebook book) => AppIcons.of(
+  book.iconKey,
+  fallback: book.isFolder ? AppIcons.deck : AppIcons.book,
+);
 
 Future<void> pickBookIconFlow(
   BuildContext context,
   WidgetRef ref,
   Notebook book,
 ) async {
+  final repo = ref.read(booksRepositoryProvider);
   final choice = await showAppearancePicker(
     context,
     colorKey: book.colorKey,
     iconKey: book.iconKey,
     inheritedColor: defaultBookColor,
-    inheritedIcon: AppIcons.book,
+    inheritedIcon: book.isFolder ? AppIcons.deck : AppIcons.book,
   );
   if (choice == null) return;
-  await ref
-      .read(booksRepositoryProvider)
-      .saveNotebook(
-        book.copyWith(
-          colorKey: Value(choice.colorKey),
-          iconKey: Value(choice.iconKey),
+  await repo.saveNotebook(
+    book.copyWith(
+      colorKey: Value(choice.colorKey),
+      iconKey: Value(choice.iconKey),
+    ),
+  );
+}
+
+/// Move [book] para outra pasta/book (ou para a raiz), bloqueando ciclos.
+Future<void> moveNotebookFlow(
+  BuildContext context,
+  WidgetRef ref,
+  Notebook book,
+) async {
+  final repo = ref.read(booksRepositoryProvider);
+  final allBooks = await repo.watchBooks().first;
+  if (!context.mounted) return;
+  final blocked = descendantNotebookIds(book.id, allBooks);
+  final tree = flattenNotebooks(allBooks);
+  final l10n = context.l10n;
+  const rootSentinel = '__root__';
+  final picked = await showModalBottomSheet<String>(
+    useRootNavigator: true,
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (context) => SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.65,
         ),
-      );
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: context.space.page,
+                vertical: context.space.sm,
+              ),
+              child: Text(l10n.booksMoveTo, style: context.text.titleLarge),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  ListTile(
+                    leading: const Icon(AppIcons.books),
+                    title: Text(l10n.booksRootLevel),
+                    selected: book.parentNotebookId == null,
+                    onTap: () => Navigator.of(context).pop(rootSentinel),
+                  ),
+                  for (final (candidate, depth) in tree)
+                    if (!blocked.contains(candidate.id))
+                      ListTile(
+                        contentPadding: EdgeInsetsDirectional.only(
+                          start: context.space.page + 20.0 * depth,
+                          end: context.space.page,
+                        ),
+                        leading: Icon(
+                          bookIcon(candidate),
+                          color: context.palette
+                              .byName(candidate.colorKey ?? defaultBookColor)
+                              .strong,
+                        ),
+                        title: Text(candidate.title),
+                        selected: book.parentNotebookId == candidate.id,
+                        onTap: () => Navigator.of(context).pop(candidate.id),
+                      ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (picked == null) return;
+  final newParent = picked == rootSentinel ? null : picked;
+  if (newParent == book.parentNotebookId) return;
+  final nextOrder = childrenOfNotebook(newParent, allBooks).length;
+  await repo.moveNotebook(book.id, newParent, sortOrder: nextOrder);
+}
+
+/// Sobe (`-1`) ou desce (`+1`) o book/pasta entre os irmãos.
+Future<void> moveNotebookOrder(
+  WidgetRef ref,
+  Notebook book,
+  List<Notebook> allBooks,
+  int delta,
+) async {
+  final siblings = siblingsOfNotebook(book, allBooks);
+  final from = siblings.indexWhere((b) => b.id == book.id);
+  final to = from + delta;
+  if (from < 0 || to < 0 || to >= siblings.length) return;
+  final moved = siblings.removeAt(from);
+  siblings.insert(to, moved);
+  await ref.read(booksRepositoryProvider).reorderNotebooks([
+    for (final b in siblings) b.id,
+  ]);
+}
+
+Future<bool> deleteBookFlow(
+  BuildContext context,
+  WidgetRef ref,
+  Notebook book, {
+  bool popAfter = false,
+}) async {
+  final repo = ref.read(booksRepositoryProvider);
+  final allBooks = await repo.watchBooks().first;
+  if (!context.mounted) return false;
+  final l10n = context.l10n;
+  final hasChildren = hasNotebookChildren(book.id, allBooks);
+  final message = book.isFolder
+      ? l10n.booksFolderDeleteMessage
+      : hasChildren
+      ? l10n.booksDeleteTreeMessage
+      : l10n.booksDeleteMessage;
+  final ok = await confirmDelete(
+    context,
+    title: l10n.booksDeleteTitle(book.title),
+    message: message,
+  );
+  if (!ok || !context.mounted) return false;
+  if (popAfter) Navigator.of(context).pop();
+  await repo.deleteNotebook(book.id);
+  return true;
 }
 
 Future<bool> confirmDelete(
@@ -116,15 +257,43 @@ Future<void> exportBookFlow(
 ) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
-  final pages = await ref
-      .read(booksRepositoryProvider)
-      .watchPages(book.id)
-      .first;
+  final repo = ref.read(booksRepositoryProvider);
+  final allBooks = await repo.watchBooks().first;
+  final hasChildren = hasNotebookChildren(book.id, allBooks);
+  if (!hasChildren) {
+    final pages = await repo.watchPages(book.id).first;
+    final saved = await ref.read(fileSaverProvider)(
+      '${safeFileName(book.title)}.zip',
+      bookZip(pages),
+    );
+    if (saved) _snack(messenger, l10n.booksExported(pages.length));
+    return;
+  }
+
+  final groups = <({String prefix, Iterable<NotePage> pages})>[];
+  var totalPages = 0;
+  Future<void> collect(Notebook current, String prefix) async {
+    if (!current.isFolder) {
+      final pages = await repo.watchPages(current.id).first;
+      totalPages += pages.length;
+      if (pages.isNotEmpty) {
+        groups.add((prefix: prefix, pages: pages));
+      }
+    }
+    for (final child in childrenOfNotebook(current.id, allBooks)) {
+      final childPrefix = prefix.isEmpty
+          ? safeFileName(child.title)
+          : '$prefix/${safeFileName(child.title)}';
+      await collect(child, childPrefix);
+    }
+  }
+
+  await collect(book, '');
   final saved = await ref.read(fileSaverProvider)(
     '${safeFileName(book.title)}.zip',
-    bookZip(pages),
+    bookTreeZip(groups),
   );
-  if (saved) _snack(messenger, l10n.booksExported(pages.length));
+  if (saved) _snack(messenger, l10n.booksExported(totalPages));
 }
 
 // ─── Importar ────────────────────────────────────────────────────────────────

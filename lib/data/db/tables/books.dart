@@ -3,16 +3,29 @@ import 'package:drift/drift.dart';
 import '../sync_columns.dart';
 import 'tasks.dart';
 
+@TableIndex(
+  name: 'notebooks_parent_sort',
+  columns: {#parentNotebookId, #sortOrder},
+)
 class Notebooks extends Table with SyncColumns {
   TextColumn get title => text()();
 
   /// Preenchido = caderno próprio da tarefa.
   TextColumn get taskId => text().nullable().references(Tasks, #id)();
 
+  /// Preenchido = pasta ou book mãe (aninhamento livre estilo Notion, v10).
+  TextColumn get parentNotebookId =>
+      text().nullable().references(Notebooks, #id)();
+
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  /// Verdadeiro quando é uma pasta de organização (agrupa books e subpastas).
+  BoolColumn get isFolder => boolean().withDefault(const Constant(false))();
+
   /// Chave da paleta; nula = cor neutra.
   TextColumn get colorKey => text().nullable()();
 
-  /// Chave do catálogo de ícones; nula = ícone de book.
+  /// Chave do catálogo de ícones; nula = ícone de book (ou pasta).
   TextColumn get iconKey => text().nullable()();
 }
 

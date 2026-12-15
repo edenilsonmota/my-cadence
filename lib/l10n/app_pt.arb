@@ -317,6 +317,25 @@
   "reviewNameLabel": "Nome",
   "booksImportMarkdown": "Importar Markdown",
   "booksNew": "Novo book",
+  "booksNewFolder": "Nova pasta",
+  "booksNewSubBook": "Novo sub-book",
+  "booksNewSubFolder": "Nova subpasta",
+  "booksMoveTo": "Mover para…",
+  "booksRootLevel": "Raiz (sem pasta)",
+  "booksNavigationMenu": "Navegar nos books",
+  "booksSubBooksSection": "Sub-books e pastas",
+  "booksPagesSection": "Páginas",
+  "booksFolderEmpty": "Esta pasta está vazia.\nCrie um book ou subpasta aqui.",
+  "booksFolderDeleteMessage": "Todos os sub-books, subpastas e páginas dentro desta pasta serão excluídos.",
+  "booksDeleteTreeMessage": "Todas as páginas e sub-books dentro deste book serão excluídos.",
+  "booksItemsCount": "{count, plural, =1{1 item} other{{count} itens}}",
+  "@booksItemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "booksLoadError": "Não foi possível carregar os books.",
   "booksEmpty": "Nenhum book criado.\nCrie um no + ou importe arquivos .md.",
   "statsFocusTime": "Tempo de foco",

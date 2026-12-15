@@ -387,6 +387,32 @@ void main() {
       expect(r.merged.schemaVersion, currentSchemaVersion);
     });
 
+    test(
+      'remoto v9: books ganham parent_notebook_id, sort_order e is_folder',
+      () {
+        final remote = snap('B', {
+          'notebooks': [
+            {
+              'id': 'b1',
+              'created_at': at(1),
+              'updated_at': at(20),
+              'deleted_at': null,
+              'title': 'Notas',
+              'task_id': null,
+              'color_key': null,
+              'icon_key': null,
+            },
+          ],
+        }, schemaVersion: 9);
+        final r = merge(snap('A', const {}), remote, now: now);
+        final row = r.merged.rows('notebooks').single;
+        expect(row['parent_notebook_id'], isNull);
+        expect(row['sort_order'], 0);
+        expect(row['is_folder'], isFalse);
+        expect(r.merged.schemaVersion, currentSchemaVersion);
+      },
+    );
+
     test('formato desconhecido é recusado com mensagem clara', () {
       expect(
         () => Snapshot.decode('{"format": "outro"}'),

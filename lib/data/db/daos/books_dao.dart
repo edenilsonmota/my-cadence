@@ -21,15 +21,34 @@ class BooksDao extends DatabaseAccessor<AppDatabase> with _$BooksDaoMixin {
   Future<void> updateNotebook(String id, NotebooksCompanion patch) =>
       updateSynced(notebooks, id, patch);
 
-  /// Exclui o caderno e todas as páginas dele.
+  /// Exclui o caderno/pasta, toda a subárvore de sub-books e todas as páginas.
   Future<void> softDeleteNotebook(String id) => transaction(() async {
-    final pages = await (select(
-      notePages,
-    )..where((p) => p.notebookId.equals(id) & p.deletedAt.isNull())).get();
+    final notebookIds = [id];
+    var frontier = [id];
+    while (frontier.isNotEmpty) {
+      final children =
+          await (selectOnly(notebooks)
+                ..addColumns([notebooks.id])
+                ..where(
+                  notebooks.parentNotebookId.isIn(frontier) &
+                      notebooks.deletedAt.isNull(),
+                ))
+              .map((row) => row.read(notebooks.id)!)
+              .get();
+      notebookIds.addAll(children);
+      frontier = children;
+    }
+    final pages =
+        await (select(notePages)..where(
+              (p) => p.notebookId.isIn(notebookIds) & p.deletedAt.isNull(),
+            ))
+            .get();
     for (final page in pages) {
       await softDeleteSynced(notePages, page.id);
     }
-    await softDeleteSynced(notebooks, id);
+    for (final notebookId in notebookIds) {
+      await softDeleteSynced(notebooks, notebookId);
+    }
   });
 
   /// Books (cadernos independentes) excluídos, do mais recente ao mais antigo.
@@ -39,20 +58,59 @@ class BooksDao extends DatabaseAccessor<AppDatabase> with _$BooksDaoMixin {
             ..orderBy([(n) => OrderingTerm.desc(n.deletedAt)]))
           .watch();
 
-  /// Restaura o book e as páginas excluídas dele.
+  /// Restaura o book/pasta, seus sub-books e páginas excluídas (soltando na
+  /// raiz se o pai continuar excluído).
   Future<void> restoreNotebook(String id) => transaction(() async {
     final book = await (select(
       notebooks,
     )..where((n) => n.id.equals(id))).getSingleOrNull();
     if (book == null) return;
+    var detachParent = false;
+    if (book.parentNotebookId case final parentId?) {
+      final parent = await (select(
+        notebooks,
+      )..where((n) => n.id.equals(parentId))).getSingleOrNull();
+      detachParent = parent == null || parent.deletedAt != null;
+    }
+
+    final notebookIds = [id];
+    var frontier = [id];
+    while (frontier.isNotEmpty) {
+      final children =
+          await (selectOnly(notebooks)
+                ..addColumns([notebooks.id])
+                ..where(
+                  notebooks.parentNotebookId.isIn(frontier) &
+                      notebooks.deletedAt.isNotNull(),
+                ))
+              .map((row) => row.read(notebooks.id)!)
+              .get();
+      notebookIds.addAll(children);
+      frontier = children;
+    }
+
     await updateSynced(
       notebooks,
       id,
-      const NotebooksCompanion(deletedAt: Value(null)),
+      NotebooksCompanion(
+        deletedAt: const Value(null),
+        parentNotebookId: detachParent
+            ? const Value(null)
+            : const Value.absent(),
+      ),
     );
-    final pages = await (select(
-      notePages,
-    )..where((p) => p.notebookId.equals(id) & p.deletedAt.isNotNull())).get();
+    for (final childId in notebookIds.skip(1)) {
+      await updateSynced(
+        notebooks,
+        childId,
+        const NotebooksCompanion(deletedAt: Value(null)),
+      );
+    }
+    final pages =
+        await (select(notePages)..where(
+              (p) => p.notebookId.isIn(notebookIds) & p.deletedAt.isNotNull(),
+            ))
+            .get();
     for (final page in pages) {
       await updateSynced(
         notePages,
@@ -123,11 +181,27 @@ class BooksDao extends DatabaseAccessor<AppDatabase> with _$BooksDaoMixin {
     }
   });
 
-  /// Books (cadernos que não pertencem a uma tarefa).
+  /// Grava `sortOrder` = posição, para os books/pastas em [orderedIds].
+  Future<void> reorderNotebooks(List<String> orderedIds) =>
+      transaction(() async {
+        for (final (index, id) in orderedIds.indexed) {
+          await updateSynced(
+            notebooks,
+            id,
+            NotebooksCompanion(sortOrder: Value(index)),
+          );
+        }
+      });
+
+  /// Books e pastas (cadernos que não pertencem a uma tarefa).
   Stream<List<Notebook>> watchBooks() =>
       (select(notebooks)
             ..where((n) => n.taskId.isNull() & n.deletedAt.isNull())
-            ..orderBy([(n) => OrderingTerm.asc(n.title)]))
+            ..orderBy([
+              (n) => OrderingTerm.asc(n.sortOrder),
+              (n) => OrderingTerm.asc(n.title),
+              (n) => OrderingTerm.asc(n.id),
+            ]))
           .watch();
 
   /// Caderno próprio da tarefa, se já existir.

@@ -11,6 +11,7 @@ import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../shared/widgets/text_input_dialog.dart';
 import '../books/book_markdown.dart';
+import '../books/book_tree.dart';
 import '../books/books_providers.dart';
 import '../books/link_preview.dart';
 import '../cards/card_form_sheet.dart';
@@ -179,7 +180,11 @@ class _ShareReceivePageState extends ConsumerState<ShareReceivePage> {
     final l10n = context.l10n;
     final space = context.space;
     final decks = ref.watch(decksProvider).value ?? const <Deck>[];
-    final books = ref.watch(booksProvider).value ?? const <Notebook>[];
+    final allBooks = ref.watch(booksProvider).value ?? const <Notebook>[];
+    final books = [
+      for (final b in allBooks)
+        if (!b.isFolder) b,
+    ];
     final selectedNotebookId = books.any((b) => b.id == _notebookId)
         ? _notebookId
         : books.firstOrNull?.id;
@@ -332,7 +337,10 @@ class _ShareReceivePageState extends ConsumerState<ShareReceivePage> {
                       for (final b in books)
                         DropdownMenuItem<String?>(
                           value: b.id,
-                          child: Text(b.title, overflow: TextOverflow.ellipsis),
+                          child: Text(
+                            notebookPathLabel(b, allBooks),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                     ],
                     onChanged: (v) => setState(() => _notebookId = v),

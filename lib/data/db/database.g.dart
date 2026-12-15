@@ -5137,6 +5137,47 @@ class $NotebooksTable extends Notebooks
       'REFERENCES tasks (id)',
     ),
   );
+  static const VerificationMeta _parentNotebookIdMeta = const VerificationMeta(
+    'parentNotebookId',
+  );
+  @override
+  late final GeneratedColumn<String> parentNotebookId = GeneratedColumn<String>(
+    'parent_notebook_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES notebooks (id)',
+    ),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isFolderMeta = const VerificationMeta(
+    'isFolder',
+  );
+  @override
+  late final GeneratedColumn<bool> isFolder = GeneratedColumn<bool>(
+    'is_folder',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_folder" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _colorKeyMeta = const VerificationMeta(
     'colorKey',
   );
@@ -5169,6 +5210,9 @@ class $NotebooksTable extends Notebooks
     serverVersion,
     title,
     taskId,
+    parentNotebookId,
+    sortOrder,
+    isFolder,
     colorKey,
     iconKey,
   ];
@@ -5234,6 +5278,27 @@ class $NotebooksTable extends Notebooks
         taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
       );
     }
+    if (data.containsKey('parent_notebook_id')) {
+      context.handle(
+        _parentNotebookIdMeta,
+        parentNotebookId.isAcceptableOrUnknown(
+          data['parent_notebook_id']!,
+          _parentNotebookIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('is_folder')) {
+      context.handle(
+        _isFolderMeta,
+        isFolder.isAcceptableOrUnknown(data['is_folder']!, _isFolderMeta),
+      );
+    }
     if (data.containsKey('color_key')) {
       context.handle(
         _colorKeyMeta,
@@ -5287,6 +5352,18 @@ class $NotebooksTable extends Notebooks
         DriftSqlType.string,
         data['${effectivePrefix}task_id'],
       ),
+      parentNotebookId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parent_notebook_id'],
+      ),
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      isFolder: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_folder'],
+      )!,
       colorKey: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}color_key'],
@@ -5316,10 +5393,17 @@ class Notebook extends DataClass implements Insertable<Notebook> {
   /// Preenchido = caderno próprio da tarefa.
   final String? taskId;
 
+  /// Preenchido = pasta ou book mãe (aninhamento livre estilo Notion, v10).
+  final String? parentNotebookId;
+  final int sortOrder;
+
+  /// Verdadeiro quando é uma pasta de organização (agrupa books e subpastas).
+  final bool isFolder;
+
   /// Chave da paleta; nula = cor neutra.
   final String? colorKey;
 
-  /// Chave do catálogo de ícones; nula = ícone de book.
+  /// Chave do catálogo de ícones; nula = ícone de book (ou pasta).
   final String? iconKey;
   const Notebook({
     required this.id,
@@ -5330,6 +5414,9 @@ class Notebook extends DataClass implements Insertable<Notebook> {
     this.serverVersion,
     required this.title,
     this.taskId,
+    this.parentNotebookId,
+    required this.sortOrder,
+    required this.isFolder,
     this.colorKey,
     this.iconKey,
   });
@@ -5350,6 +5437,11 @@ class Notebook extends DataClass implements Insertable<Notebook> {
     if (!nullToAbsent || taskId != null) {
       map['task_id'] = Variable<String>(taskId);
     }
+    if (!nullToAbsent || parentNotebookId != null) {
+      map['parent_notebook_id'] = Variable<String>(parentNotebookId);
+    }
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['is_folder'] = Variable<bool>(isFolder);
     if (!nullToAbsent || colorKey != null) {
       map['color_key'] = Variable<String>(colorKey);
     }
@@ -5375,6 +5467,11 @@ class Notebook extends DataClass implements Insertable<Notebook> {
       taskId: taskId == null && nullToAbsent
           ? const Value.absent()
           : Value(taskId),
+      parentNotebookId: parentNotebookId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentNotebookId),
+      sortOrder: Value(sortOrder),
+      isFolder: Value(isFolder),
       colorKey: colorKey == null && nullToAbsent
           ? const Value.absent()
           : Value(colorKey),
@@ -5398,6 +5495,9 @@ class Notebook extends DataClass implements Insertable<Notebook> {
       serverVersion: serializer.fromJson<int?>(json['serverVersion']),
       title: serializer.fromJson<String>(json['title']),
       taskId: serializer.fromJson<String?>(json['taskId']),
+      parentNotebookId: serializer.fromJson<String?>(json['parentNotebookId']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      isFolder: serializer.fromJson<bool>(json['isFolder']),
       colorKey: serializer.fromJson<String?>(json['colorKey']),
       iconKey: serializer.fromJson<String?>(json['iconKey']),
     );
@@ -5414,6 +5514,9 @@ class Notebook extends DataClass implements Insertable<Notebook> {
       'serverVersion': serializer.toJson<int?>(serverVersion),
       'title': serializer.toJson<String>(title),
       'taskId': serializer.toJson<String?>(taskId),
+      'parentNotebookId': serializer.toJson<String?>(parentNotebookId),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'isFolder': serializer.toJson<bool>(isFolder),
       'colorKey': serializer.toJson<String?>(colorKey),
       'iconKey': serializer.toJson<String?>(iconKey),
     };
@@ -5428,6 +5531,9 @@ class Notebook extends DataClass implements Insertable<Notebook> {
     Value<int?> serverVersion = const Value.absent(),
     String? title,
     Value<String?> taskId = const Value.absent(),
+    Value<String?> parentNotebookId = const Value.absent(),
+    int? sortOrder,
+    bool? isFolder,
     Value<String?> colorKey = const Value.absent(),
     Value<String?> iconKey = const Value.absent(),
   }) => Notebook(
@@ -5441,6 +5547,11 @@ class Notebook extends DataClass implements Insertable<Notebook> {
         : this.serverVersion,
     title: title ?? this.title,
     taskId: taskId.present ? taskId.value : this.taskId,
+    parentNotebookId: parentNotebookId.present
+        ? parentNotebookId.value
+        : this.parentNotebookId,
+    sortOrder: sortOrder ?? this.sortOrder,
+    isFolder: isFolder ?? this.isFolder,
     colorKey: colorKey.present ? colorKey.value : this.colorKey,
     iconKey: iconKey.present ? iconKey.value : this.iconKey,
   );
@@ -5456,6 +5567,11 @@ class Notebook extends DataClass implements Insertable<Notebook> {
           : this.serverVersion,
       title: data.title.present ? data.title.value : this.title,
       taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      parentNotebookId: data.parentNotebookId.present
+          ? data.parentNotebookId.value
+          : this.parentNotebookId,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      isFolder: data.isFolder.present ? data.isFolder.value : this.isFolder,
       colorKey: data.colorKey.present ? data.colorKey.value : this.colorKey,
       iconKey: data.iconKey.present ? data.iconKey.value : this.iconKey,
     );
@@ -5472,6 +5588,9 @@ class Notebook extends DataClass implements Insertable<Notebook> {
           ..write('serverVersion: $serverVersion, ')
           ..write('title: $title, ')
           ..write('taskId: $taskId, ')
+          ..write('parentNotebookId: $parentNotebookId, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isFolder: $isFolder, ')
           ..write('colorKey: $colorKey, ')
           ..write('iconKey: $iconKey')
           ..write(')'))
@@ -5488,6 +5607,9 @@ class Notebook extends DataClass implements Insertable<Notebook> {
     serverVersion,
     title,
     taskId,
+    parentNotebookId,
+    sortOrder,
+    isFolder,
     colorKey,
     iconKey,
   );
@@ -5503,6 +5625,9 @@ class Notebook extends DataClass implements Insertable<Notebook> {
           other.serverVersion == this.serverVersion &&
           other.title == this.title &&
           other.taskId == this.taskId &&
+          other.parentNotebookId == this.parentNotebookId &&
+          other.sortOrder == this.sortOrder &&
+          other.isFolder == this.isFolder &&
           other.colorKey == this.colorKey &&
           other.iconKey == this.iconKey);
 }
@@ -5516,6 +5641,9 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
   final Value<int?> serverVersion;
   final Value<String> title;
   final Value<String?> taskId;
+  final Value<String?> parentNotebookId;
+  final Value<int> sortOrder;
+  final Value<bool> isFolder;
   final Value<String?> colorKey;
   final Value<String?> iconKey;
   final Value<int> rowid;
@@ -5528,6 +5656,9 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
     this.serverVersion = const Value.absent(),
     this.title = const Value.absent(),
     this.taskId = const Value.absent(),
+    this.parentNotebookId = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.isFolder = const Value.absent(),
     this.colorKey = const Value.absent(),
     this.iconKey = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -5541,6 +5672,9 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
     this.serverVersion = const Value.absent(),
     required String title,
     this.taskId = const Value.absent(),
+    this.parentNotebookId = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.isFolder = const Value.absent(),
     this.colorKey = const Value.absent(),
     this.iconKey = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -5554,6 +5688,9 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
     Expression<int>? serverVersion,
     Expression<String>? title,
     Expression<String>? taskId,
+    Expression<String>? parentNotebookId,
+    Expression<int>? sortOrder,
+    Expression<bool>? isFolder,
     Expression<String>? colorKey,
     Expression<String>? iconKey,
     Expression<int>? rowid,
@@ -5567,6 +5704,9 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
       if (serverVersion != null) 'server_version': serverVersion,
       if (title != null) 'title': title,
       if (taskId != null) 'task_id': taskId,
+      if (parentNotebookId != null) 'parent_notebook_id': parentNotebookId,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (isFolder != null) 'is_folder': isFolder,
       if (colorKey != null) 'color_key': colorKey,
       if (iconKey != null) 'icon_key': iconKey,
       if (rowid != null) 'rowid': rowid,
@@ -5582,6 +5722,9 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
     Value<int?>? serverVersion,
     Value<String>? title,
     Value<String?>? taskId,
+    Value<String?>? parentNotebookId,
+    Value<int>? sortOrder,
+    Value<bool>? isFolder,
     Value<String?>? colorKey,
     Value<String?>? iconKey,
     Value<int>? rowid,
@@ -5595,6 +5738,9 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
       serverVersion: serverVersion ?? this.serverVersion,
       title: title ?? this.title,
       taskId: taskId ?? this.taskId,
+      parentNotebookId: parentNotebookId ?? this.parentNotebookId,
+      sortOrder: sortOrder ?? this.sortOrder,
+      isFolder: isFolder ?? this.isFolder,
       colorKey: colorKey ?? this.colorKey,
       iconKey: iconKey ?? this.iconKey,
       rowid: rowid ?? this.rowid,
@@ -5628,6 +5774,15 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
     if (taskId.present) {
       map['task_id'] = Variable<String>(taskId.value);
     }
+    if (parentNotebookId.present) {
+      map['parent_notebook_id'] = Variable<String>(parentNotebookId.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (isFolder.present) {
+      map['is_folder'] = Variable<bool>(isFolder.value);
+    }
     if (colorKey.present) {
       map['color_key'] = Variable<String>(colorKey.value);
     }
@@ -5651,6 +5806,9 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
           ..write('serverVersion: $serverVersion, ')
           ..write('title: $title, ')
           ..write('taskId: $taskId, ')
+          ..write('parentNotebookId: $parentNotebookId, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isFolder: $isFolder, ')
           ..write('colorKey: $colorKey, ')
           ..write('iconKey: $iconKey, ')
           ..write('rowid: $rowid')
@@ -10129,6 +10287,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'flashcards_task_id',
     'CREATE INDEX flashcards_task_id ON flashcards (task_id)',
   );
+  late final Index notebooksParentSort = Index(
+    'notebooks_parent_sort',
+    'CREATE INDEX notebooks_parent_sort ON notebooks (parent_notebook_id, sort_order)',
+  );
   late final Index notePagesNotebookSort = Index(
     'note_pages_notebook_sort',
     'CREATE INDEX note_pages_notebook_sort ON note_pages (notebook_id, sort_order)',
@@ -10165,6 +10327,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     pomodoroSessionsTaskStarted,
     flashcardsDue,
     flashcardsTaskId,
+    notebooksParentSort,
     notePagesNotebookSort,
   ];
 }
@@ -14141,6 +14304,9 @@ typedef $$NotebooksTableCreateCompanionBuilder = NotebooksCompanion Function({
   Value<int?> serverVersion,
   required String title,
   Value<String?> taskId,
+  Value<String?> parentNotebookId,
+  Value<int> sortOrder,
+  Value<bool> isFolder,
   Value<String?> colorKey,
   Value<String?> iconKey,
   Value<int> rowid,
@@ -14154,6 +14320,9 @@ typedef $$NotebooksTableUpdateCompanionBuilder = NotebooksCompanion Function({
   Value<int?> serverVersion,
   Value<String> title,
   Value<String?> taskId,
+  Value<String?> parentNotebookId,
+  Value<int> sortOrder,
+  Value<bool> isFolder,
   Value<String?> colorKey,
   Value<String?> iconKey,
   Value<int> rowid,
@@ -14174,6 +14343,23 @@ final class $$NotebooksTableReferences
       $_db.tasks,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_taskIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $NotebooksTable _parentNotebookIdTable(_$AppDatabase db) =>
+      db.notebooks.createAlias('notebooks__parent_notebook_id__notebooks__id');
+
+  $$NotebooksTableProcessedTableManager? get parentNotebookId {
+    final $_column = $_itemColumn<String>('parent_notebook_id');
+    if ($_column == null) return null;
+    final manager = $$NotebooksTableTableManager(
+      $_db,
+      $_db.notebooks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_parentNotebookIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -14264,6 +14450,16 @@ class $$NotebooksTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isFolder => $composableBuilder(
+    column: $table.isFolder,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get colorKey => $composableBuilder(
     column: $table.colorKey,
     builder: (column) => ColumnFilters(column),
@@ -14288,6 +14484,29 @@ class $$NotebooksTableFilterComposer
           }) => $$TasksTableFilterComposer(
             $db: $db,
             $table: $db.tasks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$NotebooksTableFilterComposer get parentNotebookId {
+    final $$NotebooksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentNotebookId,
+      referencedTable: $db.notebooks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NotebooksTableFilterComposer(
+            $db: $db,
+            $table: $db.notebooks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -14392,6 +14611,16 @@ class $$NotebooksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isFolder => $composableBuilder(
+    column: $table.isFolder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get colorKey => $composableBuilder(
     column: $table.colorKey,
     builder: (column) => ColumnOrderings(column),
@@ -14416,6 +14645,29 @@ class $$NotebooksTableOrderingComposer
           }) => $$TasksTableOrderingComposer(
             $db: $db,
             $table: $db.tasks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$NotebooksTableOrderingComposer get parentNotebookId {
+    final $$NotebooksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentNotebookId,
+      referencedTable: $db.notebooks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NotebooksTableOrderingComposer(
+            $db: $db,
+            $table: $db.notebooks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -14458,6 +14710,12 @@ class $$NotebooksTableAnnotationComposer
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
 
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<bool> get isFolder =>
+      $composableBuilder(column: $table.isFolder, builder: (column) => column);
+
   GeneratedColumn<String> get colorKey =>
       $composableBuilder(column: $table.colorKey, builder: (column) => column);
 
@@ -14478,6 +14736,29 @@ class $$NotebooksTableAnnotationComposer
           }) => $$TasksTableAnnotationComposer(
             $db: $db,
             $table: $db.tasks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$NotebooksTableAnnotationComposer get parentNotebookId {
+    final $$NotebooksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.parentNotebookId,
+      referencedTable: $db.notebooks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NotebooksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.notebooks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -14554,6 +14835,7 @@ class $$NotebooksTableTableManager
           Notebook,
           PrefetchHooks Function({
             bool taskId,
+            bool parentNotebookId,
             bool notePagesRefs,
             bool taskNotebookLinksRefs,
           })
@@ -14579,6 +14861,9 @@ class $$NotebooksTableTableManager
                 Value<int?> serverVersion = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String?> taskId = const Value.absent(),
+                Value<String?> parentNotebookId = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> isFolder = const Value.absent(),
                 Value<String?> colorKey = const Value.absent(),
                 Value<String?> iconKey = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -14591,6 +14876,9 @@ class $$NotebooksTableTableManager
                 serverVersion: serverVersion,
                 title: title,
                 taskId: taskId,
+                parentNotebookId: parentNotebookId,
+                sortOrder: sortOrder,
+                isFolder: isFolder,
                 colorKey: colorKey,
                 iconKey: iconKey,
                 rowid: rowid,
@@ -14605,6 +14893,9 @@ class $$NotebooksTableTableManager
                 Value<int?> serverVersion = const Value.absent(),
                 required String title,
                 Value<String?> taskId = const Value.absent(),
+                Value<String?> parentNotebookId = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> isFolder = const Value.absent(),
                 Value<String?> colorKey = const Value.absent(),
                 Value<String?> iconKey = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -14617,6 +14908,9 @@ class $$NotebooksTableTableManager
                 serverVersion: serverVersion,
                 title: title,
                 taskId: taskId,
+                parentNotebookId: parentNotebookId,
+                sortOrder: sortOrder,
+                isFolder: isFolder,
                 colorKey: colorKey,
                 iconKey: iconKey,
                 rowid: rowid,
@@ -14632,6 +14926,7 @@ class $$NotebooksTableTableManager
           prefetchHooksCallback:
               ({
                 taskId = false,
+                parentNotebookId = false,
                 notePagesRefs = false,
                 taskNotebookLinksRefs = false,
               }) {
@@ -14665,6 +14960,17 @@ class $$NotebooksTableTableManager
                                 ._taskIdTable(db),
                             referencedColumn: $$NotebooksTableReferences
                                 ._taskIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (parentNotebookId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.parentNotebookId,
+                            referencedTable: $$NotebooksTableReferences
+                                ._parentNotebookIdTable(db),
+                            referencedColumn: $$NotebooksTableReferences
+                                ._parentNotebookIdTable(db)
                                 .id,
                           ) as T;
                         }
@@ -14735,6 +15041,7 @@ typedef $$NotebooksTableProcessedTableManager =
       Notebook,
       PrefetchHooks Function({
         bool taskId,
+        bool parentNotebookId,
         bool notePagesRefs,
         bool taskNotebookLinksRefs,
       })

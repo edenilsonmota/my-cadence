@@ -143,6 +143,23 @@ Uint8List bookZip(Iterable<NotePage> pages) {
   return ZipEncoder().encodeBytes(archive);
 }
 
+/// Zip de uma árvore de books/pastas: páginas do book raiz ficam no topo e
+/// sub-books/subpastas ganham diretórios internos preservando a hierarquia.
+Uint8List bookTreeZip(
+  List<({String prefix, Iterable<NotePage> pages})> groups,
+) {
+  final archive = Archive();
+  for (final group in groups) {
+    final prefix = group.prefix.isEmpty ? '' : '${group.prefix}/';
+    for (final file in bookFiles(group.pages)) {
+      archive.addFile(
+        ArchiveFile.bytes('$prefix${file.name}', utf8.encode(file.markdown)),
+      );
+    }
+  }
+  return ZipEncoder().encodeBytes(archive);
+}
+
 // ─── Importar ────────────────────────────────────────────────────────────────
 
 class ImportedPage {

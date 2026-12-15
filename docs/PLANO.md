@@ -448,7 +448,7 @@ Melhorias nos cadernos e no editor de páginas, entregues em fases incrementais 
    salvos no JSON da página — vídeos do YouTube exibem capa 16:9, título e canal via oEmbed oficial (abrindo direto
    no app do YouTube/navegador); outros links exibem card Open Graph com fallback offline. Melhoria no botão de link
    da toolbar e criação automática de card ao compartilhar links via *Salvar no Cadence*.
-4. **Pastas e Books dentro de Books (esquema v10):** hierarquia ilimitada em `Notebooks` (`parentNotebookId`,
+4. **Pastas e Books dentro de Books (esquema v10) — feito:** hierarquia ilimitada em `Notebooks` (`parentNotebookId`,
    `sortOrder`, `isFolder`) com migração + upgrader do snapshot. Navegação estilo Notion com breadcrumb (`/`) e
    **menu lateral (ícone hamburger no topo)** nos books/páginas para navegar pela árvore completa de pastas, books,
    sub-books e páginas; mover com proteção contra ciclos, exclusão/restauração recursiva na Lixeira e exportação `.zip`

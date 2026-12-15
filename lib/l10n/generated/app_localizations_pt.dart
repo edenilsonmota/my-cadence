@@ -661,6 +661,53 @@ class AppLocalizationsPt extends AppLocalizations {
   String get booksNew => 'Novo book';
 
   @override
+  String get booksNewFolder => 'Nova pasta';
+
+  @override
+  String get booksNewSubBook => 'Novo sub-book';
+
+  @override
+  String get booksNewSubFolder => 'Nova subpasta';
+
+  @override
+  String get booksMoveTo => 'Mover para…';
+
+  @override
+  String get booksRootLevel => 'Raiz (sem pasta)';
+
+  @override
+  String get booksNavigationMenu => 'Navegar nos books';
+
+  @override
+  String get booksSubBooksSection => 'Sub-books e pastas';
+
+  @override
+  String get booksPagesSection => 'Páginas';
+
+  @override
+  String get booksFolderEmpty =>
+      'Esta pasta está vazia.\nCrie um book ou subpasta aqui.';
+
+  @override
+  String get booksFolderDeleteMessage =>
+      'Todos os sub-books, subpastas e páginas dentro desta pasta serão excluídos.';
+
+  @override
+  String get booksDeleteTreeMessage =>
+      'Todas as páginas e sub-books dentro deste book serão excluídos.';
+
+  @override
+  String booksItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count itens',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get booksLoadError => 'Não foi possível carregar os books.';
 
   @override

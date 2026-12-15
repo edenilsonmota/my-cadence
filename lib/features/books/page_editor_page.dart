@@ -22,6 +22,8 @@ import '../tasks/widgets/task_picker.dart';
 import '../update/update_providers.dart';
 import 'book_actions.dart';
 import 'book_markdown.dart';
+import 'book_sidebar_drawer.dart';
+import 'book_tree.dart';
 import 'books_providers.dart';
 import 'editor_toolbar_items.dart';
 import 'link_card_block_component.dart';
@@ -52,6 +54,7 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
   late final BooksRepository _repo = ref.read(booksRepositoryProvider);
   late final DebouncedSaver _saver = DebouncedSaver(_save);
   final _title = TextEditingController();
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   NotePage? _page;
   EditorState? _editor;
@@ -362,10 +365,16 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
     }
 
     final book = ref.watch(notebookProvider(page.notebookId)).value;
+    final allBooks = ref.watch(booksProvider).value ?? const <Notebook>[];
+    final isTaskNotebook = book?.taskId != null;
+    final ancestors = isTaskNotebook
+        ? const <Notebook>[]
+        : ancestorsOfNotebook(page.notebookId, allBooks);
     final bookColorKey = book?.colorKey ?? defaultBookColor;
     final bookColor = context.palette.byName(bookColorKey).strong;
     final header = _Header(
       pageId: widget.pageId,
+      ancestors: ancestors,
       icon: page.iconKey == null
           ? null
           : AppIcons.of(page.iconKey, fallback: AppIcons.page),
@@ -400,7 +409,26 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
 
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
+      key: _scaffoldKey,
+      drawer: isTaskNotebook
+          ? null
+          : BooksNavigationDrawer(
+              currentNotebookId: page.notebookId,
+              currentPageId: page.id,
+            ),
       appBar: AppBar(
+        leading: const BackButton(),
+        titleSpacing: 0,
+        title: isTaskNotebook
+            ? null
+            : Align(
+                alignment: Alignment.centerLeft,
+                child: IconButton(
+                  tooltip: context.l10n.booksNavigationMenu,
+                  icon: const Icon(AppIcons.menu),
+                  onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                ),
+              ),
         actions: [
           if (_editing) ...[
             IconButton(
@@ -549,6 +577,7 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
 class _Header extends ConsumerWidget {
   const _Header({
     required this.pageId,
+    required this.ancestors,
     required this.icon,
     required this.iconColor,
     required this.onIconTap,
@@ -558,6 +587,7 @@ class _Header extends ConsumerWidget {
   });
 
   final String pageId;
+  final List<Notebook> ancestors;
   final IconData? icon;
   final Color iconColor;
   final VoidCallback onIconTap;
@@ -570,47 +600,53 @@ class _Header extends ConsumerWidget {
     final theme = Theme.of(context);
     final tasks =
         ref.watch(tasksOfPageProvider(pageId)).value ?? const <Task>[];
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (icon case final icon?)
-            IconButton(
-              tooltip: context.l10n.pageIconTooltip,
-              padding: EdgeInsets.zero,
-              alignment: Alignment.centerLeft,
-              onPressed: onIconTap,
-              icon: Icon(icon, size: AppIconSize.feature, color: iconColor),
-            ),
-          if (editing)
-            TextField(
-              controller: title,
-              style: theme.textTheme.headlineSmall,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                hintText: context.l10n.fieldTitle,
-                border: InputBorder.none,
-              ),
-              onChanged: onTitleChanged,
-            )
-          else
-            Text(title.text, style: theme.textTheme.headlineSmall),
-          if (tasks.isNotEmpty)
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                for (final task in tasks)
-                  ActionChip(
-                    avatar: const Icon(AppIcons.task, size: 18),
-                    label: Text(task.title),
-                    onPressed: () => context.push(Routes.task(task.id)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        BookBreadcrumbBar(ancestors: ancestors, includeLastAsLink: true),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (icon case final icon?)
+                IconButton(
+                  tooltip: context.l10n.pageIconTooltip,
+                  padding: EdgeInsets.zero,
+                  alignment: Alignment.centerLeft,
+                  onPressed: onIconTap,
+                  icon: Icon(icon, size: AppIconSize.feature, color: iconColor),
+                ),
+              if (editing)
+                TextField(
+                  controller: title,
+                  style: theme.textTheme.headlineSmall,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    hintText: context.l10n.fieldTitle,
+                    border: InputBorder.none,
                   ),
-              ],
-            ),
-        ],
-      ),
+                  onChanged: onTitleChanged,
+                )
+              else
+                Text(title.text, style: theme.textTheme.headlineSmall),
+              if (tasks.isNotEmpty)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final task in tasks)
+                      ActionChip(
+                        avatar: const Icon(AppIcons.task, size: 18),
+                        label: Text(task.title),
+                        onPressed: () => context.push(Routes.task(task.id)),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

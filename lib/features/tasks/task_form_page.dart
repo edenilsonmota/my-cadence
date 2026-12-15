@@ -17,6 +17,7 @@ import '../../shared/widgets/section_header.dart';
 import '../../shared/widgets/skeleton.dart';
 import '../../shared/widgets/tag_chip.dart';
 import '../../shared/widgets/text_input_dialog.dart';
+import '../books/book_tree.dart';
 import '../books/books_providers.dart';
 import '../cards/card_form_sheet.dart' show decksProvider;
 import 'alarm_diagnostics.dart';
@@ -852,7 +853,10 @@ class _LinkedStudy extends ConsumerWidget {
       children: [
         _Label(l10n.fieldBooks),
         _LinkChips(
-          items: [for (final b in books) (id: b.id, label: b.title)],
+          items: [
+            for (final b in books)
+              if (!b.isFolder) (id: b.id, label: notebookPathLabel(b, books)),
+          ],
           selected: notebookIds,
           icon: AppIcons.book,
           linkLabel: l10n.linkBook,

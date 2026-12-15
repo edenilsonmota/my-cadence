@@ -6,7 +6,7 @@ import 'snapshot.dart';
 
 /// Esquema do banco nesta versão do app (igual a `AppDatabase.schemaVersion`;
 /// um teste garante que andam juntos).
-const currentSchemaVersion = 9;
+const currentSchemaVersion = 10;
 
 typedef SnapshotUpgrader = Map<String, List<SyncRow>> Function(
   Map<String, List<SyncRow>> tables,
@@ -22,6 +22,22 @@ final Map<int, SnapshotUpgrader> upgraders = {
   6: _v6ToV7,
   7: _v7ToV8,
   8: _v8ToV9,
+  9: _v9ToV10,
+};
+
+/// v9 → v10: books ganham hierarquia (`parent_notebook_id`, `sort_order`,
+/// `is_folder`).
+Map<String, List<SyncRow>> _v9ToV10(Map<String, List<SyncRow>> tables) => {
+  ...tables,
+  'notebooks': [
+    for (final row in tables['notebooks'] ?? const <SyncRow>[])
+      {
+        ...row,
+        'parent_notebook_id': row['parent_notebook_id'],
+        'sort_order': row['sort_order'] ?? 0,
+        'is_folder': row['is_folder'] ?? false,
+      },
+  ],
 };
 
 /// v8 → v9: tarefas ganham `skip_missed` (verdadeiro) e conclusões de rotina

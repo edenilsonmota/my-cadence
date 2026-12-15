@@ -21,14 +21,20 @@ class BooksRepository {
 
   Future<String> createBook({
     required String title,
+    String? parentNotebookId,
+    bool isFolder = false,
     String? colorKey,
     String? iconKey,
+    int sortOrder = 0,
   }) async {
     final id = newId();
     await _dao.insertNotebook(
       NotebooksCompanion.insert(
         id: Value(id),
         title: title,
+        parentNotebookId: Value(parentNotebookId),
+        isFolder: Value(isFolder),
+        sortOrder: Value(sortOrder),
         colorKey: Value(colorKey),
         iconKey: Value(iconKey),
       ),
@@ -56,10 +62,28 @@ class BooksRepository {
     notebook.id,
     NotebooksCompanion(
       title: Value(notebook.title),
+      parentNotebookId: Value(notebook.parentNotebookId),
+      sortOrder: Value(notebook.sortOrder),
+      isFolder: Value(notebook.isFolder),
       colorKey: Value(notebook.colorKey),
       iconKey: Value(notebook.iconKey),
     ),
   );
+
+  Future<void> moveNotebook(
+    String id,
+    String? parentNotebookId, {
+    int sortOrder = 0,
+  }) => _dao.updateNotebook(
+    id,
+    NotebooksCompanion(
+      parentNotebookId: Value(parentNotebookId),
+      sortOrder: Value(sortOrder),
+    ),
+  );
+
+  Future<void> reorderNotebooks(List<String> orderedIds) =>
+      _dao.reorderNotebooks(orderedIds);
 
   /// Exclui o caderno e todas as páginas dele.
   Future<void> deleteNotebook(String id) => _dao.softDeleteNotebook(id);

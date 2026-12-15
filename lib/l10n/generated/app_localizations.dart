@@ -1312,6 +1312,78 @@ abstract class AppLocalizations {
   /// **'Novo book'**
   String get booksNew;
 
+  /// No description provided for @booksNewFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova pasta'**
+  String get booksNewFolder;
+
+  /// No description provided for @booksNewSubBook.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo sub-book'**
+  String get booksNewSubBook;
+
+  /// No description provided for @booksNewSubFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova subpasta'**
+  String get booksNewSubFolder;
+
+  /// No description provided for @booksMoveTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mover para…'**
+  String get booksMoveTo;
+
+  /// No description provided for @booksRootLevel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Raiz (sem pasta)'**
+  String get booksRootLevel;
+
+  /// No description provided for @booksNavigationMenu.
+  ///
+  /// In pt, this message translates to:
+  /// **'Navegar nos books'**
+  String get booksNavigationMenu;
+
+  /// No description provided for @booksSubBooksSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sub-books e pastas'**
+  String get booksSubBooksSection;
+
+  /// No description provided for @booksPagesSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Páginas'**
+  String get booksPagesSection;
+
+  /// No description provided for @booksFolderEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta pasta está vazia.\nCrie um book ou subpasta aqui.'**
+  String get booksFolderEmpty;
+
+  /// No description provided for @booksFolderDeleteMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os sub-books, subpastas e páginas dentro desta pasta serão excluídos.'**
+  String get booksFolderDeleteMessage;
+
+  /// No description provided for @booksDeleteTreeMessage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas as páginas e sub-books dentro deste book serão excluídos.'**
+  String get booksDeleteTreeMessage;
+
+  /// No description provided for @booksItemsCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} itens}}'**
+  String booksItemsCount(int count);
+
   /// No description provided for @booksLoadError.
   ///
   /// In pt, this message translates to:

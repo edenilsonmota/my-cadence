@@ -591,4 +591,80 @@ void main() {
     await settle(tester);
     expect(opened, ['https://youtu.be/dQw4w9WgXcQ']);
   });
+
+  testWidgets(
+    'pastas, sub-books, breadcrumb / e menu lateral estilo Notion funcionam',
+    (tester) async {
+      final db = await pumpApp(tester);
+      await goToBooks(tester);
+
+      // Cria pasta "Faculdade".
+      await tester.tap(find.byTooltip('Nova pasta'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField).last, 'Faculdade');
+      await settle(tester);
+      await tester.tap(find.text('Criar'));
+      await settle(tester);
+      expect(find.text('Faculdade'), findsOneWidget);
+
+      // Dentro da pasta, cria book "Cálculo".
+      await tester.tap(find.byTooltip('Novo sub-book'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField).last, 'Cálculo');
+      await settle(tester);
+      await tester.tap(find.text('Criar'));
+      await settle(tester);
+      expect(find.text('Cálculo'), findsOneWidget);
+      // Breadcrumb mostra a pasta mãe "Faculdade".
+      expect(find.text('Faculdade'), findsOneWidget);
+
+      // Dentro de "Cálculo", cria sub-book "Integrais" pelo menu do book.
+      await tester.tap(find.byTooltip('Opções do book'));
+      await settle(tester);
+      await tester.tap(find.text('Novo sub-book'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField).last, 'Integrais');
+      await settle(tester);
+      await tester.tap(find.text('Criar'));
+      await settle(tester);
+
+      // Breadcrumb mostra "Faculdade / Cálculo".
+      expect(find.text('Faculdade'), findsOneWidget);
+      expect(find.text('Cálculo'), findsOneWidget);
+      expect(find.text('/'), findsOneWidget);
+
+      // Abre o menu lateral (ícone hamburger no topo) e salta para "Faculdade".
+      await tester.tap(find.byTooltip('Navegar nos books'));
+      await settle(tester);
+      final drawer = find.byType(Drawer);
+      expect(drawer, findsOneWidget);
+      expect(
+        find.descendant(of: drawer, matching: find.text('Integrais')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(of: drawer, matching: find.text('Faculdade')),
+      );
+      await settle(tester);
+      expect(find.text('Cálculo'), findsOneWidget);
+
+      // Verifica exclusão recursiva e restauração no banco.
+      final allBefore = (await tester.runAsync(
+        () => booksOf(db).watchBooks().first,
+      ))!;
+      expect(allBefore, hasLength(3));
+      final faculdade = allBefore.firstWhere((b) => b.title == 'Faculdade');
+      await tester.runAsync(() => booksOf(db).deleteNotebook(faculdade.id));
+      final afterDelete = (await tester.runAsync(
+        () => booksOf(db).watchBooks().first,
+      ))!;
+      expect(afterDelete, isEmpty);
+
+      await tester.runAsync(() => booksOf(db).restoreNotebook(faculdade.id));
+      final afterRestore = (await tester.runAsync(
+        () => booksOf(db).watchBooks().first,
+      ))!;
+      expect(afterRestore, hasLength(3));
+    },
+  );
 }

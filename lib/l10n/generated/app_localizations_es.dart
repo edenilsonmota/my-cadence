@@ -661,6 +661,53 @@ class AppLocalizationsEs extends AppLocalizations {
   String get booksNew => 'Nuevo libro';
 
   @override
+  String get booksNewFolder => 'Nueva carpeta';
+
+  @override
+  String get booksNewSubBook => 'Nuevo sublibro';
+
+  @override
+  String get booksNewSubFolder => 'Nueva subcarpeta';
+
+  @override
+  String get booksMoveTo => 'Mover a…';
+
+  @override
+  String get booksRootLevel => 'Raíz (sin carpeta)';
+
+  @override
+  String get booksNavigationMenu => 'Explorar libros';
+
+  @override
+  String get booksSubBooksSection => 'Sublibros y carpetas';
+
+  @override
+  String get booksPagesSection => 'Páginas';
+
+  @override
+  String get booksFolderEmpty =>
+      'Esta carpeta está vacía.\nCrea un libro o subcarpeta aquí.';
+
+  @override
+  String get booksFolderDeleteMessage =>
+      'Se eliminarán todos los sublibros, subcarpetas y páginas dentro de esta carpeta.';
+
+  @override
+  String get booksDeleteTreeMessage =>
+      'Se eliminarán todas las páginas y sublibros dentro de este libro.';
+
+  @override
+  String booksItemsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get booksLoadError => 'No se pudieron cargar los libros.';
 
   @override
