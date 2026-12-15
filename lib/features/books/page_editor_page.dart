@@ -26,6 +26,7 @@ import 'book_sidebar_drawer.dart';
 import 'book_tree.dart';
 import 'books_providers.dart';
 import 'editor_toolbar_items.dart';
+import 'image_block_component.dart';
 import 'link_card_block_component.dart';
 import 'link_preview.dart';
 import 'table_block_component.dart';
@@ -322,6 +323,10 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
         openUrl: ref.read(urlOpenerProvider),
         fetchPreview: ref.read(linkPreviewFetcherProvider),
       ),
+      ImageBlockKeys.type: CadenceImageBlockComponentBuilder(
+        editorState: editor,
+        attachments: ref.read(attachmentStoreProvider),
+      ),
       ParagraphBlockKeys.type: ParagraphBlockComponentBuilder(
         configuration: BlockComponentConfiguration(
           placeholderText: (_) => _editing ? context.l10n.pageWriteHere : '',
@@ -516,7 +521,10 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
                   codeMobileToolbarItem,
                   dividerMobileToolbarItem,
                   tableMobileToolbarItem,
-                  imageMobileToolbarItem,
+                  buildImageMobileToolbarItem(
+                    pickImage: ref.read(bookImagePickerProvider),
+                    attachments: ref.read(attachmentStoreProvider),
+                  ),
                 ],
                 child: Column(
                   children: [

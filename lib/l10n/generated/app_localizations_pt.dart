@@ -1576,6 +1576,34 @@ class AppLocalizationsPt extends AppLocalizations {
   String get editorImageUrl => 'Endereço da imagem (https://…)';
 
   @override
+  String get editorImageInsert => 'Inserir imagem';
+
+  @override
+  String get editorImageCamera => 'Tirar foto';
+
+  @override
+  String get editorImageGallery => 'Escolher da galeria';
+
+  @override
+  String get editorImageSizeSmall => 'P';
+
+  @override
+  String get editorImageSizeMedium => 'M';
+
+  @override
+  String get editorImageSizeFull => 'G';
+
+  @override
+  String get editorImageDelete => 'Excluir imagem';
+
+  @override
+  String get editorImageUnavailable =>
+      'Imagem ainda não disponível neste aparelho.';
+
+  @override
+  String get editorImageViewFull => 'Ver imagem em tela cheia';
+
+  @override
   String get editorTableInsert => 'Inserir tabela';
 
   @override

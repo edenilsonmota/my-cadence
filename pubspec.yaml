@@ -66,6 +66,7 @@ dependencies:
   googleapis: ^19.0.0
   extension_google_sign_in_as_googleapis_auth: ^3.0.0
   flutter_tts: ^4.2.5
+  image_picker: ^1.2.4
 dev_dependencies:
   flutter_test:
     sdk: flutter

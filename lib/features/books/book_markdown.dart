@@ -9,6 +9,7 @@ import 'package:appflowy_editor/appflowy_editor.dart';
 import 'package:archive/archive.dart';
 
 import '../../data/db/database.dart';
+import 'book_attachments.dart';
 import 'link_preview.dart';
 
 // ─── Conteúdo da página ──────────────────────────────────────────────────────
@@ -135,10 +136,22 @@ List<({String name, String markdown})> bookFiles(Iterable<NotePage> pages) {
   return files;
 }
 
-Uint8List bookZip(Iterable<NotePage> pages) {
+String _rewriteAssetsForExport(String markdown) =>
+    markdown.replaceAll(cadenceAssetScheme, 'assets/');
+
+Uint8List bookZip(
+  Iterable<NotePage> pages, {
+  Map<String, Uint8List> attachments = const {},
+}) {
   final archive = Archive();
   for (final file in bookFiles(pages)) {
-    archive.addFile(ArchiveFile.bytes(file.name, utf8.encode(file.markdown)));
+    final md = attachments.isEmpty
+        ? file.markdown
+        : _rewriteAssetsForExport(file.markdown);
+    archive.addFile(ArchiveFile.bytes(file.name, utf8.encode(md)));
+  }
+  for (final entry in attachments.entries) {
+    archive.addFile(ArchiveFile.bytes('assets/${entry.key}', entry.value));
   }
   return ZipEncoder().encodeBytes(archive);
 }
@@ -146,16 +159,23 @@ Uint8List bookZip(Iterable<NotePage> pages) {
 /// Zip de uma árvore de books/pastas: páginas do book raiz ficam no topo e
 /// sub-books/subpastas ganham diretórios internos preservando a hierarquia.
 Uint8List bookTreeZip(
-  List<({String prefix, Iterable<NotePage> pages})> groups,
-) {
+  List<({String prefix, Iterable<NotePage> pages})> groups, {
+  Map<String, Uint8List> attachments = const {},
+}) {
   final archive = Archive();
   for (final group in groups) {
     final prefix = group.prefix.isEmpty ? '' : '${group.prefix}/';
     for (final file in bookFiles(group.pages)) {
+      final md = attachments.isEmpty
+          ? file.markdown
+          : _rewriteAssetsForExport(file.markdown);
       archive.addFile(
-        ArchiveFile.bytes('$prefix${file.name}', utf8.encode(file.markdown)),
+        ArchiveFile.bytes('$prefix${file.name}', utf8.encode(md)),
       );
     }
+  }
+  for (final entry in attachments.entries) {
+    archive.addFile(ArchiveFile.bytes('assets/${entry.key}', entry.value));
   }
   return ZipEncoder().encodeBytes(archive);
 }
@@ -221,5 +241,15 @@ Map<String, String> markdownFilesFromZip(List<int> bytes) {
     for (final file in archive.files)
       if (file.isFile && file.name.toLowerCase().endsWith('.md'))
         file.name: utf8.decode(file.content, allowMalformed: true),
+  };
+}
+
+/// Imagens em `assets/` dentro de um zip exportado (`assets/<nome>` → bytes).
+Map<String, Uint8List> assetsFromZip(List<int> bytes) {
+  final archive = ZipDecoder().decodeBytes(bytes);
+  return {
+    for (final file in archive.files)
+      if (file.isFile && file.name.startsWith('assets/'))
+        file.name: Uint8List.fromList(file.content),
   };
 }

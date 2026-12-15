@@ -15,8 +15,10 @@ import '../../data/repositories/books_repository.dart';
 import '../../shared/file_access.dart';
 import '../../shared/widgets/appearance_picker.dart';
 import '../../shared/widgets/text_input_dialog.dart';
+import 'book_attachments.dart';
 import 'book_markdown.dart';
 import 'book_tree.dart';
+import 'books_providers.dart';
 
 export '../../shared/file_access.dart';
 
@@ -250,6 +252,21 @@ Future<bool> confirmDelete(
     ) ==
     true;
 
+Future<Map<String, Uint8List>> _readAttachmentsForPages(
+  AttachmentStore store,
+  Iterable<NotePage> pages,
+) async {
+  final names = <String>{
+    for (final page in pages) ...extractAttachmentNames(page.content),
+  };
+  final out = <String, Uint8List>{};
+  for (final name in names) {
+    final bytes = await store.readLocal(name);
+    if (bytes != null) out[name] = bytes;
+  }
+  return out;
+}
+
 Future<void> exportBookFlow(
   BuildContext context,
   WidgetRef ref,
@@ -258,24 +275,26 @@ Future<void> exportBookFlow(
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final repo = ref.read(booksRepositoryProvider);
+  final store = ref.read(attachmentStoreProvider);
   final allBooks = await repo.watchBooks().first;
   final hasChildren = hasNotebookChildren(book.id, allBooks);
   if (!hasChildren) {
     final pages = await repo.watchPages(book.id).first;
+    final attachments = await _readAttachmentsForPages(store, pages);
     final saved = await ref.read(fileSaverProvider)(
       '${safeFileName(book.title)}.zip',
-      bookZip(pages),
+      bookZip(pages, attachments: attachments),
     );
     if (saved) _snack(messenger, l10n.booksExported(pages.length));
     return;
   }
 
   final groups = <({String prefix, Iterable<NotePage> pages})>[];
-  var totalPages = 0;
+  final allPages = <NotePage>[];
   Future<void> collect(Notebook current, String prefix) async {
     if (!current.isFolder) {
       final pages = await repo.watchPages(current.id).first;
-      totalPages += pages.length;
+      allPages.addAll(pages);
       if (pages.isNotEmpty) {
         groups.add((prefix: prefix, pages: pages));
       }
@@ -289,11 +308,12 @@ Future<void> exportBookFlow(
   }
 
   await collect(book, '');
+  final attachments = await _readAttachmentsForPages(store, allPages);
   final saved = await ref.read(fileSaverProvider)(
     '${safeFileName(book.title)}.zip',
-    bookTreeZip(groups),
+    bookTreeZip(groups, attachments: attachments),
   );
-  if (saved) _snack(messenger, l10n.booksExported(totalPages));
+  if (saved) _snack(messenger, l10n.booksExported(allPages.length));
 }
 
 // ─── Importar ────────────────────────────────────────────────────────────────
@@ -321,11 +341,23 @@ Future<int> _createPages(
   return count;
 }
 
-Map<String, String> _markdownFiles(List<PickedFile> files) {
+Future<Map<String, String>> _markdownFiles(
+  List<PickedFile> files,
+  AttachmentStore store,
+) async {
   final out = <String, String>{};
+  final assetMap = <String, String>{};
   for (final file in files) {
     final name = file.name.toLowerCase();
     if (name.endsWith('.zip')) {
+      for (final entry in assetsFromZip(file.bytes).entries) {
+        final dot = entry.key.lastIndexOf('.');
+        final ext = dot > 0 ? entry.key.substring(dot + 1) : 'jpg';
+        assetMap[entry.key] = await store.saveBytes(
+          entry.value,
+          extension: ext,
+        );
+      }
       out.addAll(markdownFilesFromZip(file.bytes));
     } else if (name.endsWith('.md') ||
         name.endsWith('.markdown') ||
@@ -333,7 +365,14 @@ Map<String, String> _markdownFiles(List<PickedFile> files) {
       out[file.name] = utf8.decode(file.bytes, allowMalformed: true);
     }
   }
-  return out;
+  if (assetMap.isEmpty) return out;
+  return {
+    for (final entry in out.entries)
+      entry.key: assetMap.entries.fold(
+        entry.value,
+        (text, pair) => text.replaceAll(pair.key, pair.value),
+      ),
+  };
 }
 
 String _withoutExtension(String name) {
@@ -348,7 +387,8 @@ Future<void> importBookFlow(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
   final files = await ref.read(importFilesPickerProvider)();
   if (files.isEmpty) return;
-  final markdown = _markdownFiles(files);
+  final store = ref.read(attachmentStoreProvider);
+  final markdown = await _markdownFiles(files, store);
   if (markdown.isEmpty) {
     _snack(messenger, l10n.booksNoMarkdown);
     return;
@@ -385,7 +425,8 @@ Future<void> importPagesFlow(
   final messenger = ScaffoldMessenger.of(context);
   final files = await ref.read(importFilesPickerProvider)();
   if (files.isEmpty) return;
-  final markdown = _markdownFiles(files);
+  final store = ref.read(attachmentStoreProvider);
+  final markdown = await _markdownFiles(files, store);
   if (markdown.isEmpty) {
     _snack(messenger, l10n.booksNoMarkdown);
     return;

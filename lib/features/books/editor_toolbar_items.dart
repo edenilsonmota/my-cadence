@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import '../../app/l10n/l10n.dart';
 import '../../app/theme/app_theme.dart';
 import '../../shared/widgets/text_input_dialog.dart';
+import 'book_attachments.dart';
+import 'image_block_component.dart';
 import 'link_card_block_component.dart';
 import 'link_preview.dart';
 import 'table_block_component.dart';
@@ -155,20 +157,52 @@ final tableMobileToolbarItem = MobileToolbarItem.action(
   },
 );
 
-/// Imagem por link (URL).
-final imageMobileToolbarItem = MobileToolbarItem.action(
+/// Imagem pela câmera, galeria ou link (URL).
+MobileToolbarItem buildImageMobileToolbarItem({
+  required BookImagePicker pickImage,
+  required AttachmentStore attachments,
+}) => MobileToolbarItem.action(
   itemIconBuilder: (context, _, _) => _icon(context, AppIcons.image),
   actionHandler: (context, editorState) async {
     final selection = editorState.selection;
-    final url = await showTextInputDialog(
-      context,
-      title: context.l10n.editorImageByLink,
-      label: context.l10n.editorImageUrl,
-      confirmLabel: context.l10n.actionInsert,
-    );
-    final link = url?.trim() ?? '';
-    if (!link.startsWith('http')) return;
+    final l10n = context.l10n;
+    final rootContext = Navigator.of(context, rootNavigator: true).context;
+    final choice = await showInsertImageSheet(rootContext);
+    if (choice == null) return;
+
+    String? imageSrc;
+    switch (choice) {
+      case InsertImageChoice.camera:
+        final picked = await pickImage(ImagePickSource.camera);
+        if (picked != null) {
+          imageSrc = await attachments.saveBytes(
+            picked.bytes,
+            extension: picked.extension,
+          );
+        }
+      case InsertImageChoice.gallery:
+        final picked = await pickImage(ImagePickSource.gallery);
+        if (picked != null) {
+          imageSrc = await attachments.saveBytes(
+            picked.bytes,
+            extension: picked.extension,
+          );
+        }
+      case InsertImageChoice.url:
+        if (!rootContext.mounted) return;
+        final url = await showTextInputDialog(
+          rootContext,
+          title: l10n.editorImageByLink,
+          label: l10n.editorImageUrl,
+          confirmLabel: l10n.actionInsert,
+        );
+        final link = url?.trim() ?? '';
+        if (link.startsWith('http://') || link.startsWith('https://')) {
+          imageSrc = link;
+        }
+    }
+    if (imageSrc == null || editorState.isDisposed) return;
     editorState.selection = selection;
-    insertBlockAtSelection(editorState, imageNode(url: link));
+    insertBlockAtSelection(editorState, imageNode(url: imageSrc));
   },
 );

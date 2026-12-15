@@ -2908,6 +2908,60 @@ abstract class AppLocalizations {
   /// **'Endereço da imagem (https://…)'**
   String get editorImageUrl;
 
+  /// No description provided for @editorImageInsert.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inserir imagem'**
+  String get editorImageInsert;
+
+  /// No description provided for @editorImageCamera.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar foto'**
+  String get editorImageCamera;
+
+  /// No description provided for @editorImageGallery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher da galeria'**
+  String get editorImageGallery;
+
+  /// No description provided for @editorImageSizeSmall.
+  ///
+  /// In pt, this message translates to:
+  /// **'P'**
+  String get editorImageSizeSmall;
+
+  /// No description provided for @editorImageSizeMedium.
+  ///
+  /// In pt, this message translates to:
+  /// **'M'**
+  String get editorImageSizeMedium;
+
+  /// No description provided for @editorImageSizeFull.
+  ///
+  /// In pt, this message translates to:
+  /// **'G'**
+  String get editorImageSizeFull;
+
+  /// No description provided for @editorImageDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir imagem'**
+  String get editorImageDelete;
+
+  /// No description provided for @editorImageUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Imagem ainda não disponível neste aparelho.'**
+  String get editorImageUnavailable;
+
+  /// No description provided for @editorImageViewFull.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver imagem em tela cheia'**
+  String get editorImageViewFull;
+
   /// No description provided for @editorTableInsert.
   ///
   /// In pt, this message translates to:

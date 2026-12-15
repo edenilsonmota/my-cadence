@@ -9,6 +9,7 @@ import 'package:my_cadence/data/repositories/books_repository.dart';
 import 'package:my_cadence/data/repositories/cards_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/features/books/book_actions.dart';
+import 'package:my_cadence/features/books/book_attachments.dart';
 import 'package:my_cadence/features/books/book_markdown.dart';
 import 'package:my_cadence/features/books/link_preview.dart';
 
@@ -667,4 +668,141 @@ void main() {
       expect(afterRestore, hasLength(3));
     },
   );
+
+  testWidgets('imagem da galeria salva como anexo portátil, exclui e desfaz', (
+    tester,
+  ) async {
+    // PNG válido 1×1 transparente.
+    final png1x1 = Uint8List.fromList(const [
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      0x0D,
+      0x0A,
+      0x1A,
+      0x0A,
+      0x00,
+      0x00,
+      0x00,
+      0x0D,
+      0x49,
+      0x48,
+      0x44,
+      0x52,
+      0x00,
+      0x00,
+      0x00,
+      0x01,
+      0x00,
+      0x00,
+      0x00,
+      0x01,
+      0x08,
+      0x06,
+      0x00,
+      0x00,
+      0x00,
+      0x1F,
+      0x15,
+      0xC4,
+      0x89,
+      0x00,
+      0x00,
+      0x00,
+      0x0A,
+      0x49,
+      0x44,
+      0x41,
+      0x54,
+      0x78,
+      0x9C,
+      0x63,
+      0x00,
+      0x01,
+      0x00,
+      0x00,
+      0x05,
+      0x00,
+      0x01,
+      0x0D,
+      0x0A,
+      0x2D,
+      0xB4,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x49,
+      0x45,
+      0x4E,
+      0x44,
+      0xAE,
+      0x42,
+      0x60,
+      0x82,
+    ]);
+    ImagePickSource? pickedFrom;
+    await pumpApp(
+      tester,
+      bookImagePicker: (source) async {
+        pickedFrom = source;
+        return (bytes: png1x1, extension: 'png');
+      },
+      seed: (db) async {
+        final books = booksOf(db);
+        final book = await books.createBook(title: 'Caderno');
+        await books.createPage(notebookId: book, title: 'Fotos');
+      },
+    );
+    await goToBooks(tester);
+    await tester.tap(find.text('Caderno'));
+    await settle(tester);
+    await tester.tap(find.text('Fotos'));
+    await settle(tester);
+
+    await tester.tap(find.byTooltip('Editar'));
+    await settle(tester);
+    final editor = editorOf(tester);
+    editor.selection = Selection.collapsed(Position(path: [0]));
+    await settle(tester);
+
+    final toolbarHorizontal = find.byWidgetPredicate(
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.right,
+    );
+    final imageIcon = find.byIcon(AppIcons.image);
+    await tester.scrollUntilVisible(
+      imageIcon,
+      100,
+      scrollable: toolbarHorizontal.last,
+    );
+    await settle(tester);
+    await tester.tap(imageIcon);
+    await settle(tester);
+
+    expect(find.text('Tirar foto'), findsOneWidget);
+    expect(find.text('Escolher da galeria'), findsOneWidget);
+    expect(find.text('Imagem por link'), findsOneWidget);
+
+    await tester.tap(find.text('Escolher da galeria'));
+    await settle(tester);
+
+    expect(pickedFrom, ImagePickSource.gallery);
+    final imageBlock = editor.document.root.children.first;
+    expect(imageBlock.type, ImageBlockKeys.type);
+    expect(
+      imageBlock.attributes[ImageBlockKeys.url] as String,
+      startsWith('cadence-asset://'),
+    );
+    expect(find.byTooltip('Excluir imagem'), findsOneWidget);
+
+    // Excluir e desfazer.
+    await tester.tap(find.byTooltip('Excluir imagem'));
+    await settle(tester);
+    expect(find.byTooltip('Excluir imagem'), findsNothing);
+
+    await tester.tap(find.byTooltip('Desfazer'));
+    await settle(tester);
+    expect(find.byTooltip('Excluir imagem'), findsOneWidget);
+  });
 }

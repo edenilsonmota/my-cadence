@@ -454,7 +454,7 @@ Melhorias nos cadernos e no editor de páginas, entregues em fases incrementais 
    sub-books e páginas; mover com proteção contra ciclos, exclusão/restauração recursiva na Lixeira e exportação `.zip`
    preservando a hierarquia.
 5. **Imagens da câmera/galeria e sincronização no Drive:**
-   - **5a (Local + Editor):** `image_picker` (câmera, galeria e URL), compressão automática, armazenamento portátil em
+   - **5a (Local + Editor) — feito:** `image_picker` (câmera, galeria e URL), compressão automática, armazenamento portátil em
      `attachments/<id>.jpg` (`cadence-asset://`), bloco de imagem customizado com zoom em tela cheia, tamanho/exclusão
      no modo edição e exportação/importação `.zip` incluindo imagens.
    - **5b (Sync no Drive + Backup):** envio e download de anexos na `appDataFolder` do Google Drive junto com o sync

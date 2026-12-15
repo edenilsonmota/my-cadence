@@ -60,6 +60,8 @@ abstract final class AppIcons {
   static const unlink = _I.unlink;
   static const table = _I.table2;
   static const image = _I.imagePlus;
+  static const camera = _I.camera;
+  static const gallery = _I.image;
   static const read = _I.eye;
   static const check = _I.check;
   static const done = _I.circleCheck;
