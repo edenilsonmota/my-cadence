@@ -367,4 +367,105 @@ void main() {
     expect(chapter.content, source[0].content);
     expect(section.content, source[1].content);
   });
+
+  testWidgets('desfazer e refazer no editor revertem e restauram alterações', (
+    tester,
+  ) async {
+    late String pageId;
+    final db = await pumpApp(
+      tester,
+      seed: (db) async {
+        final books = booksOf(db);
+        final book = await books.createBook(title: 'Caderno');
+        pageId = await books.createPage(
+          notebookId: book,
+          title: 'Anotações',
+          content: contentFromDocument(markdownToDocument('Texto inicial')),
+        );
+      },
+    );
+    await goToBooks(tester);
+    await tester.tap(find.text('Caderno'));
+    await settle(tester);
+    await tester.tap(find.text('Anotações'));
+    await settle(tester);
+
+    // No modo leitura os botões de histórico não aparecem.
+    expect(find.byTooltip('Desfazer'), findsNothing);
+    expect(find.byTooltip('Refazer'), findsNothing);
+
+    // Ao entrar em edição, aparecem desabilitados.
+    await tester.tap(find.byTooltip('Editar'));
+    await settle(tester);
+    IconButton undoButton() => tester.widget<IconButton>(
+      find.ancestor(
+        of: find.byTooltip('Desfazer'),
+        matching: find.byType(IconButton),
+      ),
+    );
+    IconButton redoButton() => tester.widget<IconButton>(
+      find.ancestor(
+        of: find.byTooltip('Refazer'),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(undoButton().onPressed, isNull);
+    expect(redoButton().onPressed, isNull);
+
+    // Primeira alteração: acrescenta texto.
+    final editor = editorOf(tester);
+    final node = editor.document.root.children.first;
+    await editor.apply(
+      editor.transaction..insertText(node, 13, ' editado'),
+      skipHistoryDebounce: true,
+    );
+    await settle(tester);
+    expect(
+      editor.document.root.children.first.delta!.toPlainText(),
+      'Texto inicial editado',
+    );
+    expect(undoButton().onPressed, isNotNull);
+    expect(redoButton().onPressed, isNull);
+
+    // Desfazer volta ao texto inicial e habilita Refazer.
+    await tester.tap(find.byTooltip('Desfazer'));
+    await settle(tester);
+    expect(
+      editor.document.root.children.first.delta!.toPlainText(),
+      'Texto inicial',
+    );
+    expect(undoButton().onPressed, isNull);
+    expect(redoButton().onPressed, isNotNull);
+
+    // Refazer restaura a edição.
+    await tester.tap(find.byTooltip('Refazer'));
+    await settle(tester);
+    expect(
+      editor.document.root.children.first.delta!.toPlainText(),
+      'Texto inicial editado',
+    );
+    expect(undoButton().onPressed, isNotNull);
+    expect(redoButton().onPressed, isNull);
+
+    // Desfazer de novo e fazer outra edição limpa o Refazer e salva o resultado.
+    await tester.tap(find.byTooltip('Desfazer'));
+    await settle(tester);
+    expect(redoButton().onPressed, isNotNull);
+    await editor.apply(
+      editor.transaction
+        ..insertText(editor.document.root.children.first, 13, ' novo'),
+      skipHistoryDebounce: true,
+    );
+    await settle(tester);
+    expect(redoButton().onPressed, isNull);
+
+    await tester.pump(const Duration(milliseconds: 900));
+    await settle(tester);
+    final page = (await pagesIn(tester, db)).firstWhere((p) => p.id == pageId);
+    expect(
+      documentFromContent(page.content).root.children.first.delta!
+          .toPlainText(),
+      'Texto inicial novo',
+    );
+  });
 }

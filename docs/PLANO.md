@@ -435,6 +435,31 @@ A 16.1 saiu sozinha (1.4.0); da 16.2 à 16.8 saíram juntas (1.5.0).
   - **Screenshots e testes no aparelho:** atualizar `docs/screenshots/` com capturas novas no celular e conferir as
     pendências de testes de alarme anotadas na Etapa 13 (após reboot, lembrete no início e hora de dia inteiro).
 
+### Etapa 20: Evolução dos Books (editor moderno e organização estilo Notion)
+Melhorias nos cadernos e no editor de páginas, entregues em fases incrementais (uma por vez):
+1. **Desfazer e Refazer (Undo / Redo) no editor — feito:** botões *Desfazer* e *Refazer* na `AppBar` durante o modo edição,
+   ligados ao `UndoManager` do `EditorState`, com estado reativo (habilitado/desabilitado) e inserções de blocos
+   em transação atômica.
+2. **Tabelas configuráveis, responsivas e editáveis:** seletor de linhas × colunas ao criar (com atalhos e opção de
+   cabeçalho), largura ajustada à tela de 360 dp, visual nos tokens do app sem botões `+` no modo leitura, e barra
+   contextual no modo edição para adicionar/remover linhas e colunas, ajustar largura e excluir a tabela (em transação
+   única compatível com Desfazer).
+3. **Links modernos (YouTube com capa + Link Preview Cards):** novo bloco `link_card` offline-first com metadados
+   salvos no JSON da página — vídeos do YouTube exibem capa 16:9, título e canal via oEmbed oficial (abrindo direto
+   no app do YouTube/navegador); outros links exibem card Open Graph com fallback offline. Melhoria no botão de link
+   da toolbar e criação automática de card ao compartilhar links via *Salvar no Cadence*.
+4. **Pastas e Books dentro de Books (esquema v10):** hierarquia ilimitada em `Notebooks` (`parentNotebookId`,
+   `sortOrder`, `isFolder`) com migração + upgrader do snapshot. Navegação estilo Notion com breadcrumb (`/`) e
+   **menu lateral (ícone hamburger no topo)** nos books/páginas para navegar pela árvore completa de pastas, books,
+   sub-books e páginas; mover com proteção contra ciclos, exclusão/restauração recursiva na Lixeira e exportação `.zip`
+   preservando a hierarquia.
+5. **Imagens da câmera/galeria e sincronização no Drive:**
+   - **5a (Local + Editor):** `image_picker` (câmera, galeria e URL), compressão automática, armazenamento portátil em
+     `attachments/<id>.jpg` (`cadence-asset://`), bloco de imagem customizado com zoom em tela cheia, tamanho/exclusão
+     no modo edição e exportação/importação `.zip` incluindo imagens.
+   - **5b (Sync no Drive + Backup):** envio e download de anexos na `appDataFolder` do Google Drive junto com o sync
+     dos books (sem inflar o snapshot JSON principal), limpeza segura de órfãos e backup manual com anexos.
+
 ---
 
 ## 5. Definição de pronto (vale para todas as etapas)

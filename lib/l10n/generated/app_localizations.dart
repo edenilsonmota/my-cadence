@@ -196,6 +196,12 @@ abstract class AppLocalizations {
   /// **'Desfazer'**
   String get actionUndo;
 
+  /// No description provided for @actionRedo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Refazer'**
+  String get actionRedo;
+
   /// No description provided for @actionClose.
   ///
   /// In pt, this message translates to:

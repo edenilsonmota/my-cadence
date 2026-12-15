@@ -55,6 +55,8 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
   StreamSubscription<EditorTransactionValue>? _changes;
   late bool _editing = widget.startEditing;
   bool _missing = false;
+  bool _canUndo = false;
+  bool _canRedo = false;
 
   /// Último trecho selecionado. Ao tocar no menu, o editor perde o foco e
   /// limpa a seleção (achado ao testar); o trecho fica guardado aqui.
@@ -75,10 +77,18 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
     }
     final editor = EditorState(document: documentFromContent(page.content));
     _changes = editor.transactionStream.listen((value) {
-      final (time, transaction, _) = value;
+      final (time, transaction, options) = value;
       // Só mudanças de conteúdo (mover o cursor também gera transação).
       if (time == TransactionTime.after && transaction.operations.isNotEmpty) {
         _saver.schedule();
+        // Uma nova edição do usuário sempre encerra o ramo de refazer (o
+        // UndoManager do pacote só limpa `redoStack` quando `undoStack` não
+        // está vazia).
+        if (options.resolvedSource == TransactionSource.userEdit) {
+          editor.undoManager.redoStack.clear();
+        }
+        // O UndoManager grava logo após a emissão do stream; atualiza no próximo microtask.
+        scheduleMicrotask(_syncHistoryState);
       }
     });
     editor.selectionNotifier.addListener(() {
@@ -124,6 +134,33 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
     _editor?.dispose();
     _title.dispose();
     super.dispose();
+  }
+
+  void _syncHistoryState() {
+    final editor = _editor;
+    if (!mounted || editor == null) return;
+    final canUndo = editor.undoManager.undoStack.isNonEmpty;
+    final canRedo = editor.undoManager.redoStack.isNonEmpty;
+    if (canUndo != _canUndo || canRedo != _canRedo) {
+      setState(() {
+        _canUndo = canUndo;
+        _canRedo = canRedo;
+      });
+    }
+  }
+
+  void _undo() {
+    final editor = _editor;
+    if (editor == null || !editor.undoManager.undoStack.isNonEmpty) return;
+    editor.undoManager.undo();
+    _syncHistoryState();
+  }
+
+  void _redo() {
+    final editor = _editor;
+    if (editor == null || !editor.undoManager.redoStack.isNonEmpty) return;
+    editor.undoManager.redo();
+    _syncHistoryState();
   }
 
   void _toggleEditing() {
@@ -346,6 +383,18 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
     return Scaffold(
       appBar: AppBar(
         actions: [
+          if (_editing) ...[
+            IconButton(
+              tooltip: context.l10n.actionUndo,
+              icon: const Icon(AppIcons.undo),
+              onPressed: _canUndo ? _undo : null,
+            ),
+            IconButton(
+              tooltip: context.l10n.actionRedo,
+              icon: const Icon(AppIcons.redo),
+              onPressed: _canRedo ? _redo : null,
+            ),
+          ],
           IconButton(
             tooltip: _editing
                 ? context.l10n.pageReadMode

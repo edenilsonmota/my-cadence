@@ -58,6 +58,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionUndo => 'Undo';
 
   @override
+  String get actionRedo => 'Redo';
+
+  @override
   String get actionClose => 'Close';
 
   @override

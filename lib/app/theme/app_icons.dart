@@ -45,6 +45,7 @@ abstract final class AppIcons {
   static const edit = _I.pencil;
   static const delete = _I.trash2;
   static const undo = _I.undo2;
+  static const redo = _I.redo2;
   static const send = _I.sendHorizontal;
   static const search = _I.search;
   static const searchEmpty = _I.searchX;

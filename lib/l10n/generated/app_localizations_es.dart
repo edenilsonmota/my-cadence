@@ -58,6 +58,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get actionUndo => 'Deshacer';
 
   @override
+  String get actionRedo => 'Rehacer';
+
+  @override
   String get actionClose => 'Cerrar';
 
   @override

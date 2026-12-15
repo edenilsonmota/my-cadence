@@ -16,6 +16,7 @@
   "actionEdit": "Editar",
   "actionDelete": "Eliminar",
   "actionUndo": "Deshacer",
+  "actionRedo": "Rehacer",
   "actionClose": "Cerrar",
   "actionSearch": "Buscar",
   "actionComplete": "Completar",

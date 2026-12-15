@@ -58,6 +58,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get actionUndo => 'Desfazer';
 
   @override
+  String get actionRedo => 'Refazer';
+
+  @override
   String get actionClose => 'Fechar';
 
   @override

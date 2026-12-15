@@ -15,11 +15,15 @@ void _insertBlock(EditorState editorState, Node node) {
   final delta = current?.delta;
   if (current == null || delta == null) return;
   final at = delta.isEmpty ? path : path.next;
+  // Isola a inserção de bloco em um passo próprio do histórico (Desfazer).
+  if (editorState.undoManager.undoStack.isNonEmpty) {
+    editorState.undoManager.undoStack.last.seal();
+  }
   final transaction = editorState.transaction
     ..insertNode(at, node)
     ..insertNode(at.next, paragraphNode())
     ..afterSelection = Selection.collapsed(Position(path: at.next));
-  editorState.apply(transaction);
+  editorState.apply(transaction, skipHistoryDebounce: true);
 }
 
 Widget _icon(BuildContext context, IconData icon) =>
