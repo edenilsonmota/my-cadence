@@ -56,6 +56,7 @@ abstract final class AppIcons {
   static const export = _I.download;
   static const copy = _I.copy;
   static const link = _I.link;
+  static const externalLink = _I.externalLink;
   static const unlink = _I.unlink;
   static const table = _I.table2;
   static const image = _I.imagePlus;

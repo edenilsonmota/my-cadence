@@ -1569,6 +1569,36 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editorTableOptions => 'Opciones de tabla';
 
   @override
+  String get editorLinkInsert => 'Insertar enlace';
+
+  @override
+  String get editorLinkUrl => 'Dirección (https://…)';
+
+  @override
+  String get editorLinkLabel => 'Texto del enlace (opcional)';
+
+  @override
+  String get editorLinkAsCard => 'Tarjeta con vista previa';
+
+  @override
+  String get editorLinkAsText => 'Enlace en texto';
+
+  @override
+  String get editorLinkOpen => 'Abrir enlace';
+
+  @override
+  String get editorLinkRefresh => 'Actualizar vista previa';
+
+  @override
+  String get editorLinkToText => 'Convertir a texto';
+
+  @override
+  String get editorLinkRemove => 'Quitar enlace';
+
+  @override
+  String get editorLinkDelete => 'Eliminar tarjeta';
+
+  @override
   String get actionInsert => 'Insertar';
 
   @override

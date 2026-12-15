@@ -10,6 +10,7 @@ import 'package:my_cadence/data/repositories/cards_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/features/books/book_actions.dart';
 import 'package:my_cadence/features/books/book_markdown.dart';
+import 'package:my_cadence/features/books/link_preview.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -530,5 +531,64 @@ void main() {
     await tester.tap(find.byTooltip('Desfazer'));
     await settle(tester);
     expect(find.text('2×3'), findsOneWidget);
+  });
+
+  testWidgets('link do YouTube cria card com capa e abre no app externo', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    await pumpApp(
+      tester,
+      openedUrls: opened,
+      linkPreviewFetcher: (url) async => LinkCardData(
+        url: url,
+        kind: 'youtube',
+        title: 'Derivadas em 10 minutos',
+        siteName: 'YouTube',
+        author: 'Canal Matemática',
+        imageUrl: 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+        videoId: 'dQw4w9WgXcQ',
+      ),
+      seed: (db) async {
+        final books = booksOf(db);
+        final book = await books.createBook(title: 'Estudos');
+        await books.createPage(notebookId: book, title: 'Vídeos');
+      },
+    );
+    await goToBooks(tester);
+    await tester.tap(find.text('Estudos'));
+    await settle(tester);
+    await tester.tap(find.text('Vídeos'));
+    await settle(tester);
+
+    await tester.tap(find.byTooltip('Editar'));
+    await settle(tester);
+    final editor = editorOf(tester);
+    editor.selection = Selection.collapsed(Position(path: [0]));
+    await settle(tester);
+
+    final linkIcon = find.byIcon(AppIcons.link);
+    await tester.ensureVisible(linkIcon);
+    await settle(tester);
+    await tester.tap(linkIcon);
+    await settle(tester);
+
+    expect(find.text('Inserir link'), findsOneWidget);
+    await tester.enterText(
+      find.byType(TextField).last,
+      'https://youtu.be/dQw4w9WgXcQ',
+    );
+    await settle(tester);
+    await tester.tap(find.text('Inserir'));
+    await settle(tester);
+
+    // Card renderizado com título e canal vindos da prévia.
+    expect(find.text('Derivadas em 10 minutos'), findsOneWidget);
+    expect(find.text('Canal Matemática'), findsOneWidget);
+
+    // Tocar no card abre o link externamente.
+    await tester.tap(find.text('Derivadas em 10 minutos'));
+    await settle(tester);
+    expect(opened, ['https://youtu.be/dQw4w9WgXcQ']);
   });
 }

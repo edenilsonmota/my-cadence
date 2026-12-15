@@ -9,6 +9,7 @@ import 'package:appflowy_editor/appflowy_editor.dart';
 import 'package:archive/archive.dart';
 
 import '../../data/db/database.dart';
+import 'link_preview.dart';
 
 // ─── Conteúdo da página ──────────────────────────────────────────────────────
 
@@ -26,6 +27,7 @@ String contentFromDocument(Document document) => jsonEncode(document.toJson());
 String pageToMarkdown(String title, String content) {
   final body = documentToMarkdown(
     documentFromContent(content),
+    customParsers: const [LinkCardNodeParser()],
     lineBreak: '\n',
   ).trimRight();
   return body.isEmpty ? '# $title\n' : '# $title\n\n$body\n';

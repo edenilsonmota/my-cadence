@@ -2914,6 +2914,66 @@ abstract class AppLocalizations {
   /// **'Opções da tabela'**
   String get editorTableOptions;
 
+  /// No description provided for @editorLinkInsert.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inserir link'**
+  String get editorLinkInsert;
+
+  /// No description provided for @editorLinkUrl.
+  ///
+  /// In pt, this message translates to:
+  /// **'Endereço (https://…)'**
+  String get editorLinkUrl;
+
+  /// No description provided for @editorLinkLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Texto do link (opcional)'**
+  String get editorLinkLabel;
+
+  /// No description provided for @editorLinkAsCard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Card com prévia'**
+  String get editorLinkAsCard;
+
+  /// No description provided for @editorLinkAsText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Link no texto'**
+  String get editorLinkAsText;
+
+  /// No description provided for @editorLinkOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir link'**
+  String get editorLinkOpen;
+
+  /// No description provided for @editorLinkRefresh.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar prévia'**
+  String get editorLinkRefresh;
+
+  /// No description provided for @editorLinkToText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Converter em texto'**
+  String get editorLinkToText;
+
+  /// No description provided for @editorLinkRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover link'**
+  String get editorLinkRemove;
+
+  /// No description provided for @editorLinkDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir card'**
+  String get editorLinkDelete;
+
   /// No description provided for @actionInsert.
   ///
   /// In pt, this message translates to:

@@ -1566,6 +1566,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorTableOptions => 'Table options';
 
   @override
+  String get editorLinkInsert => 'Insert link';
+
+  @override
+  String get editorLinkUrl => 'URL (https://…)';
+
+  @override
+  String get editorLinkLabel => 'Link text (optional)';
+
+  @override
+  String get editorLinkAsCard => 'Preview card';
+
+  @override
+  String get editorLinkAsText => 'Inline link';
+
+  @override
+  String get editorLinkOpen => 'Open link';
+
+  @override
+  String get editorLinkRefresh => 'Refresh preview';
+
+  @override
+  String get editorLinkToText => 'Convert to text';
+
+  @override
+  String get editorLinkRemove => 'Remove link';
+
+  @override
+  String get editorLinkDelete => 'Delete card';
+
+  @override
   String get actionInsert => 'Insert';
 
   @override

@@ -1,3 +1,4 @@
+import 'package:appflowy_editor/appflowy_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +12,7 @@ import '../../data/providers.dart';
 import '../../shared/widgets/text_input_dialog.dart';
 import '../books/book_markdown.dart';
 import '../books/books_providers.dart';
+import '../books/link_preview.dart';
 import '../cards/card_form_sheet.dart';
 import '../tasks/task_draft.dart';
 import '../tasks/task_providers.dart';
@@ -149,9 +151,18 @@ class _ShareReceivePageState extends ConsumerState<ShareReceivePage> {
     var notebookId = _notebookId ?? books.firstOrNull?.id;
     notebookId ??= await repo.createBook(title: l10n.shareDefaultBook);
     final body = _body.text.trim();
-    final content = body.isEmpty
-        ? ''
-        : pageFromMarkdown(body, fallbackTitle: title).content;
+    final String content;
+    if (body.isEmpty) {
+      content = '';
+    } else if (normalizeLinkUrl(body) != null) {
+      final preview = await ref.read(linkPreviewFetcherProvider)(body);
+      final doc = Document(
+        root: pageNode(children: [linkCardNode(preview), paragraphNode()]),
+      );
+      content = contentFromDocument(doc);
+    } else {
+      content = pageFromMarkdown(body, fallbackTitle: title).content;
+    }
     final pageId = await repo.createPage(
       notebookId: notebookId,
       title: title,

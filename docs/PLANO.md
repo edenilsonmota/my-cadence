@@ -444,7 +444,7 @@ Melhorias nos cadernos e no editor de páginas, entregues em fases incrementais 
    cabeçalho), largura ajustada à tela de 360 dp, visual nos tokens do app sem botões `+` no modo leitura, e barra
    contextual no modo edição para adicionar/remover linhas e colunas, ajustar largura e excluir a tabela (em transação
    única compatível com Desfazer).
-3. **Links modernos (YouTube com capa + Link Preview Cards):** novo bloco `link_card` offline-first com metadados
+3. **Links modernos (YouTube com capa + Link Preview Cards) — feito:** novo bloco `link_card` offline-first com metadados
    salvos no JSON da página — vídeos do YouTube exibem capa 16:9, título e canal via oEmbed oficial (abrindo direto
    no app do YouTube/navegador); outros links exibem card Open Graph com fallback offline. Melhoria no botão de link
    da toolbar e criação automática de card ao compartilhar links via *Salvar no Cadence*.

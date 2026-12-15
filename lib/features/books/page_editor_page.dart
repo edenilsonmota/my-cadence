@@ -19,10 +19,13 @@ import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/skeleton.dart';
 import '../cards/card_form_sheet.dart';
 import '../tasks/widgets/task_picker.dart';
+import '../update/update_providers.dart';
 import 'book_actions.dart';
 import 'book_markdown.dart';
 import 'books_providers.dart';
 import 'editor_toolbar_items.dart';
+import 'link_card_block_component.dart';
+import 'link_preview.dart';
 import 'table_block_component.dart';
 
 /// Página de um caderno com o editor AppFlowy.
@@ -311,6 +314,11 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
         editorState: editor,
         bookColorKey: bookColorKey,
       ),
+      LinkCardBlockKeys.type: CadenceLinkCardBlockComponentBuilder(
+        editorState: editor,
+        openUrl: ref.read(urlOpenerProvider),
+        fetchPreview: ref.read(linkPreviewFetcherProvider),
+      ),
       ParagraphBlockKeys.type: ParagraphBlockComponentBuilder(
         configuration: BlockComponentConfiguration(
           placeholderText: (_) => _editing ? context.l10n.pageWriteHere : '',
@@ -474,7 +482,9 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
                   textDecorationMobileToolbarItemV2,
                   buildTextAndBackgroundColorMobileToolbarItem(),
                   blocksMobileToolbarItem,
-                  linkMobileToolbarItem,
+                  buildLinkMobileToolbarItem(
+                    fetchPreview: ref.read(linkPreviewFetcherProvider),
+                  ),
                   codeMobileToolbarItem,
                   dividerMobileToolbarItem,
                   tableMobileToolbarItem,

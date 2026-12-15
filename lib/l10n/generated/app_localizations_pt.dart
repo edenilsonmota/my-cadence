@@ -1568,6 +1568,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String get editorTableOptions => 'Opções da tabela';
 
   @override
+  String get editorLinkInsert => 'Inserir link';
+
+  @override
+  String get editorLinkUrl => 'Endereço (https://…)';
+
+  @override
+  String get editorLinkLabel => 'Texto do link (opcional)';
+
+  @override
+  String get editorLinkAsCard => 'Card com prévia';
+
+  @override
+  String get editorLinkAsText => 'Link no texto';
+
+  @override
+  String get editorLinkOpen => 'Abrir link';
+
+  @override
+  String get editorLinkRefresh => 'Atualizar prévia';
+
+  @override
+  String get editorLinkToText => 'Converter em texto';
+
+  @override
+  String get editorLinkRemove => 'Remover link';
+
+  @override
+  String get editorLinkDelete => 'Excluir card';
+
+  @override
   String get actionInsert => 'Inserir';
 
   @override

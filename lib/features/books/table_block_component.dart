@@ -172,8 +172,28 @@ class _CadenceTableBlockWidgetState extends State<_CadenceTableBlockWidget>
   final _tableKey = GlobalKey();
   final _scrollController = ScrollController();
 
+  void _onNodeChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    node.addListener(_onNodeChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant _CadenceTableBlockWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.node != widget.node) {
+      oldWidget.node.removeListener(_onNodeChanged);
+      widget.node.addListener(_onNodeChanged);
+    }
+  }
+
   @override
   void dispose() {
+    node.removeListener(_onNodeChanged);
     _scrollController.dispose();
     super.dispose();
   }

@@ -18,6 +18,8 @@ import 'package:my_cadence/app/theme/theme_settings.dart';
 import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/providers.dart';
 import 'package:my_cadence/data/repositories/settings_repository.dart';
+import 'package:my_cadence/features/books/books_providers.dart';
+import 'package:my_cadence/features/books/link_preview.dart';
 import 'package:my_cadence/features/pomodoro/pomodoro_controller.dart';
 import 'package:my_cadence/features/sync/application/account_controller.dart';
 import 'package:my_cadence/features/sync/application/sync_service.dart';
@@ -56,6 +58,7 @@ Future<AppDatabase> pumpApp(
   SyncTransport? syncTransport,
   ReleaseFetcher? releaseFetcher,
   List<String>? openedUrls,
+  Future<LinkCardData> Function(String url)? linkPreviewFetcher,
 }) async {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final db = AppDatabase(
@@ -137,6 +140,9 @@ Future<AppDatabase> pumpApp(
           openedUrls?.add(url);
           return true;
         }),
+        linkPreviewFetcherProvider.overrideWithValue(
+          linkPreviewFetcher ?? (url) async => fallbackLinkCard(url),
+        ),
         // Padrão: meio-dia do "hoje" fixo.
         clockProvider.overrideWithValue(
           clock ??
