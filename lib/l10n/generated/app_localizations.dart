@@ -2836,6 +2836,84 @@ abstract class AppLocalizations {
   /// **'Endereço da imagem (https://…)'**
   String get editorImageUrl;
 
+  /// No description provided for @editorTableInsert.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inserir tabela'**
+  String get editorTableInsert;
+
+  /// No description provided for @editorTableColumns.
+  ///
+  /// In pt, this message translates to:
+  /// **'Colunas'**
+  String get editorTableColumns;
+
+  /// No description provided for @editorTableRows.
+  ///
+  /// In pt, this message translates to:
+  /// **'Linhas'**
+  String get editorTableRows;
+
+  /// No description provided for @editorTableHeaderRow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Primeira linha como cabeçalho'**
+  String get editorTableHeaderRow;
+
+  /// No description provided for @editorTableAddRow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar linha'**
+  String get editorTableAddRow;
+
+  /// No description provided for @editorTableRemoveRow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover linha'**
+  String get editorTableRemoveRow;
+
+  /// No description provided for @editorTableAddColumn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar coluna'**
+  String get editorTableAddColumn;
+
+  /// No description provided for @editorTableRemoveColumn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover coluna'**
+  String get editorTableRemoveColumn;
+
+  /// No description provided for @editorTableToggleHeader.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alternar cabeçalho'**
+  String get editorTableToggleHeader;
+
+  /// No description provided for @editorTableFitWidth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ajustar à tela'**
+  String get editorTableFitWidth;
+
+  /// No description provided for @editorTableWideWidth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Colunas mais largas'**
+  String get editorTableWideWidth;
+
+  /// No description provided for @editorTableDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Excluir tabela'**
+  String get editorTableDelete;
+
+  /// No description provided for @editorTableOptions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Opções da tabela'**
+  String get editorTableOptions;
+
   /// No description provided for @actionInsert.
   ///
   /// In pt, this message translates to:

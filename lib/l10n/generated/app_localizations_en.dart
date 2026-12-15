@@ -1527,6 +1527,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorImageUrl => 'Image address (https://…)';
 
   @override
+  String get editorTableInsert => 'Insert table';
+
+  @override
+  String get editorTableColumns => 'Columns';
+
+  @override
+  String get editorTableRows => 'Rows';
+
+  @override
+  String get editorTableHeaderRow => 'Header row';
+
+  @override
+  String get editorTableAddRow => 'Add row';
+
+  @override
+  String get editorTableRemoveRow => 'Remove row';
+
+  @override
+  String get editorTableAddColumn => 'Add column';
+
+  @override
+  String get editorTableRemoveColumn => 'Remove column';
+
+  @override
+  String get editorTableToggleHeader => 'Toggle header row';
+
+  @override
+  String get editorTableFitWidth => 'Fit to screen';
+
+  @override
+  String get editorTableWideWidth => 'Wider columns';
+
+  @override
+  String get editorTableDelete => 'Delete table';
+
+  @override
+  String get editorTableOptions => 'Table options';
+
+  @override
   String get actionInsert => 'Insert';
 
   @override

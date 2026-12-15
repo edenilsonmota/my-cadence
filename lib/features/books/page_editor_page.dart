@@ -23,6 +23,7 @@ import 'book_actions.dart';
 import 'book_markdown.dart';
 import 'books_providers.dart';
 import 'editor_toolbar_items.dart';
+import 'table_block_component.dart';
 
 /// Página de um caderno com o editor AppFlowy.
 ///
@@ -298,12 +299,18 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
 
   Map<String, BlockComponentBuilder> _blocks(
     BuildContext context,
+    EditorState editor,
+    String bookColorKey,
     Color bookColor,
   ) {
     final text = context.text;
     final onSurface = context.colors.onSurface;
     return {
       ...standardBlockComponentBuilderMap,
+      TableBlockKeys.type: CadenceTableBlockComponentBuilder(
+        editorState: editor,
+        bookColorKey: bookColorKey,
+      ),
       ParagraphBlockKeys.type: ParagraphBlockComponentBuilder(
         configuration: BlockComponentConfiguration(
           placeholderText: (_) => _editing ? context.l10n.pageWriteHere : '',
@@ -347,9 +354,8 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
     }
 
     final book = ref.watch(notebookProvider(page.notebookId)).value;
-    final bookColor = context.palette
-        .byName(book?.colorKey ?? defaultBookColor)
-        .strong;
+    final bookColorKey = book?.colorKey ?? defaultBookColor;
+    final bookColor = context.palette.byName(bookColorKey).strong;
     final header = _Header(
       pageId: widget.pageId,
       icon: page.iconKey == null
@@ -373,7 +379,12 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
         // Página nova (aberta já em edição) começa com o cursor e o teclado.
         autoFocus: widget.startEditing && _editing,
         editorStyle: _style(context),
-        blockComponentBuilders: _blocks(context, bookColor),
+        blockComponentBuilders: _blocks(
+          context,
+          editor,
+          bookColorKey,
+          bookColor,
+        ),
         header: header,
         footer: const SizedBox(height: 120),
       ),

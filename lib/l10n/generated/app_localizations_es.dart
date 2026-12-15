@@ -1530,6 +1530,45 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editorImageUrl => 'Dirección de la imagen (https://…)';
 
   @override
+  String get editorTableInsert => 'Insertar tabla';
+
+  @override
+  String get editorTableColumns => 'Columnas';
+
+  @override
+  String get editorTableRows => 'Filas';
+
+  @override
+  String get editorTableHeaderRow => 'Primera fila como encabezado';
+
+  @override
+  String get editorTableAddRow => 'Añadir fila';
+
+  @override
+  String get editorTableRemoveRow => 'Eliminar fila';
+
+  @override
+  String get editorTableAddColumn => 'Añadir columna';
+
+  @override
+  String get editorTableRemoveColumn => 'Eliminar columna';
+
+  @override
+  String get editorTableToggleHeader => 'Alternar encabezado';
+
+  @override
+  String get editorTableFitWidth => 'Ajustar a la pantalla';
+
+  @override
+  String get editorTableWideWidth => 'Columnas más anchas';
+
+  @override
+  String get editorTableDelete => 'Eliminar tabla';
+
+  @override
+  String get editorTableOptions => 'Opciones de tabla';
+
+  @override
   String get actionInsert => 'Insertar';
 
   @override

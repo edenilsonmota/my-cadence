@@ -440,7 +440,7 @@ Melhorias nos cadernos e no editor de páginas, entregues em fases incrementais 
 1. **Desfazer e Refazer (Undo / Redo) no editor — feito:** botões *Desfazer* e *Refazer* na `AppBar` durante o modo edição,
    ligados ao `UndoManager` do `EditorState`, com estado reativo (habilitado/desabilitado) e inserções de blocos
    em transação atômica.
-2. **Tabelas configuráveis, responsivas e editáveis:** seletor de linhas × colunas ao criar (com atalhos e opção de
+2. **Tabelas configuráveis, responsivas e editáveis — feito:** seletor de linhas × colunas ao criar (com atalhos e opção de
    cabeçalho), largura ajustada à tela de 360 dp, visual nos tokens do app sem botões `+` no modo leitura, e barra
    contextual no modo edição para adicionar/remover linhas e colunas, ajustar largura e excluir a tabela (em transação
    única compatível com Desfazer).

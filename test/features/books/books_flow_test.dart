@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:appflowy_editor/appflowy_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_cadence/app/theme/app_icons.dart';
 import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/repositories/books_repository.dart';
 import 'package:my_cadence/data/repositories/cards_repository.dart';
@@ -467,5 +468,67 @@ void main() {
           .toPlainText(),
       'Texto inicial novo',
     );
+  });
+
+  testWidgets('tabela escolhe tamanho, adiciona linha, exclui e desfaz', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      seed: (db) async {
+        final books = booksOf(db);
+        final book = await books.createBook(title: 'Caderno');
+        await books.createPage(notebookId: book, title: 'Tabela');
+      },
+    );
+    await goToBooks(tester);
+    await tester.tap(find.text('Caderno'));
+    await settle(tester);
+    await tester.tap(find.text('Tabela'));
+    await settle(tester);
+
+    await tester.tap(find.byTooltip('Editar'));
+    await settle(tester);
+
+    // Posiciona o cursor e abre o seletor de tabela na barra móvel.
+    final editor = editorOf(tester);
+    editor.selection = Selection.collapsed(Position(path: [0]));
+    await settle(tester);
+    final tableIcon = find.byIcon(AppIcons.table);
+    await tester.ensureVisible(tableIcon);
+    await settle(tester);
+    await tester.tap(tableIcon);
+    await settle(tester);
+
+    expect(find.text('Inserir tabela'), findsOneWidget);
+    await tester.tap(find.text('2 × 2'));
+    await settle(tester);
+    await tester.tap(find.text('Inserir'));
+    await settle(tester);
+
+    // Barra da tabela mostra 2×2 no modo edição.
+    expect(find.text('2×2'), findsOneWidget);
+
+    // Adiciona uma linha -> 2×3.
+    await tester.tap(find.byTooltip('Adicionar linha'));
+    await settle(tester);
+    expect(find.text('2×3'), findsOneWidget);
+
+    // No modo leitura, a barra da tabela some.
+    await tester.tap(find.byTooltip('Modo leitura'));
+    await settle(tester);
+    expect(find.text('2×3'), findsNothing);
+    expect(find.byTooltip('Excluir tabela'), findsNothing);
+
+    // Volta à edição, exclui a tabela e desfaz.
+    await tester.tap(find.byTooltip('Editar'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Excluir tabela'));
+    await settle(tester);
+    expect(find.text('2×3'), findsNothing);
+
+    await tester.tap(find.byTooltip('Desfazer'));
+    await settle(tester);
+    expect(find.text('2×3'), findsOneWidget);
   });
 }
