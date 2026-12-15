@@ -108,4 +108,81 @@ void main() {
     final md = pageToMarkdown('Notas', contentFromDocument(doc));
     expect(md, '# Notas\n\n[Aula 01](https://youtu.be/dQw4w9WgXcQ)\n');
   });
+
+  test(
+    'extractPastedUrlFromTransaction detecta URL colada e ignora digitação',
+    () async {
+      final editor = EditorState.blank();
+      final node = editor.document.root.children.first;
+
+      // Colar URL em parágrafo vazio.
+      final txPaste = editor.transaction
+        ..insertText(node, 0, 'https://youtu.be/dQw4w9WgXcQ');
+      await editor.apply(txPaste);
+      final match = extractPastedUrlFromTransaction(txPaste);
+      expect(match, isNotNull);
+      expect(match!.path, [0]);
+      expect(match.offset, 0);
+      expect(match.length, 'https://youtu.be/dQw4w9WgXcQ'.length);
+      expect(match.normalizedUrl, 'https://youtu.be/dQw4w9WgXcQ');
+
+      // Colar URL depois de texto existente com espaços extras.
+      final editor2 = EditorState(
+        document: Document(
+          root: pageNode(children: [paragraphNode(text: 'Veja:')]),
+        ),
+      );
+      final node2 = editor2.document.root.children.first;
+      final txAfter = editor2.transaction
+        ..insertText(node2, 5, '  https://flutter.dev/docs  ');
+      await editor2.apply(txAfter);
+      final matchAfter = extractPastedUrlFromTransaction(txAfter);
+      expect(matchAfter, isNotNull);
+      expect(matchAfter!.offset, 7);
+      expect(matchAfter.rawText, 'https://flutter.dev/docs');
+      expect(matchAfter.normalizedUrl, 'https://flutter.dev/docs');
+
+      // Digitar letra a letra ou texto com ponto não dispara.
+      final editor3 = EditorState.blank();
+      final node3 = editor3.document.root.children.first;
+      final txChar = editor3.transaction..insertText(node3, 0, 'a');
+      await editor3.apply(txChar);
+      expect(extractPastedUrlFromTransaction(txChar), isNull);
+
+      final txWord = editor3.transaction..insertText(node3, 1, 'arquivo.dart');
+      await editor3.apply(txWord);
+      expect(extractPastedUrlFromTransaction(txWord), isNull);
+
+      // Inserção de bloco parágrafo inteiro via pasteCommand.
+      final txInsert = editor3.transaction
+        ..insertNode([1], paragraphNode(text: 'www.dart.dev/guides'));
+      await editor3.apply(txInsert);
+      final matchInsert = extractPastedUrlFromTransaction(txInsert);
+      expect(matchInsert, isNotNull);
+      expect(matchInsert!.normalizedUrl, 'https://www.dart.dev/guides');
+
+      editor.dispose();
+      editor2.dispose();
+      editor3.dispose();
+    },
+  );
+
+  test('LinkCardData preserva style compact e formatMentionLabel', () {
+    final compact = fallbackLinkCard(
+      'https://youtu.be/dQw4w9WgXcQ',
+      fallbackTitle: 'Estruturas de Dados',
+      style: LinkCardStyle.compact,
+    );
+    expect(compact.isCompact, isTrue);
+    final roundTrip = LinkCardData.fromAttributes(compact.toAttributes());
+    expect(roundTrip.isCompact, isTrue);
+    expect(formatMentionLabel(roundTrip), '▶ Estruturas de Dados');
+
+    final web = fallbackLinkCard(
+      'https://dart.dev',
+      fallbackTitle: 'Dart Docs',
+    );
+    expect(web.isCompact, isFalse);
+    expect(formatMentionLabel(web), 'Dart Docs');
+  });
 }

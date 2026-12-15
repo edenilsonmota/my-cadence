@@ -8,6 +8,7 @@ abstract final class LinkCardBlockKeys {
   static const String type = 'link_card';
   static const String url = 'url';
   static const String kind = 'kind';
+  static const String style = 'style';
   static const String title = 'title';
   static const String description = 'description';
   static const String siteName = 'siteName';
@@ -16,12 +17,19 @@ abstract final class LinkCardBlockKeys {
   static const String videoId = 'videoId';
 }
 
+/// Estilos visuais do bloco `link_card`.
+abstract final class LinkCardStyle {
+  static const String large = 'large';
+  static const String compact = 'compact';
+}
+
 /// Metadados de um card de link salvos direto no JSON do bloco (offline-first).
 class LinkCardData {
   const LinkCardData({
     required this.url,
     required this.kind,
     required this.title,
+    this.style = LinkCardStyle.large,
     this.description = '',
     this.siteName = '',
     this.author = '',
@@ -35,10 +43,15 @@ class LinkCardData {
     final kind =
         (attrs[LinkCardBlockKeys.kind] as String?) ??
         (videoId != null ? 'youtube' : 'web');
+    final rawStyle = attrs[LinkCardBlockKeys.style] as String?;
+    final style = rawStyle == LinkCardStyle.compact
+        ? LinkCardStyle.compact
+        : LinkCardStyle.large;
     final title = (attrs[LinkCardBlockKeys.title] as String?) ?? url;
     return LinkCardData(
       url: url,
       kind: kind,
+      style: style,
       title: title.isEmpty ? url : title,
       description: (attrs[LinkCardBlockKeys.description] as String?) ?? '',
       siteName: (attrs[LinkCardBlockKeys.siteName] as String?) ?? '',
@@ -52,6 +65,9 @@ class LinkCardData {
 
   /// `'youtube'` ou `'web'`.
   final String kind;
+
+  /// `'large'` (capa grande) ou `'compact'` (capa pequena).
+  final String style;
   final String title;
   final String description;
   final String siteName;
@@ -60,10 +76,24 @@ class LinkCardData {
   final String? videoId;
 
   bool get isYouTube => kind == 'youtube';
+  bool get isCompact => style == LinkCardStyle.compact;
+
+  LinkCardData copyWith({String? style}) => LinkCardData(
+    url: url,
+    kind: kind,
+    style: style ?? this.style,
+    title: title,
+    description: description,
+    siteName: siteName,
+    author: author,
+    imageUrl: imageUrl,
+    videoId: videoId,
+  );
 
   Map<String, Object?> toAttributes() => {
     LinkCardBlockKeys.url: url,
     LinkCardBlockKeys.kind: kind,
+    LinkCardBlockKeys.style: style,
     LinkCardBlockKeys.title: title,
     if (description.isNotEmpty) LinkCardBlockKeys.description: description,
     if (siteName.isNotEmpty) LinkCardBlockKeys.siteName: siteName,
@@ -144,7 +174,11 @@ String youtubeThumbnailUrl(String videoId) =>
     'https://img.youtube.com/vi/$videoId/hqdefault.jpg';
 
 /// Card imediato (funciona totalmente offline, inclusive com capa do YouTube).
-LinkCardData fallbackLinkCard(String url, {String? fallbackTitle}) {
+LinkCardData fallbackLinkCard(
+  String url, {
+  String? fallbackTitle,
+  String style = LinkCardStyle.large,
+}) {
   final uri = normalizeLinkUrl(url);
   final normalized = uri?.toString() ?? url.trim();
   final videoId = extractYouTubeVideoId(normalized);
@@ -152,6 +186,7 @@ LinkCardData fallbackLinkCard(String url, {String? fallbackTitle}) {
     return LinkCardData(
       url: normalized,
       kind: 'youtube',
+      style: style,
       title: (fallbackTitle != null && fallbackTitle.trim().isNotEmpty)
           ? fallbackTitle.trim()
           : 'YouTube',
@@ -164,11 +199,121 @@ LinkCardData fallbackLinkCard(String url, {String? fallbackTitle}) {
   return LinkCardData(
     url: normalized,
     kind: 'web',
+    style: style,
     title: (fallbackTitle != null && fallbackTitle.trim().isNotEmpty)
         ? fallbackTitle.trim()
         : host,
     siteName: host,
   );
+}
+
+/// Rótulo compacto usado quando o usuário escolhe inserir o link como menção.
+String formatMentionLabel(LinkCardData data) {
+  final title = data.title.trim().isEmpty ? data.url : data.title.trim();
+  return data.isYouTube ? '▶ $title' : title;
+}
+
+/// Resultado de detecção automática de uma URL colada no editor.
+typedef PastedUrlMatch = ({
+  Path path,
+  int offset,
+  int length,
+  String rawText,
+  String normalizedUrl,
+});
+
+final _explicitUrlPrefix = RegExp(
+  r'^(?:https?://|www\.)',
+  caseSensitive: false,
+);
+
+PastedUrlMatch? _matchPastedUrl(Path path, int offset, String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.length < 8 || !_explicitUrlPrefix.hasMatch(trimmed)) return null;
+  final uri = normalizeLinkUrl(trimmed);
+  if (uri == null) return null;
+  final leadingSpaces = raw.length - raw.trimLeft().length;
+  return (
+    path: path,
+    offset: offset + leadingSpaces,
+    length: trimmed.length,
+    rawText: trimmed,
+    normalizedUrl: uri.toString(),
+  );
+}
+
+String? _plainTextFromDeltaAttr(Object? raw) {
+  if (raw == null) return '';
+  if (raw is List) {
+    return Delta.fromJson(raw).toPlainText();
+  }
+  return null;
+}
+
+/// Detecta se [transaction] representa uma URL colada (pelo teclado do sistema
+/// ou pelo menu Colar do editor). Ignora digitação letra a letra e texto comum.
+PastedUrlMatch? extractPastedUrlFromTransaction(Transaction transaction) {
+  if (transaction.operations.isEmpty) return null;
+
+  for (final op in transaction.operations) {
+    if (op is UpdateOperation) {
+      if (!op.attributes.containsKey(blockComponentDelta)) continue;
+      final newText = _plainTextFromDeltaAttr(
+        op.attributes[blockComponentDelta],
+      );
+      final oldText = _plainTextFromDeltaAttr(
+        op.oldAttributes[blockComponentDelta],
+      );
+      if (newText == null ||
+          oldText == null ||
+          newText.length <= oldText.length) {
+        continue;
+      }
+      var prefix = 0;
+      while (prefix < oldText.length &&
+          prefix < newText.length &&
+          oldText.codeUnitAt(prefix) == newText.codeUnitAt(prefix)) {
+        prefix++;
+      }
+      var suffix = 0;
+      while (suffix < oldText.length - prefix &&
+          suffix < newText.length - prefix &&
+          oldText.codeUnitAt(oldText.length - 1 - suffix) ==
+              newText.codeUnitAt(newText.length - 1 - suffix)) {
+        suffix++;
+      }
+      final inserted = newText.substring(prefix, newText.length - suffix);
+      final matched = _matchPastedUrl(op.path, prefix, inserted);
+      if (matched != null) return matched;
+    } else if (op is UpdateTextOperation) {
+      var offset = 0;
+      TextInsert? insertOp;
+      var insertOffset = 0;
+      var insertCount = 0;
+      for (final deltaOp in op.delta) {
+        if (deltaOp is TextRetain) {
+          offset += deltaOp.length;
+        } else if (deltaOp is TextInsert) {
+          insertCount++;
+          insertOp = deltaOp;
+          insertOffset = offset;
+          offset += deltaOp.length;
+        }
+      }
+      if (insertCount == 1 && insertOp != null) {
+        final matched = _matchPastedUrl(op.path, insertOffset, insertOp.text);
+        if (matched != null) return matched;
+      }
+    } else if (op is InsertOperation && op.nodes.length == 1) {
+      final node = op.nodes.first;
+      final delta = node.delta;
+      if (node.type == ParagraphBlockKeys.type && delta != null) {
+        final matched = _matchPastedUrl(op.path, 0, delta.toPlainText());
+        if (matched != null) return matched;
+      }
+    }
+  }
+  return null;
 }
 
 /// Interpreta o JSON do endpoint público `youtube.com/oembed`.

@@ -1674,6 +1674,36 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editorLinkDelete => 'Eliminar tarjeta';
 
   @override
+  String get editorPastedLinkTitle => 'Enlace detectado';
+
+  @override
+  String get editorLinkLargeCover => 'Portada grande';
+
+  @override
+  String get editorLinkLargeCoverHint => 'Tarjeta destacada con vista completa';
+
+  @override
+  String get editorLinkCompactCover => 'Portada pequeña';
+
+  @override
+  String get editorLinkCompactCoverHint => 'Tarjeta compacta con miniatura';
+
+  @override
+  String get editorLinkMention => 'Mención';
+
+  @override
+  String get editorLinkMentionHint => 'Enlace en el texto con el título';
+
+  @override
+  String get editorLinkKeepText => 'Mantener como texto';
+
+  @override
+  String get editorLinkSwitchToCompact => 'Cambiar a portada pequeña';
+
+  @override
+  String get editorLinkSwitchToLarge => 'Cambiar a portada grande';
+
+  @override
   String get editorBlocksTitle => 'Insertar o transformar';
 
   @override

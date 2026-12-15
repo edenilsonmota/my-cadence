@@ -1671,6 +1671,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorLinkDelete => 'Delete card';
 
   @override
+  String get editorPastedLinkTitle => 'Link detected';
+
+  @override
+  String get editorLinkLargeCover => 'Large cover';
+
+  @override
+  String get editorLinkLargeCoverHint => 'Featured card with full preview';
+
+  @override
+  String get editorLinkCompactCover => 'Compact cover';
+
+  @override
+  String get editorLinkCompactCoverHint => 'Compact card with thumbnail';
+
+  @override
+  String get editorLinkMention => 'Mention';
+
+  @override
+  String get editorLinkMentionHint => 'Inline link with the page title';
+
+  @override
+  String get editorLinkKeepText => 'Keep as text';
+
+  @override
+  String get editorLinkSwitchToCompact => 'Switch to compact cover';
+
+  @override
+  String get editorLinkSwitchToLarge => 'Switch to large cover';
+
+  @override
   String get editorBlocksTitle => 'Insert or turn into';
 
   @override

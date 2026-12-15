@@ -3100,6 +3100,66 @@ abstract class AppLocalizations {
   /// **'Excluir card'**
   String get editorLinkDelete;
 
+  /// No description provided for @editorPastedLinkTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Link detectado'**
+  String get editorPastedLinkTitle;
+
+  /// No description provided for @editorLinkLargeCover.
+  ///
+  /// In pt, this message translates to:
+  /// **'Capa grande'**
+  String get editorLinkLargeCover;
+
+  /// No description provided for @editorLinkLargeCoverHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Card em destaque com prévia completa'**
+  String get editorLinkLargeCoverHint;
+
+  /// No description provided for @editorLinkCompactCover.
+  ///
+  /// In pt, this message translates to:
+  /// **'Capa pequena'**
+  String get editorLinkCompactCover;
+
+  /// No description provided for @editorLinkCompactCoverHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Card compacto com miniatura'**
+  String get editorLinkCompactCoverHint;
+
+  /// No description provided for @editorLinkMention.
+  ///
+  /// In pt, this message translates to:
+  /// **'Menção'**
+  String get editorLinkMention;
+
+  /// No description provided for @editorLinkMentionHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Link no texto com o título da página'**
+  String get editorLinkMentionHint;
+
+  /// No description provided for @editorLinkKeepText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter como texto'**
+  String get editorLinkKeepText;
+
+  /// No description provided for @editorLinkSwitchToCompact.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar para capa pequena'**
+  String get editorLinkSwitchToCompact;
+
+  /// No description provided for @editorLinkSwitchToLarge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar para capa grande'**
+  String get editorLinkSwitchToLarge;
+
   /// No description provided for @editorBlocksTitle.
   ///
   /// In pt, this message translates to:

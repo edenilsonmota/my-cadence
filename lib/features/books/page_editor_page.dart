@@ -65,6 +65,8 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
   bool _canUndo = false;
   bool _canRedo = false;
   bool _hasSelection = false;
+  bool _suppressLinkPrompt = false;
+  bool _linkPromptOpen = false;
 
   /// Último trecho selecionado. Ao tocar no menu, o editor perde o foco e
   /// limpa a seleção; o trecho fica guardado aqui.
@@ -91,6 +93,16 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
         // Uma nova edição do usuário sempre encerra o ramo de refazer.
         if (options.resolvedSource == TransactionSource.userEdit) {
           editor.undoManager.redoStack.clear();
+          if (!_suppressLinkPrompt && !_linkPromptOpen) {
+            final match = extractPastedUrlFromTransaction(transaction);
+            if (match != null) {
+              final target = editor.getNodeAtPath(match.path);
+              if (target != null && target.type != CadenceCodeBlockKeys.type) {
+                _linkPromptOpen = true;
+                Future.microtask(() => _handlePastedUrl(match));
+              }
+            }
+          }
         }
         scheduleMicrotask(_syncHistoryState);
       }
@@ -159,6 +171,159 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
     if (editor == null || !editor.undoManager.redoStack.isNonEmpty) return;
     editor.undoManager.redo();
     _syncHistoryState();
+  }
+
+  Future<void> _handlePastedUrl(PastedUrlMatch match) async {
+    final editor = _editor;
+    if (!mounted || editor == null || editor.isDisposed) {
+      _linkPromptOpen = false;
+      return;
+    }
+    final fetchPreview = ref.read(linkPreviewFetcherProvider);
+    PastedLinkChoice? choice;
+    try {
+      choice = await showPastedLinkActionSheet(
+        context,
+        url: match.normalizedUrl,
+      );
+    } finally {
+      _linkPromptOpen = false;
+    }
+    if (choice == null ||
+        choice == PastedLinkChoice.keepText ||
+        !mounted ||
+        editor.isDisposed) {
+      return;
+    }
+    final liveNode = editor.getNodeAtPath(match.path);
+    final delta = liveNode?.delta;
+    if (liveNode == null || delta == null) return;
+
+    if (choice == PastedLinkChoice.largeCover ||
+        choice == PastedLinkChoice.compactCover) {
+      final style = choice == PastedLinkChoice.compactCover
+          ? LinkCardStyle.compact
+          : LinkCardStyle.large;
+      final plain = delta.toPlainText();
+      final isWholeParagraph =
+          liveNode.path.length == 1 && plain.trim() == match.rawText;
+      final card = linkCardNode(
+        fallbackLinkCard(match.normalizedUrl, style: style),
+      );
+      if (editor.undoManager.undoStack.isNonEmpty) {
+        editor.undoManager.undoStack.last.seal();
+      }
+      final Path cardPath;
+      _suppressLinkPrompt = true;
+      try {
+        final tx = editor.transaction;
+        if (isWholeParagraph) {
+          cardPath = liveNode.path;
+          tx
+            ..deleteNode(liveNode)
+            ..insertNode(cardPath, card);
+          final isLast =
+              cardPath.first >= editor.document.root.children.length - 1;
+          if (isLast) {
+            tx
+              ..insertNode(cardPath.next, paragraphNode())
+              ..afterSelection = Selection.collapsed(
+                Position(path: cardPath.next),
+              );
+          } else {
+            tx.afterSelection = Selection.collapsed(
+              Position(path: cardPath.next),
+            );
+          }
+        } else {
+          if (match.offset + match.length <= plain.length &&
+              plain.substring(match.offset, match.offset + match.length) ==
+                  match.rawText) {
+            tx.deleteText(liveNode, match.offset, match.length);
+          }
+          cardPath = [liveNode.path.first + 1];
+          tx
+            ..insertNode(cardPath, card)
+            ..insertNode(cardPath.next, paragraphNode())
+            ..afterSelection = Selection.collapsed(
+              Position(path: cardPath.next),
+            );
+        }
+        await editor.apply(tx, skipHistoryDebounce: true);
+      } finally {
+        _suppressLinkPrompt = false;
+      }
+
+      final liveCard = editor.getNodeAtPath(cardPath);
+      if (liveCard == null) return;
+      unawaited(
+        fetchPreview(match.normalizedUrl).then((fresh) async {
+          if (editor.isDisposed || liveCard.parent == null) return;
+          final enriched = fresh.copyWith(style: style);
+          final tx = editor.transaction
+            ..updateNode(liveCard, enriched.toAttributes());
+          await editor.apply(
+            tx,
+            options: const ApplyOptions(source: TransactionSource.none),
+            withUpdateSelection: false,
+          );
+        }),
+      );
+      return;
+    }
+
+    // Menção: transforma o link em menção clicável e substitui pelo título real.
+    final plain = delta.toPlainText();
+    if (match.offset + match.length > plain.length ||
+        plain.substring(match.offset, match.offset + match.length) !=
+            match.rawText) {
+      return;
+    }
+    _suppressLinkPrompt = true;
+    try {
+      await editor.formatDelta(
+        Selection.single(
+          path: liveNode.path,
+          startOffset: match.offset,
+          endOffset: match.offset + match.length,
+        ),
+        {AppFlowyRichTextKeys.href: match.normalizedUrl},
+      );
+    } finally {
+      _suppressLinkPrompt = false;
+    }
+    unawaited(
+      fetchPreview(match.normalizedUrl).then((fresh) async {
+        if (editor.isDisposed || liveNode.parent == null) return;
+        final currentDelta = liveNode.delta;
+        if (currentDelta == null) return;
+        final label = formatMentionLabel(fresh);
+        if (label == match.rawText) return;
+        var pos = 0;
+        for (final op in currentDelta) {
+          if (op is TextInsert) {
+            final href = op.attributes?[AppFlowyRichTextKeys.href] as String?;
+            if (href == match.normalizedUrl && op.text == match.rawText) {
+              final tx = editor.transaction
+                ..replaceText(
+                  liveNode,
+                  pos,
+                  op.text.length,
+                  label,
+                  attributes: {AppFlowyRichTextKeys.href: match.normalizedUrl},
+                );
+              await editor.apply(
+                tx,
+                options: const ApplyOptions(source: TransactionSource.none),
+                withUpdateSelection: false,
+              );
+              return;
+            }
+            pos += op.length;
+          }
+        }
+      }),
+    );
   }
 
   String? _selectedText() {
@@ -277,6 +442,9 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
       cursorColor: colors.primary,
       dragHandleColor: colors.primary,
       selectionColor: colors.primary.withValues(alpha: 0.25),
+      textSpanDecorator: buildCadenceTextSpanDecorator(
+        ref.read(urlOpenerProvider),
+      ),
       textStyleConfiguration: TextStyleConfiguration(
         text: reading,
         lineHeight: 1.6,

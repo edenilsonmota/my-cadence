@@ -549,62 +549,90 @@ void main() {
     expect(tableDimensions(restoredTable), (cols: 2, rows: 3));
   });
 
-  testWidgets('link do YouTube cria card com capa e abre no app externo', (
-    tester,
-  ) async {
-    final opened = <String>[];
-    await pumpApp(
-      tester,
-      openedUrls: opened,
-      linkPreviewFetcher: (url) async => LinkCardData(
-        url: url,
-        kind: 'youtube',
-        title: 'Derivadas em 10 minutos',
-        siteName: 'YouTube',
-        author: 'Canal Matemática',
-        imageUrl: 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
-        videoId: 'dQw4w9WgXcQ',
-      ),
-      seed: (db) async {
-        final books = booksOf(db);
-        final book = await books.createBook(title: 'Estudos');
-        await books.createPage(notebookId: book, title: 'Vídeos');
-      },
-    );
-    await goToBooks(tester);
-    await tester.tap(find.text('Estudos'));
-    await settle(tester);
-    await tester.tap(find.text('Vídeos'));
-    await settle(tester);
+  testWidgets(
+    'colar link do YouTube pergunta o formato, cria capa grande/pequena e menção',
+    (tester) async {
+      final opened = <String>[];
+      await pumpApp(
+        tester,
+        openedUrls: opened,
+        linkPreviewFetcher: (url) async => LinkCardData(
+          url: url,
+          kind: 'youtube',
+          title: 'Derivadas em 10 minutos',
+          siteName: 'YouTube',
+          author: 'Canal Matemática',
+          imageUrl: 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+          videoId: 'dQw4w9WgXcQ',
+        ),
+        seed: (db) async {
+          final books = booksOf(db);
+          final book = await books.createBook(title: 'Estudos');
+          await books.createPage(notebookId: book, title: 'Vídeos');
+        },
+      );
+      await goToBooks(tester);
+      await tester.tap(find.text('Estudos'));
+      await settle(tester);
+      await tester.tap(find.text('Vídeos'));
+      await settle(tester);
 
-    final editor = editorOf(tester);
-    editor.selection = Selection.collapsed(Position(path: [0]));
-    await settle(tester);
+      final editor = editorOf(tester);
+      final firstNode = editor.document.root.children.first;
 
-    // Insere um link_card do YouTube e verifica capa + abertura externa.
-    final card = linkCardNode(
-      const LinkCardData(
-        url: 'https://youtu.be/dQw4w9WgXcQ',
-        kind: 'youtube',
-        title: 'Derivadas em 10 minutos',
-        siteName: 'YouTube',
-        author: 'Canal Matemática',
-        imageUrl: 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
-        videoId: 'dQw4w9WgXcQ',
-      ),
-    );
-    await editor.apply(editor.transaction..insertNode([0], card));
-    await settle(tester);
+      // Simula colar uma URL do YouTube (userEdit) -> folha aparece sozinha.
+      await editor.apply(
+        editor.transaction
+          ..insertText(firstNode, 0, 'https://youtu.be/dQw4w9WgXcQ'),
+      );
+      await settle(tester);
 
-    // Card renderizado com título e canal vindos da prévia.
-    expect(find.text('Derivadas em 10 minutos'), findsOneWidget);
-    expect(find.text('Canal Matemática'), findsOneWidget);
+      expect(find.text('Link detectado'), findsOneWidget);
+      expect(find.text('Capa grande'), findsOneWidget);
+      expect(find.text('Capa pequena'), findsOneWidget);
+      expect(find.text('Menção'), findsOneWidget);
 
-    // Tocar no card abre o link externamente.
-    await tester.tap(find.text('Derivadas em 10 minutos'));
-    await settle(tester);
-    expect(opened, ['https://youtu.be/dQw4w9WgXcQ']);
-  });
+      // Escolhe Capa grande -> card enriquecido com título e canal.
+      await tester.tap(find.text('Capa grande'));
+      await settle(tester);
+
+      expect(find.text('Derivadas em 10 minutos'), findsOneWidget);
+      expect(find.text('Canal Matemática'), findsOneWidget);
+      expect(
+        editor.document.root.children.first.attributes[LinkCardBlockKeys.style],
+        LinkCardStyle.large,
+      );
+
+      // Tocar no card abre o link externamente.
+      await tester.tap(find.text('Derivadas em 10 minutos'));
+      await settle(tester);
+      expect(opened, ['https://youtu.be/dQw4w9WgXcQ']);
+
+      // Alterna para Capa pequena pelo menu do card.
+      await tester.tap(find.byTooltip('Mais opções'));
+      await settle(tester);
+      await tester.tap(find.text('Mudar para capa pequena'));
+      await settle(tester);
+      expect(
+        editor.document.root.children.first.attributes[LinkCardBlockKeys.style],
+        LinkCardStyle.compact,
+      );
+
+      // Cola outro link no parágrafo abaixo e escolhe Menção.
+      final secondNode = editor.document.root.children[1];
+      await editor.apply(
+        editor.transaction
+          ..insertText(secondNode, 0, 'https://youtu.be/dQw4w9WgXcQ'),
+      );
+      await settle(tester);
+      expect(find.text('Menção'), findsOneWidget);
+      await tester.tap(find.text('Menção'));
+      await settle(tester);
+
+      final updatedText = editor.document.root.children[1].delta!.toPlainText();
+      expect(updatedText, '▶ Derivadas em 10 minutos');
+    },
+  );
 
   testWidgets(
     'pastas, sub-books, breadcrumb / e menu lateral estilo Notion funcionam',
