@@ -15,15 +15,18 @@ import '../../data/providers.dart';
 import '../../data/repositories/books_repository.dart';
 import '../../shared/debounced_saver.dart';
 import '../../shared/widgets/appearance_picker.dart';
+import '../../shared/widgets/book_icon_widget.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/skeleton.dart';
 import '../cards/card_form_sheet.dart';
+import '../tasks/task_providers.dart';
 import '../tasks/widgets/task_picker.dart';
 import '../update/update_providers.dart';
 import 'book_actions.dart';
 import 'book_markdown.dart';
 import 'book_sidebar_drawer.dart';
 import 'book_tree.dart';
+import 'books_page.dart';
 import 'books_providers.dart';
 import 'code_block_component.dart';
 import 'editor_toolbar.dart';
@@ -32,20 +35,31 @@ import 'link_card_block_component.dart';
 import 'link_preview.dart';
 import 'table_block_component.dart';
 
-/// Página de um caderno com edição fluida estilo Notion (sem troca engessada
-/// entre leitura e edição). O JSON do editor é a fonte da verdade (coluna
-/// `content`). Salva sozinho 800 ms depois da última mudança e ao sair.
+/// Editor unificado estilo Notion para tanto um **Book** quanto uma **Página**:
+/// - Ícone ou emoji clicável + título editável;
+/// - Lista de subpáginas clicáveis (sublinhadas) no topo;
+/// - Conteúdo rico fluido logo abaixo (sem troca leitura ↔ edição);
+/// - Salva automaticamente 800 ms após a última edição e ao sair.
 class PageEditorPage extends ConsumerStatefulWidget {
   const PageEditorPage({
-    required this.pageId,
+    required String this.pageId,
     this.startEditing = false,
     super.key,
-  });
+  }) : notebookId = null;
 
-  final String pageId;
+  const PageEditorPage.book({
+    required String this.notebookId,
+    this.startEditing = false,
+    super.key,
+  }) : pageId = null;
+
+  final String? pageId;
+  final String? notebookId;
 
   /// Abre com o cursor/teclado já ativos (página recém-criada).
   final bool startEditing;
+
+  bool get isBook => notebookId != null;
 
   @override
   ConsumerState<PageEditorPage> createState() => _PageEditorPageState();
@@ -58,6 +72,7 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   NotePage? _page;
+  Notebook? _book;
   EditorState? _editor;
   EditorScrollController? _scroll;
   StreamSubscription<EditorTransactionValue>? _changes;
@@ -79,13 +94,31 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
   }
 
   Future<void> _load() async {
-    final page = await _repo.getPage(widget.pageId);
-    if (!mounted) return;
-    if (page == null) {
-      setState(() => _missing = true);
-      return;
+    final String initialTitle;
+    final String initialContent;
+    if (widget.isBook) {
+      final book = await _repo.getNotebook(widget.notebookId!);
+      if (!mounted) return;
+      if (book == null) {
+        setState(() => _missing = true);
+        return;
+      }
+      _book = book;
+      initialTitle = book.title;
+      initialContent = book.content;
+    } else {
+      final page = await _repo.getPage(widget.pageId!);
+      if (!mounted) return;
+      if (page == null) {
+        setState(() => _missing = true);
+        return;
+      }
+      _page = page;
+      initialTitle = page.title;
+      initialContent = page.content;
     }
-    final editor = EditorState(document: documentFromContent(page.content));
+
+    final editor = EditorState(document: documentFromContent(initialContent));
     _changes = editor.transactionStream.listen((value) {
       final (time, transaction, options) = value;
       if (time == TransactionTime.after && transaction.operations.isNotEmpty) {
@@ -116,9 +149,8 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
       if (selection == null) return;
       _lastSelectedText = selection.isCollapsed ? null : _selectedText();
     });
-    _title.text = page.title;
+    _title.text = initialTitle;
     setState(() {
-      _page = page;
       _editor = editor;
       _scroll = EditorScrollController(editorState: editor);
       _hasSelection = widget.startEditing;
@@ -128,12 +160,22 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
   Future<void> _save() async {
     final editor = _editor;
     if (editor == null) return;
-    final title = _title.text.trim();
-    await _repo.savePageContent(
-      widget.pageId,
-      title: title.isEmpty ? 'Sem título' : title,
-      content: contentFromDocument(editor.document),
-    );
+    final rawTitle = _title.text.trim();
+    final title = rawTitle.isEmpty ? 'Sem título' : rawTitle;
+    final content = contentFromDocument(editor.document);
+    if (widget.isBook) {
+      await _repo.saveNotebookContent(
+        widget.notebookId!,
+        title: title,
+        content: content,
+      );
+    } else {
+      await _repo.savePageContent(
+        widget.pageId!,
+        title: title,
+        content: content,
+      );
+    }
   }
 
   @override
@@ -369,7 +411,8 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
       ),
     );
     if (side == null || !mounted) return;
-    final book = await _repo.watchNotebook(_page!.notebookId).first;
+    final bookId = widget.isBook ? widget.notebookId! : _page!.notebookId;
+    final book = await _repo.watchNotebook(bookId).first;
     if (!mounted) return;
     final card = await showCardForm(
       context,
@@ -394,6 +437,13 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
   }
 
   Future<void> _pickIcon() async {
+    if (widget.isBook) {
+      final liveBook =
+          ref.read(notebookProvider(widget.notebookId!)).value ?? _book;
+      if (liveBook == null) return;
+      await pickBookIconFlow(context, ref, liveBook);
+      return;
+    }
     final page = _page;
     if (page == null) return;
     final book = ref.read(notebookProvider(page.notebookId)).value;
@@ -404,6 +454,7 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
       inheritedColor: book?.colorKey ?? defaultBookColor,
       inheritedIcon: AppIcons.page,
       withColor: false,
+      withEmoji: true,
     );
     if (choice == null) return;
     await _repo.setPageIcon(page.id, choice.iconKey);
@@ -413,6 +464,8 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
   }
 
   Future<void> _linkTask() async {
+    final pageId = widget.pageId;
+    if (pageId == null) return;
     final picked = await pickTask(
       context,
       current: null,
@@ -420,18 +473,22 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
     );
     final taskId = picked?.id;
     if (taskId == null) return;
-    await _repo.linkPage(taskId, widget.pageId);
+    await _repo.linkPage(taskId, pageId);
   }
 
-  Future<void> _createSubpage() async {
-    final page = _page;
-    if (page == null) return;
-    await createPageFlow(
-      context,
-      ref,
-      notebookId: page.notebookId,
-      parentId: page.id,
-    );
+  Future<void> _createChildPage() async {
+    if (widget.isBook) {
+      await createPageFlow(context, ref, notebookId: widget.notebookId!);
+    } else {
+      final page = _page;
+      if (page == null) return;
+      await createPageFlow(
+        context,
+        ref,
+        notebookId: page.notebookId,
+        parentId: page.id,
+      );
+    }
   }
 
   EditorStyle _style(BuildContext context) {
@@ -512,7 +569,6 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
 
   @override
   Widget build(BuildContext context) {
-    final page = _page;
     final editor = _editor;
     if (_missing) {
       return Scaffold(
@@ -523,29 +579,76 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
         ),
       );
     }
-    if (page == null || editor == null) {
+    if (editor == null ||
+        (!widget.isBook && _page == null) ||
+        (widget.isBook && _book == null)) {
       return Scaffold(appBar: AppBar(), body: const SkeletonPage());
     }
 
-    final book = ref.watch(notebookProvider(page.notebookId)).value;
+    final effectiveBookId = widget.isBook
+        ? widget.notebookId!
+        : _page!.notebookId;
+    final liveBook =
+        ref.watch(notebookProvider(effectiveBookId)).value ?? _book;
     final allBooks = ref.watch(booksProvider).value ?? const <Notebook>[];
-    final isTaskNotebook = book?.taskId != null;
-    final ancestors = isTaskNotebook
+    final allPages =
+        ref.watch(pagesOfNotebookProvider(effectiveBookId)).value ??
+        const <NotePage>[];
+    final isTaskNotebook = liveBook?.taskId != null;
+    final ownerTask = liveBook?.taskId == null
+        ? null
+        : ref.watch(taskProvider(liveBook!.taskId!)).value;
+
+    final bookAncestors = isTaskNotebook
         ? const <Notebook>[]
-        : ancestorsOfNotebook(page.notebookId, allBooks);
-    final bookColorKey = book?.colorKey ?? defaultBookColor;
+        : ancestorsOfNotebook(effectiveBookId, allBooks);
+    final pageChain = widget.isBook
+        ? const <NotePage>[]
+        : ancestorsOfPage(_page!.id, allPages);
+    final pageAncestors = pageChain.length > 1
+        ? pageChain.sublist(0, pageChain.length - 1)
+        : const <NotePage>[];
+
+    final childBooks = widget.isBook && !isTaskNotebook
+        ? childrenOfNotebook(effectiveBookId, allBooks)
+        : const <Notebook>[];
+    final childPages = directChildPages(
+      widget.isBook ? null : _page!.id,
+      allPages,
+    );
+
+    final bookColorKey = liveBook?.colorKey ?? defaultBookColor;
     final bookColor = context.palette.byName(bookColorKey).strong;
+    final currentIconKey = widget.isBook ? liveBook?.iconKey : _page?.iconKey;
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final showToolbar = _hasSelection || keyboardOpen;
 
+    final String? parentTitle;
+    if (widget.isBook) {
+      parentTitle = bookAncestors.length > 1
+          ? bookAncestors[bookAncestors.length - 2].title
+          : null;
+    } else if (pageAncestors.isNotEmpty) {
+      parentTitle = pageAncestors.last.title;
+    } else {
+      parentTitle = liveBook?.title;
+    }
+
     final header = _Header(
+      isBook: widget.isBook,
+      notebookId: effectiveBookId,
       pageId: widget.pageId,
-      ancestors: ancestors,
-      icon: page.iconKey == null
-          ? null
-          : AppIcons.of(page.iconKey, fallback: AppIcons.page),
+      ownerTask: ownerTask,
+      bookAncestors: bookAncestors,
+      pageAncestors: pageAncestors,
+      childBooks: childBooks,
+      allBooks: allBooks,
+      childPages: childPages,
+      allPages: allPages,
+      iconKey: currentIconKey,
       iconColor: bookColor,
       onIconTap: _pickIcon,
+      onCreateChildPage: _createChildPage,
       title: _title,
       onTitleChanged: (_) => _saver.schedule(),
     );
@@ -616,22 +719,33 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
       drawer: isTaskNotebook
           ? null
           : BooksNavigationDrawer(
-              currentNotebookId: page.notebookId,
-              currentPageId: page.id,
+              currentNotebookId: effectiveBookId,
+              currentPageId: widget.pageId,
             ),
       appBar: AppBar(
         leading: const BackButton(),
         titleSpacing: 0,
-        title: isTaskNotebook
-            ? null
-            : Align(
-                alignment: Alignment.centerLeft,
-                child: IconButton(
-                  tooltip: context.l10n.booksNavigationMenu,
-                  icon: const Icon(AppIcons.menu),
-                  onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+        title: Row(
+          children: [
+            if (!isTaskNotebook)
+              IconButton(
+                tooltip: context.l10n.booksNavigationMenu,
+                icon: const Icon(AppIcons.menu),
+                onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+              ),
+            if (parentTitle != null)
+              Expanded(
+                child: Text(
+                  parentTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.bodySmall?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
                 ),
               ),
+          ],
+        ),
         actions: [
           if (_canUndo || _canRedo || showToolbar) ...[
             IconButton(
@@ -645,46 +759,10 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
               onPressed: _canRedo ? _redo : null,
             ),
           ],
-          PopupMenuButton<String>(
-            tooltip: context.l10n.pageOptions,
-            onSelected: (v) => switch (v) {
-              'sub' => _createSubpage(),
-              'card' => _createCardFromSelection(),
-              'vincular' => _linkTask(),
-              'icone' => _pickIcon(),
-              'exportar' => _saver.flush().then((_) async {
-                final fresh = await _repo.getPage(widget.pageId);
-                if (fresh != null && context.mounted) {
-                  await exportPageFlow(context, ref, fresh);
-                }
-              }),
-              'excluir' => () {
-                _saver.cancel();
-                return deletePageFlow(context, ref, page, popAfter: true);
-              }(),
-              _ => null,
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'sub', child: Text(context.l10n.pageNewSub)),
-              PopupMenuItem(
-                value: 'card',
-                child: Text(context.l10n.pageCreateCardFromSelection),
-              ),
-              PopupMenuItem(
-                value: 'vincular',
-                child: Text(context.l10n.pageLinkTask),
-              ),
-              PopupMenuItem(value: 'icone', child: Text(context.l10n.pageIcon)),
-              PopupMenuItem(
-                value: 'exportar',
-                child: Text(context.l10n.pageExportMd),
-              ),
-              PopupMenuItem(
-                value: 'excluir',
-                child: Text(context.l10n.pageDelete),
-              ),
-            ],
-          ),
+          if (widget.isBook && liveBook != null)
+            _buildBookMenu(context, liveBook, isTaskNotebook: isTaskNotebook)
+          else if (_page != null)
+            _buildPageMenu(context, _page!),
         ],
       ),
       body: SafeArea(
@@ -697,8 +775,299 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
                 editorState: editor,
                 pickImage: ref.read(bookImagePickerProvider),
                 attachments: ref.read(attachmentStoreProvider),
-                onCreateSubpage: _createSubpage,
+                onCreateSubpage: _createChildPage,
               ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBookMenu(
+    BuildContext context,
+    Notebook book, {
+    required bool isTaskNotebook,
+  }) {
+    final l10n = context.l10n;
+    return PopupMenuButton<String>(
+      tooltip: l10n.bookOptions,
+      onSelected: (v) => switch (v) {
+        'newPage' => _createChildPage(),
+        'card' => _createCardFromSelection(),
+        'importar' => importPagesFlow(context, ref, book.id),
+        'exportar' => _saver.flush().then((_) async {
+          final fresh = await _repo.getNotebook(book.id);
+          if (fresh != null && context.mounted) {
+            await exportBookFlow(context, ref, fresh);
+          }
+        }),
+        'mover' => moveNotebookFlow(context, ref, book),
+        'icone' => _pickIcon(),
+        'excluir' => () {
+          _saver.cancel();
+          return deleteBookFlow(context, ref, book, popAfter: true);
+        }(),
+        _ => null,
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(value: 'newPage', child: Text(l10n.pageNew)),
+        PopupMenuItem(
+          value: 'card',
+          child: Text(l10n.pageCreateCardFromSelection),
+        ),
+        PopupMenuItem(value: 'importar', child: Text(l10n.bookImportPages)),
+        PopupMenuItem(value: 'exportar', child: Text(l10n.bookExportZip)),
+        PopupMenuItem(value: 'icone', child: Text(l10n.fieldIconAndColor)),
+        if (!isTaskNotebook) ...[
+          PopupMenuItem(value: 'mover', child: Text(l10n.booksMoveTo)),
+          PopupMenuItem(value: 'excluir', child: Text(l10n.actionDelete)),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildPageMenu(BuildContext context, NotePage page) {
+    final l10n = context.l10n;
+    return PopupMenuButton<String>(
+      tooltip: l10n.pageOptions,
+      onSelected: (v) => switch (v) {
+        'sub' => _createChildPage(),
+        'card' => _createCardFromSelection(),
+        'vincular' => _linkTask(),
+        'icone' => _pickIcon(),
+        'exportar' => _saver.flush().then((_) async {
+          final fresh = await _repo.getPage(page.id);
+          if (fresh != null && context.mounted) {
+            await exportPageFlow(context, ref, fresh);
+          }
+        }),
+        'excluir' => () {
+          _saver.cancel();
+          return deletePageFlow(context, ref, page, popAfter: true);
+        }(),
+        _ => null,
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(value: 'sub', child: Text(l10n.pageNewSub)),
+        PopupMenuItem(
+          value: 'card',
+          child: Text(l10n.pageCreateCardFromSelection),
+        ),
+        PopupMenuItem(value: 'vincular', child: Text(l10n.pageLinkTask)),
+        PopupMenuItem(value: 'icone', child: Text(l10n.pageIcon)),
+        PopupMenuItem(value: 'exportar', child: Text(l10n.pageExportMd)),
+        PopupMenuItem(value: 'excluir', child: Text(l10n.pageDelete)),
+      ],
+    );
+  }
+}
+
+/// Cabeçalho unificado estilo Notion: breadcrumb `/`, ícone/emoji clicável,
+/// título editável, tarefas vinculadas e subpáginas clicáveis (sublinhadas)
+/// antes do corpo de texto.
+class _Header extends ConsumerWidget {
+  const _Header({
+    required this.isBook,
+    required this.notebookId,
+    required this.pageId,
+    required this.ownerTask,
+    required this.bookAncestors,
+    required this.pageAncestors,
+    required this.childBooks,
+    required this.allBooks,
+    required this.childPages,
+    required this.allPages,
+    required this.iconKey,
+    required this.iconColor,
+    required this.onIconTap,
+    required this.onCreateChildPage,
+    required this.title,
+    required this.onTitleChanged,
+  });
+
+  final bool isBook;
+  final String notebookId;
+  final String? pageId;
+  final Task? ownerTask;
+  final List<Notebook> bookAncestors;
+  final List<NotePage> pageAncestors;
+  final List<Notebook> childBooks;
+  final List<Notebook> allBooks;
+  final List<NotePage> childPages;
+  final List<NotePage> allPages;
+  final String? iconKey;
+  final Color iconColor;
+  final VoidCallback onIconTap;
+  final VoidCallback onCreateChildPage;
+  final TextEditingController title;
+  final ValueChanged<String> onTitleChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final space = context.space;
+    final tasks = isBook
+        ? (ref.watch(tasksOfNotebookProvider(notebookId)).value ??
+              const <Task>[])
+        : (ref.watch(tasksOfPageProvider(pageId!)).value ?? const <Task>[]);
+    final hasSubItems = childBooks.isNotEmpty || childPages.isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        BookBreadcrumbBar(
+          ancestors: bookAncestors,
+          pageAncestors: pageAncestors,
+          includeLastAsLink: !isBook,
+        ),
+        if (ownerTask case final task?)
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: space.page),
+            child: ActionChip(
+              avatar: const Icon(AppIcons.task, size: AppIconSize.meta),
+              label: Text(l10n.bookTaskNotebook(task.title)),
+              onPressed: () => context.push(Routes.task(task.id)),
+            ),
+          ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            space.page,
+            space.sm,
+            space.page,
+            space.sm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Tooltip(
+                    message: l10n.pageIconTooltip,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(context.radius.sm),
+                      onTap: onIconTap,
+                      child: Padding(
+                        padding: EdgeInsets.all(space.xs),
+                        child: BookIconWidget(
+                          iconKey: iconKey,
+                          fallback: AppIcons.page,
+                          size: AppIconSize.feature,
+                          color: iconColor,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: space.sm),
+                  Expanded(
+                    child: TextField(
+                      controller: title,
+                      style: context.text.headlineSmall,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                        hintText: l10n.fieldTitle,
+                        border: InputBorder.none,
+                        filled: false,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      onChanged: onTitleChanged,
+                    ),
+                  ),
+                ],
+              ),
+              if (tasks.isNotEmpty) ...[
+                SizedBox(height: space.xs),
+                Wrap(
+                  spacing: space.sm,
+                  runSpacing: space.xs,
+                  children: [
+                    for (final task in tasks)
+                      ActionChip(
+                        avatar: const Icon(
+                          AppIcons.task,
+                          size: AppIconSize.meta,
+                        ),
+                        label: Text(task.title),
+                        onPressed: () => context.push(Routes.task(task.id)),
+                      ),
+                  ],
+                ),
+              ],
+              if (hasSubItems || isBook) ...[
+                SizedBox(height: space.sm),
+                for (final childBook in childBooks)
+                  _SubBookLinkRow(book: childBook, allBooks: allBooks),
+                for (final childPage in childPages)
+                  _SubPageLinkRow(
+                    page: childPage,
+                    allPages: allPages,
+                    color: iconColor,
+                  ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: onCreateChildPage,
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: space.xs,
+                        vertical: space.xs,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      foregroundColor: colors.onSurfaceVariant,
+                    ),
+                    icon: const Icon(AppIcons.add, size: AppIconSize.meta),
+                    label: Text(isBook ? l10n.pageNew : l10n.pageNewSub),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SubBookLinkRow extends StatelessWidget {
+  const _SubBookLinkRow({required this.book, required this.allBooks});
+
+  final Notebook book;
+  final List<Notebook> allBooks;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final space = context.space;
+    final bookColor = context.palette
+        .byName(book.colorKey ?? defaultBookColor)
+        .strong;
+    return InkWell(
+      borderRadius: BorderRadius.circular(context.radius.sm),
+      onTap: () => context.push(Routes.book(book.id)),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: space.xs),
+        child: Row(
+          children: [
+            BookIconWidget(
+              iconKey: book.iconKey,
+              fallback: AppIcons.page,
+              size: AppIconSize.standard,
+              color: bookColor,
+            ),
+            SizedBox(width: space.sm),
+            Expanded(
+              child: Text(
+                book.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.text.bodyLarge?.copyWith(
+                  decoration: TextDecoration.underline,
+                  decorationColor: colors.outline,
+                ),
+              ),
+            ),
+            BookItemMenu(book: book, allBooks: allBooks),
           ],
         ),
       ),
@@ -706,77 +1075,95 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
   }
 }
 
-/// Título e tarefas vinculadas, acima do texto.
-class _Header extends ConsumerWidget {
-  const _Header({
-    required this.pageId,
-    required this.ancestors,
-    required this.icon,
-    required this.iconColor,
-    required this.onIconTap,
-    required this.title,
-    required this.onTitleChanged,
+class _SubPageLinkRow extends ConsumerWidget {
+  const _SubPageLinkRow({
+    required this.page,
+    required this.allPages,
+    required this.color,
   });
 
-  final String pageId;
-  final List<Notebook> ancestors;
-  final IconData? icon;
-  final Color iconColor;
-  final VoidCallback onIconTap;
-  final TextEditingController title;
-  final ValueChanged<String> onTitleChanged;
+  final NotePage page;
+  final List<NotePage> allPages;
+  final Color color;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final tasks =
-        ref.watch(tasksOfPageProvider(pageId)).value ?? const <Task>[];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        BookBreadcrumbBar(ancestors: ancestors, includeLastAsLink: true),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (icon case final icon?)
-                IconButton(
-                  tooltip: context.l10n.pageIconTooltip,
-                  padding: EdgeInsets.zero,
-                  alignment: Alignment.centerLeft,
-                  onPressed: onIconTap,
-                  icon: Icon(icon, size: AppIconSize.feature, color: iconColor),
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final space = context.space;
+    final siblings = siblingsOf(page, allPages);
+    final index = siblings.indexWhere((p) => p.id == page.id);
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(context.radius.sm),
+      onTap: () => context.push(Routes.page(page.id)),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: space.xs),
+        child: Row(
+          children: [
+            BookIconWidget(
+              iconKey: page.iconKey,
+              fallback: AppIcons.page,
+              size: AppIconSize.standard,
+              color: color,
+            ),
+            SizedBox(width: space.sm),
+            Expanded(
+              child: Text(
+                page.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.text.bodyLarge?.copyWith(
+                  decoration: TextDecoration.underline,
+                  decorationColor: colors.outline,
                 ),
-              TextField(
-                controller: title,
-                style: theme.textTheme.headlineSmall,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  hintText: context.l10n.fieldTitle,
-                  border: InputBorder.none,
-                  filled: false,
-                  contentPadding: EdgeInsets.zero,
-                ),
-                onChanged: onTitleChanged,
               ),
-              if (tasks.isNotEmpty)
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    for (final task in tasks)
-                      ActionChip(
-                        avatar: const Icon(AppIcons.task, size: 18),
-                        label: Text(task.title),
-                        onPressed: () => context.push(Routes.task(task.id)),
-                      ),
-                  ],
+            ),
+            PopupMenuButton<String>(
+              tooltip: l10n.pageOptions,
+              icon: Icon(
+                AppIcons.more,
+                size: AppIconSize.standard,
+                color: colors.onSurfaceVariant,
+              ),
+              padding: EdgeInsets.zero,
+              onSelected: (v) => switch (v) {
+                'sub' => createPageFlow(
+                  context,
+                  ref,
+                  notebookId: page.notebookId,
+                  parentId: page.id,
                 ),
-            ],
-          ),
+                'subir' => movePage(ref, page, allPages, -1),
+                'descer' => movePage(ref, page, allPages, 1),
+                'renomear' => renamePageFlow(context, ref, page),
+                'exportar' => exportPageFlow(context, ref, page),
+                'excluir' => deletePageFlow(context, ref, page),
+                _ => null,
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'sub', child: Text(l10n.pageNewSub)),
+                if (index > 0)
+                  PopupMenuItem(value: 'subir', child: Text(l10n.actionMoveUp)),
+                if (index >= 0 && index < siblings.length - 1)
+                  PopupMenuItem(
+                    value: 'descer',
+                    child: Text(l10n.actionMoveDown),
+                  ),
+                PopupMenuItem(
+                  value: 'renomear',
+                  child: Text(l10n.actionRename),
+                ),
+                PopupMenuItem(
+                  value: 'exportar',
+                  child: Text(l10n.pageExportMd),
+                ),
+                PopupMenuItem(value: 'excluir', child: Text(l10n.actionDelete)),
+              ],
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

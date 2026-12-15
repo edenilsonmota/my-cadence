@@ -55,7 +55,7 @@ void main() {
     await settle(tester);
     expect(find.text('Cálculo'), findsOneWidget); // abriu o book
 
-    await tester.tap(find.byTooltip('Nova página'));
+    await tester.tap(find.text('Nova página'));
     await settle(tester);
     await tester.enterText(find.byType(TextField).last, 'Derivadas');
     await settle(tester);
@@ -286,11 +286,16 @@ void main() {
     await tester.tap(find.byTooltip('Voltar'));
     await settle(tester);
 
-    final titles = [
-      for (final t in tester.widgetList<ListTile>(find.byType(ListTile)))
-        if (t.title case Text(:final data?)) data,
-    ];
-    expect(titles, ['Segunda', 'Detalhe', 'Primeira']);
+    // No editor do book, a lista de subpáginas diretas mostra a nova ordem.
+    expect(find.text('Segunda'), findsOneWidget);
+    expect(find.text('Primeira'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Segunda')).dy,
+      lessThan(tester.getTopLeft(find.text('Primeira')).dy),
+    );
+    // "Detalhe" é subpágina de "Segunda" (visível ao abrir "Segunda" e no zip).
+    final allPagesNow = await pagesIn(tester, db);
+    expect(allPagesNow.map((p) => p.title), contains('Detalhe'));
 
     // Exporta o book.
     await tester.tap(find.byTooltip('Opções do book'));
@@ -359,6 +364,9 @@ void main() {
 
     expect(find.text('2 páginas importadas.'), findsOneWidget);
     expect(find.text('Capítulo 1'), findsOneWidget);
+    // "Seção 1.1" é subpágina dentro de "Capítulo 1".
+    await tester.tap(find.text('Capítulo 1'));
+    await settle(tester);
     expect(find.text('Seção 1.1'), findsOneWidget);
 
     final pages = await pagesIn(tester, db);
@@ -635,78 +643,123 @@ void main() {
   );
 
   testWidgets(
-    'pastas, sub-books, breadcrumb / e menu lateral estilo Notion funcionam',
+    'árvore unificada estilo Notion: livro com conteúdo próprio, subpáginas em níveis, emoji e drawer',
     (tester) async {
       final db = await pumpApp(tester);
       await goToBooks(tester);
 
-      // Cria pasta "Faculdade".
-      await tester.tap(find.byTooltip('Nova pasta'));
+      // Sem botão separado de "Nova pasta".
+      expect(find.byTooltip('Nova pasta'), findsNothing);
+
+      // Cria book "Programação" — abre direto no editor unificado.
+      await tester.tap(find.byTooltip('Novo book'));
       await settle(tester);
-      await tester.enterText(find.byType(TextField).last, 'Faculdade');
+      await tester.enterText(find.byType(TextField).last, 'Programação');
       await settle(tester);
       await tester.tap(find.text('Criar'));
       await settle(tester);
-      expect(find.text('Faculdade'), findsOneWidget);
+      expect(find.text('Programação'), findsOneWidget);
 
-      // Dentro da pasta, cria book "Cálculo".
-      await tester.tap(find.byTooltip('Novo sub-book'));
+      // Escreve conteúdo direto no próprio book (como no Notion).
+      final bookEditor = editorOf(tester);
+      await bookEditor.apply(
+        bookEditor.transaction..insertText(
+          bookEditor.document.root.children.first,
+          0,
+          'Resumo geral de programação',
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 900));
       await settle(tester);
-      await tester.enterText(find.byType(TextField).last, 'Cálculo');
+
+      // Escolhe emoji 💻 para o book.
+      await tester.tap(find.byTooltip('Ícone da página'));
+      await settle(tester);
+      await tester.tap(find.text('EMOJIS'));
+      await settle(tester);
+      await tester.tap(find.text('💻'));
+      await settle(tester);
+      await tester.tap(find.text('Aplicar'));
+      await settle(tester);
+      expect(find.text('💻'), findsOneWidget);
+
+      // Cria página "Topicos:" dentro de "Programação".
+      await tester.tap(find.text('Nova página'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField).last, 'Topicos:');
       await settle(tester);
       await tester.tap(find.text('Criar'));
       await settle(tester);
-      expect(find.text('Cálculo'), findsOneWidget);
-      // Breadcrumb mostra a pasta mãe "Faculdade".
-      expect(find.text('Faculdade'), findsOneWidget);
 
-      // Dentro de "Cálculo", cria sub-book "Integrais" pelo menu do book.
-      await tester.tap(find.byTooltip('Opções do book'));
+      // Dentro de "Topicos:", cria subpágina "Estrutura de Dados".
+      await tester.tap(find.byTooltip('Opções da página'));
       await settle(tester);
-      await tester.tap(find.text('Novo sub-book'));
+      await tester.tap(find.text('Nova subpágina'));
       await settle(tester);
-      await tester.enterText(find.byType(TextField).last, 'Integrais');
+      await tester.enterText(find.byType(TextField).last, 'Estrutura de Dados');
       await settle(tester);
       await tester.tap(find.text('Criar'));
       await settle(tester);
 
-      // Breadcrumb mostra "Faculdade / Cálculo".
-      expect(find.text('Faculdade'), findsOneWidget);
-      expect(find.text('Cálculo'), findsOneWidget);
+      // Breadcrumb mostra "Programação / Topicos:".
+      expect(find.text('Programação'), findsOneWidget);
+      expect(find.text('Topicos:'), findsWidgets);
       expect(find.text('/'), findsOneWidget);
 
-      // Abre o menu lateral (ícone hamburger no topo) e salta para "Faculdade".
+      // Abre o menu lateral (hamburger) -> mostra toda a árvore expandida até a página atual.
       await tester.tap(find.byTooltip('Navegar nos books'));
       await settle(tester);
       final drawer = find.byType(Drawer);
       expect(drawer, findsOneWidget);
       expect(
-        find.descendant(of: drawer, matching: find.text('Integrais')),
+        find.descendant(of: drawer, matching: find.text('Programação')),
         findsOneWidget,
       );
+      expect(
+        find.descendant(of: drawer, matching: find.text('Topicos:')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: drawer, matching: find.text('Estrutura de Dados')),
+        findsOneWidget,
+      );
+
+      // Fecha drawer e volta à aba Books para testar expansão inline da árvore.
       await tester.tap(
-        find.descendant(of: drawer, matching: find.text('Faculdade')),
+        find.descendant(of: drawer, matching: find.text('Programação')),
       );
       await settle(tester);
-      expect(find.text('Cálculo'), findsOneWidget);
+      while (find.byTooltip('Voltar').evaluate().isNotEmpty) {
+        await tester.tap(find.byTooltip('Voltar'));
+        await settle(tester);
+      }
 
-      // Verifica exclusão recursiva e restauração no banco.
-      final allBefore = (await tester.runAsync(
-        () => booksOf(db).watchBooks().first,
-      ))!;
-      expect(allBefore, hasLength(3));
-      final faculdade = allBefore.firstWhere((b) => b.title == 'Faculdade');
-      await tester.runAsync(() => booksOf(db).deleteNotebook(faculdade.id));
-      final afterDelete = (await tester.runAsync(
-        () => booksOf(db).watchBooks().first,
-      ))!;
-      expect(afterDelete, isEmpty);
+      // Expande "Programação" na aba Books -> vê "Topicos:".
+      await tester.tap(find.byTooltip('Expandir').first);
+      await settle(tester);
+      expect(find.text('Topicos:'), findsOneWidget);
+      expect(find.text('💻'), findsOneWidget);
 
-      await tester.runAsync(() => booksOf(db).restoreNotebook(faculdade.id));
-      final afterRestore = (await tester.runAsync(
+      // Expande "Topicos:" -> vê "Estrutura de Dados".
+      await tester.tap(find.byTooltip('Expandir').first);
+      await settle(tester);
+      expect(find.text('Estrutura de Dados'), findsOneWidget);
+
+      // Expande "Estrutura de Dados" (vazia) -> mostra "Não contém páginas".
+      await tester.tap(find.byTooltip('Expandir').first);
+      await settle(tester);
+      expect(find.text('Não contém páginas'), findsOneWidget);
+
+      // Verifica que o conteúdo próprio do book foi salvo no banco.
+      final savedBook = (await tester.runAsync(
         () => booksOf(db).watchBooks().first,
-      ))!;
-      expect(afterRestore, hasLength(3));
+      ))!.single;
+      expect(savedBook.iconKey, 'emoji:💻');
+      expect(
+        documentFromContent(savedBook.content).root.children.first.delta!
+            .toPlainText(),
+        'Resumo geral de programação',
+      );
     },
   );
 

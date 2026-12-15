@@ -1174,7 +1174,11 @@
   "pickerColor": "Cor",
   "pickerUseDefault": "Usar padrão",
   "pickerColorSection": "COR",
+  "pickerEmojiSection": "EMOJIS",
   "pickerSearchIcon": "Buscar ícone",
+  "booksNoChildPages": "Não contém páginas",
+  "booksExpand": "Expandir",
+  "booksCollapse": "Recolher",
   "actionApply": "Aplicar",
   "timelineFocus": "Foco {range}",
   "@timelineFocus": {

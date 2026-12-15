@@ -855,7 +855,7 @@ class _LinkedStudy extends ConsumerWidget {
         _LinkChips(
           items: [
             for (final b in books)
-              if (!b.isFolder) (id: b.id, label: notebookPathLabel(b, books)),
+              (id: b.id, label: notebookPathLabel(b, books)),
           ],
           selected: notebookIds,
           icon: AppIcons.book,

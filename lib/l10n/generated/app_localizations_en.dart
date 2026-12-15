@@ -2162,7 +2162,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickerColorSection => 'COLOR';
 
   @override
+  String get pickerEmojiSection => 'EMOJIS';
+
+  @override
   String get pickerSearchIcon => 'Search icon';
+
+  @override
+  String get booksNoChildPages => 'No pages inside';
+
+  @override
+  String get booksExpand => 'Expand';
+
+  @override
+  String get booksCollapse => 'Collapse';
 
   @override
   String get actionApply => 'Apply';

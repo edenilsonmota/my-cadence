@@ -409,9 +409,35 @@ void main() {
         expect(row['parent_notebook_id'], isNull);
         expect(row['sort_order'], 0);
         expect(row['is_folder'], isFalse);
+        expect(row['content'], '');
         expect(r.merged.schemaVersion, currentSchemaVersion);
       },
     );
+
+    test('remoto v10: books ganham content e is_folder vira falso', () {
+      final remote = snap('B', {
+        'notebooks': [
+          {
+            'id': 'f1',
+            'created_at': at(1),
+            'updated_at': at(20),
+            'deleted_at': null,
+            'title': 'Programação',
+            'task_id': null,
+            'parent_notebook_id': null,
+            'sort_order': 0,
+            'is_folder': true,
+            'color_key': null,
+            'icon_key': null,
+          },
+        ],
+      }, schemaVersion: 10);
+      final r = merge(snap('A', const {}), remote, now: now);
+      final row = r.merged.rows('notebooks').single;
+      expect(row['content'], '');
+      expect(row['is_folder'], isFalse);
+      expect(r.merged.schemaVersion, currentSchemaVersion);
+    });
 
     test('formato desconhecido é recusado com mensagem clara', () {
       expect(

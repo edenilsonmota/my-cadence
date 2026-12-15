@@ -180,11 +180,7 @@ class _ShareReceivePageState extends ConsumerState<ShareReceivePage> {
     final l10n = context.l10n;
     final space = context.space;
     final decks = ref.watch(decksProvider).value ?? const <Deck>[];
-    final allBooks = ref.watch(booksProvider).value ?? const <Notebook>[];
-    final books = [
-      for (final b in allBooks)
-        if (!b.isFolder) b,
-    ];
+    final books = ref.watch(booksProvider).value ?? const <Notebook>[];
     final selectedNotebookId = books.any((b) => b.id == _notebookId)
         ? _notebookId
         : books.firstOrNull?.id;
@@ -338,7 +334,7 @@ class _ShareReceivePageState extends ConsumerState<ShareReceivePage> {
                         DropdownMenuItem<String?>(
                           value: b.id,
                           child: Text(
-                            notebookPathLabel(b, allBooks),
+                            notebookPathLabel(b, books),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),

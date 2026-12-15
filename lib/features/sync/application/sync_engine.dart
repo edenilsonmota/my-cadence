@@ -6,17 +6,19 @@ import '../domain/sync_transport.dart';
 import '../domain/upgraders.dart';
 
 /// Todos os nomes de anexos (`cadence-asset://<nome>`) referenciados pelas
-/// páginas de [snapshot].
+/// páginas e books de [snapshot].
 Set<String> referencedAttachments(
   Snapshot snapshot, {
   bool includeDeleted = false,
 }) {
   final names = <String>{};
-  for (final row in snapshot.rows('note_pages')) {
-    if (!includeDeleted && row['deleted_at'] != null) continue;
-    final content = row['content'] as String?;
-    if (content != null && content.isNotEmpty) {
-      names.addAll(extractAttachmentNames(content));
+  for (final table in const ['note_pages', 'notebooks']) {
+    for (final row in snapshot.rows(table)) {
+      if (!includeDeleted && row['deleted_at'] != null) continue;
+      final content = row['content'] as String?;
+      if (content != null && content.isNotEmpty) {
+        names.addAll(extractAttachmentNames(content));
+      }
     }
   }
   return names;

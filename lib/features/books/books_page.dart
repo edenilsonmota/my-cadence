@@ -6,18 +6,18 @@ import '../../app/l10n/l10n.dart';
 import '../../app/router.dart';
 import '../../app/theme/app_theme.dart';
 import '../../data/db/database.dart';
-import '../../shared/widgets/appearance_badge.dart';
+import '../../shared/widgets/book_icon_widget.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/gradient_fab.dart';
 import '../../shared/widgets/skeleton.dart';
 import '../../shared/widgets/tab_scaffold.dart';
-import '../tasks/task_providers.dart';
 import 'book_actions.dart';
+import 'book_markdown.dart';
 import 'book_tree.dart';
-import 'books_format.dart';
 import 'books_providers.dart';
 
-/// Aba Books: pastas, books e sub-books em árvore expansível estilo Notion.
+/// Aba Books: árvore unificada estilo Notion onde todo caderno e toda página
+/// tem ícone/emoji, conteúdo próprio e subpáginas em profundidade livre.
 class BooksPage extends ConsumerStatefulWidget {
   const BooksPage({super.key});
 
@@ -26,11 +26,11 @@ class BooksPage extends ConsumerStatefulWidget {
 }
 
 class _BooksPageState extends ConsumerState<BooksPage> {
-  final Set<String> _collapsed = {};
+  final Set<String> _expanded = {};
 
-  void _toggleCollapsed(String id) {
+  void _toggleExpanded(String key) {
     setState(() {
-      if (!_collapsed.remove(id)) _collapsed.add(id);
+      if (!_expanded.remove(key)) _expanded.add(key);
     });
   }
 
@@ -38,14 +38,16 @@ class _BooksPageState extends ConsumerState<BooksPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final books = ref.watch(booksProvider);
+    final allBookPages = ref.watch(allBookPagesProvider).value ?? const [];
+
+    final pagesByBook = <String, List<NotePage>>{};
+    for (final (page, book) in allBookPages) {
+      (pagesByBook[book.id] ??= []).add(page);
+    }
+
     return TabScaffold(
       title: l10n.navBooks,
       actions: [
-        IconButton(
-          tooltip: l10n.booksNewFolder,
-          icon: const Icon(AppIcons.newDeck),
-          onPressed: () => createBookFlow(context, ref, isFolder: true),
-        ),
         IconButton(
           tooltip: l10n.booksImportMarkdown,
           icon: const Icon(AppIcons.import),
@@ -73,120 +75,243 @@ class _BooksPageState extends ConsumerState<BooksPage> {
               ),
             );
           }
-          final visible = visibleNotebooksInTree(
-            allBooks,
-            collapsedIds: _collapsed,
-          );
+          final roots = childrenOfNotebook(null, allBooks);
           return ListView(
             padding: EdgeInsets.only(
+              top: context.space.xs,
               bottom:
                   context.space.xxxl * 2 + MediaQuery.paddingOf(context).bottom,
             ),
             children: [
-              for (final item in visible)
-                _BookTile(
-                  book: item.book,
-                  depth: item.depth,
-                  hasChildren: item.hasChildren,
-                  isCollapsed: item.isCollapsed,
-                  allBooks: allBooks,
-                  onToggle: item.hasChildren
-                      ? () => _toggleCollapsed(item.book.id)
-                      : null,
-                ),
+              for (final book in roots)
+                ..._buildBookBranch(context, book, allBooks, pagesByBook, 0),
             ],
           );
         },
       ),
     );
   }
+
+  List<Widget> _buildBookBranch(
+    BuildContext context,
+    Notebook book,
+    List<Notebook> allBooks,
+    Map<String, List<NotePage>> pagesByBook,
+    int depth,
+  ) {
+    final key = 'b:${book.id}';
+    final expanded = _expanded.contains(key);
+    final childBooks = childrenOfNotebook(book.id, allBooks);
+    final bookPages = pagesByBook[book.id] ?? const <NotePage>[];
+    final rootPages = directChildPages(null, bookPages);
+    final color = context.palette
+        .byName(book.colorKey ?? defaultBookColor)
+        .strong;
+
+    return [
+      _NotionTreeRow(
+        depth: depth,
+        title: book.title,
+        iconKey: book.iconKey,
+        fallbackIcon: AppIcons.page,
+        iconColor: color,
+        expanded: expanded,
+        onToggle: () => _toggleExpanded(key),
+        onTap: () => context.push(Routes.book(book.id)),
+        menu: BookItemMenu(book: book, allBooks: allBooks),
+        addTooltip: context.l10n.pageNew,
+        onAddChild: () {
+          setState(() => _expanded.add(key));
+          createPageFlow(context, ref, notebookId: book.id);
+        },
+      ),
+      if (expanded) ...[
+        if (childBooks.isEmpty && rootPages.isEmpty)
+          _NoPagesHint(depth: depth + 1)
+        else ...[
+          for (final childBook in childBooks)
+            ..._buildBookBranch(
+              context,
+              childBook,
+              allBooks,
+              pagesByBook,
+              depth + 1,
+            ),
+          for (final page in rootPages)
+            ..._buildPageBranch(context, page, bookPages, color, depth + 1),
+        ],
+      ],
+    ];
+  }
+
+  List<Widget> _buildPageBranch(
+    BuildContext context,
+    NotePage page,
+    List<NotePage> bookPages,
+    Color bookColor,
+    int depth,
+  ) {
+    final key = 'p:${page.id}';
+    final expanded = _expanded.contains(key);
+    final children = directChildPages(page.id, bookPages);
+
+    return [
+      _NotionTreeRow(
+        depth: depth,
+        title: page.title,
+        iconKey: page.iconKey,
+        fallbackIcon: AppIcons.page,
+        iconColor: bookColor,
+        expanded: expanded,
+        onToggle: () => _toggleExpanded(key),
+        onTap: () => context.push(Routes.page(page.id)),
+        menu: _PageItemMenu(page: page, allPages: bookPages),
+        addTooltip: context.l10n.pageNewSub,
+        onAddChild: () {
+          setState(() => _expanded.add(key));
+          createPageFlow(
+            context,
+            ref,
+            notebookId: page.notebookId,
+            parentId: page.id,
+          );
+        },
+      ),
+      if (expanded) ...[
+        if (children.isEmpty)
+          _NoPagesHint(depth: depth + 1)
+        else
+          for (final child in children)
+            ..._buildPageBranch(
+              context,
+              child,
+              bookPages,
+              bookColor,
+              depth + 1,
+            ),
+      ],
+    ];
+  }
 }
 
-class _BookTile extends ConsumerWidget {
-  const _BookTile({
-    required this.book,
-    required this.depth,
-    required this.hasChildren,
-    required this.isCollapsed,
-    required this.allBooks,
-    required this.onToggle,
-  });
+class _NoPagesHint extends StatelessWidget {
+  const _NoPagesHint({required this.depth});
 
-  final Notebook book;
   final int depth;
-  final bool hasChildren;
-  final bool isCollapsed;
-  final List<Notebook> allBooks;
-  final VoidCallback? onToggle;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final lang = context.lang;
-    final l10n = context.l10n;
-    final pages = book.isFolder
-        ? null
-        : ref.watch(pagesOfNotebookProvider(book.id)).value;
-    final childCount = childrenOfNotebook(book.id, allBooks).length;
-    final today = ref.watch(todayProvider);
-    final edited = [
-      book.updatedAt,
-      for (final p in pages ?? const <NotePage>[]) p.updatedAt,
-    ].reduce((a, b) => a.isAfter(b) ? a : b);
-
-    final String? subtitle;
-    if (book.isFolder) {
-      subtitle = l10n.booksItemsCount(childCount);
-    } else if (pages == null) {
-      subtitle = null;
-    } else {
-      final parts = <String>[
-        if (childCount > 0) l10n.booksItemsCount(childCount),
-        pagesLabel(pages.length, lang: lang),
-        editedLabel(edited, today, lang: lang),
-      ];
-      subtitle = parts.join(' · ');
-    }
-
-    final startIndent = context.space.page + (depth * 20.0).clamp(0.0, 100.0);
-
-    return ListTile(
-      contentPadding: EdgeInsetsDirectional.only(
-        start: startIndent,
-        end: context.space.xs,
+  Widget build(BuildContext context) {
+    final indent = context.space.page + (depth * 18.0).clamp(0.0, 108.0) + 28.0;
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: indent,
+        end: context.space.page,
         top: context.space.xs,
-        bottom: context.space.xs,
+        bottom: context.space.sm,
       ),
-      leading: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (hasChildren)
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onToggle,
-              child: Padding(
-                padding: EdgeInsets.only(right: context.space.xs),
-                child: Icon(
-                  isCollapsed ? AppIcons.chevronRight : AppIcons.expand,
-                  size: AppIconSize.standard,
-                  color: context.colors.onSurfaceVariant,
-                ),
-              ),
-            ),
-          AppearanceBadge(
-            colorKey: book.colorKey ?? defaultBookColor,
-            icon: bookIcon(book),
-          ),
-        ],
+      child: Text(
+        context.l10n.booksNoChildPages,
+        style: context.text.bodySmall?.copyWith(
+          color: context.colors.onSurfaceVariant,
+        ),
       ),
-      title: Text(book.title, style: context.text.titleMedium),
-      subtitle: subtitle == null ? null : Text(subtitle),
-      onTap: () => context.push(Routes.book(book.id)),
-      trailing: BookItemMenu(book: book, allBooks: allBooks),
     );
   }
 }
 
-/// Menu `⋮` reutilizável de uma pasta/book (usado em `BooksPage` e `BookPage`).
+class _NotionTreeRow extends StatelessWidget {
+  const _NotionTreeRow({
+    required this.depth,
+    required this.title,
+    required this.iconKey,
+    required this.fallbackIcon,
+    required this.iconColor,
+    required this.expanded,
+    required this.onToggle,
+    required this.onTap,
+    required this.menu,
+    required this.addTooltip,
+    required this.onAddChild,
+  });
+
+  final int depth;
+  final String title;
+  final String? iconKey;
+  final IconData fallbackIcon;
+  final Color iconColor;
+  final bool expanded;
+  final VoidCallback onToggle;
+  final VoidCallback onTap;
+  final Widget menu;
+  final String addTooltip;
+  final VoidCallback onAddChild;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final space = context.space;
+    final startIndent = space.sm + (depth * 18.0).clamp(0.0, 108.0);
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(
+          start: startIndent,
+          end: space.xs,
+          top: space.xs,
+          bottom: space.xs,
+        ),
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: expanded ? l10n.booksCollapse : l10n.booksExpand,
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              padding: EdgeInsets.zero,
+              icon: Icon(
+                expanded ? AppIcons.expand : AppIcons.chevronRight,
+                size: AppIconSize.meta,
+                color: colors.onSurfaceVariant,
+              ),
+              onPressed: onToggle,
+            ),
+            BookIconWidget(
+              iconKey: iconKey,
+              fallback: fallbackIcon,
+              size: AppIconSize.standard,
+              color: iconColor,
+            ),
+            SizedBox(width: space.sm),
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.text.bodyLarge,
+              ),
+            ),
+            menu,
+            IconButton(
+              tooltip: addTooltip,
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+              padding: EdgeInsets.zero,
+              icon: Icon(
+                AppIcons.add,
+                size: AppIconSize.standard,
+                color: colors.onSurfaceVariant,
+              ),
+              onPressed: onAddChild,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Menu `⋮` reutilizável de um book (sem conceito de pasta separada).
 class BookItemMenu extends ConsumerWidget {
   const BookItemMenu({required this.book, required this.allBooks, super.key});
 
@@ -200,17 +325,16 @@ class BookItemMenu extends ConsumerWidget {
     final index = siblings.indexWhere((b) => b.id == book.id);
     return PopupMenuButton<String>(
       tooltip: l10n.booksOptions,
+      icon: Icon(
+        AppIcons.more,
+        size: AppIconSize.standard,
+        color: context.colors.onSurfaceVariant,
+      ),
+      padding: EdgeInsets.zero,
       onSelected: (v) async {
         switch (v) {
-          case 'subBook':
-            await createBookFlow(context, ref, parentNotebookId: book.id);
-          case 'subFolder':
-            await createBookFlow(
-              context,
-              ref,
-              parentNotebookId: book.id,
-              isFolder: true,
-            );
+          case 'subPage':
+            await createPageFlow(context, ref, notebookId: book.id);
           case 'mover':
             await moveNotebookFlow(context, ref, book);
           case 'subir':
@@ -228,8 +352,7 @@ class BookItemMenu extends ConsumerWidget {
         }
       },
       itemBuilder: (_) => [
-        PopupMenuItem(value: 'subBook', child: Text(l10n.booksNewSubBook)),
-        PopupMenuItem(value: 'subFolder', child: Text(l10n.booksNewSubFolder)),
+        PopupMenuItem(value: 'subPage', child: Text(l10n.pageNew)),
         PopupMenuItem(value: 'mover', child: Text(l10n.booksMoveTo)),
         if (index > 0)
           PopupMenuItem(value: 'subir', child: Text(l10n.actionMoveUp)),
@@ -238,6 +361,60 @@ class BookItemMenu extends ConsumerWidget {
         PopupMenuItem(value: 'renomear', child: Text(l10n.actionRename)),
         PopupMenuItem(value: 'icone', child: Text(l10n.fieldIconAndColor)),
         PopupMenuItem(value: 'exportar', child: Text(l10n.booksExportZip)),
+        PopupMenuItem(value: 'excluir', child: Text(l10n.actionDelete)),
+      ],
+    );
+  }
+}
+
+class _PageItemMenu extends ConsumerWidget {
+  const _PageItemMenu({required this.page, required this.allPages});
+
+  final NotePage page;
+  final List<NotePage> allPages;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final siblings = siblingsOf(page, allPages);
+    final index = siblings.indexWhere((p) => p.id == page.id);
+    return PopupMenuButton<String>(
+      tooltip: l10n.pageOptions,
+      icon: Icon(
+        AppIcons.more,
+        size: AppIconSize.standard,
+        color: context.colors.onSurfaceVariant,
+      ),
+      padding: EdgeInsets.zero,
+      onSelected: (v) async {
+        switch (v) {
+          case 'sub':
+            await createPageFlow(
+              context,
+              ref,
+              notebookId: page.notebookId,
+              parentId: page.id,
+            );
+          case 'subir':
+            await movePage(ref, page, allPages, -1);
+          case 'descer':
+            await movePage(ref, page, allPages, 1);
+          case 'renomear':
+            await renamePageFlow(context, ref, page);
+          case 'exportar':
+            await exportPageFlow(context, ref, page);
+          case 'excluir':
+            await deletePageFlow(context, ref, page);
+        }
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(value: 'sub', child: Text(l10n.pageNewSub)),
+        if (index > 0)
+          PopupMenuItem(value: 'subir', child: Text(l10n.actionMoveUp)),
+        if (index >= 0 && index < siblings.length - 1)
+          PopupMenuItem(value: 'descer', child: Text(l10n.actionMoveDown)),
+        PopupMenuItem(value: 'renomear', child: Text(l10n.actionRename)),
+        PopupMenuItem(value: 'exportar', child: Text(l10n.pageExportMd)),
         PopupMenuItem(value: 'excluir', child: Text(l10n.actionDelete)),
       ],
     );

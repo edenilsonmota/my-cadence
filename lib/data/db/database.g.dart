@@ -5200,6 +5200,18 @@ class $NotebooksTable extends Notebooks
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'content',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5215,6 +5227,7 @@ class $NotebooksTable extends Notebooks
     isFolder,
     colorKey,
     iconKey,
+    content,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5311,6 +5324,12 @@ class $NotebooksTable extends Notebooks
         iconKey.isAcceptableOrUnknown(data['icon_key']!, _iconKeyMeta),
       );
     }
+    if (data.containsKey('content')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
+    }
     return context;
   }
 
@@ -5372,6 +5391,10 @@ class $NotebooksTable extends Notebooks
         DriftSqlType.string,
         data['${effectivePrefix}icon_key'],
       ),
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content'],
+      )!,
     );
   }
 
@@ -5403,8 +5426,11 @@ class Notebook extends DataClass implements Insertable<Notebook> {
   /// Chave da paleta; nula = cor neutra.
   final String? colorKey;
 
-  /// Chave do catálogo de ícones; nula = ícone de book (ou pasta).
+  /// Chave do catálogo de ícones (ou `emoji:<char>`); nula = ícone de book.
   final String? iconKey;
+
+  /// JSON do documento do editor (conteúdo próprio do book estilo Notion, v11).
+  final String content;
   const Notebook({
     required this.id,
     required this.createdAt,
@@ -5419,6 +5445,7 @@ class Notebook extends DataClass implements Insertable<Notebook> {
     required this.isFolder,
     this.colorKey,
     this.iconKey,
+    required this.content,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5448,6 +5475,7 @@ class Notebook extends DataClass implements Insertable<Notebook> {
     if (!nullToAbsent || iconKey != null) {
       map['icon_key'] = Variable<String>(iconKey);
     }
+    map['content'] = Variable<String>(content);
     return map;
   }
 
@@ -5478,6 +5506,7 @@ class Notebook extends DataClass implements Insertable<Notebook> {
       iconKey: iconKey == null && nullToAbsent
           ? const Value.absent()
           : Value(iconKey),
+      content: Value(content),
     );
   }
 
@@ -5500,6 +5529,7 @@ class Notebook extends DataClass implements Insertable<Notebook> {
       isFolder: serializer.fromJson<bool>(json['isFolder']),
       colorKey: serializer.fromJson<String?>(json['colorKey']),
       iconKey: serializer.fromJson<String?>(json['iconKey']),
+      content: serializer.fromJson<String>(json['content']),
     );
   }
   @override
@@ -5519,6 +5549,7 @@ class Notebook extends DataClass implements Insertable<Notebook> {
       'isFolder': serializer.toJson<bool>(isFolder),
       'colorKey': serializer.toJson<String?>(colorKey),
       'iconKey': serializer.toJson<String?>(iconKey),
+      'content': serializer.toJson<String>(content),
     };
   }
 
@@ -5536,6 +5567,7 @@ class Notebook extends DataClass implements Insertable<Notebook> {
     bool? isFolder,
     Value<String?> colorKey = const Value.absent(),
     Value<String?> iconKey = const Value.absent(),
+    String? content,
   }) => Notebook(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -5554,6 +5586,7 @@ class Notebook extends DataClass implements Insertable<Notebook> {
     isFolder: isFolder ?? this.isFolder,
     colorKey: colorKey.present ? colorKey.value : this.colorKey,
     iconKey: iconKey.present ? iconKey.value : this.iconKey,
+    content: content ?? this.content,
   );
   Notebook copyWithCompanion(NotebooksCompanion data) {
     return Notebook(
@@ -5574,6 +5607,7 @@ class Notebook extends DataClass implements Insertable<Notebook> {
       isFolder: data.isFolder.present ? data.isFolder.value : this.isFolder,
       colorKey: data.colorKey.present ? data.colorKey.value : this.colorKey,
       iconKey: data.iconKey.present ? data.iconKey.value : this.iconKey,
+      content: data.content.present ? data.content.value : this.content,
     );
   }
 
@@ -5592,7 +5626,8 @@ class Notebook extends DataClass implements Insertable<Notebook> {
           ..write('sortOrder: $sortOrder, ')
           ..write('isFolder: $isFolder, ')
           ..write('colorKey: $colorKey, ')
-          ..write('iconKey: $iconKey')
+          ..write('iconKey: $iconKey, ')
+          ..write('content: $content')
           ..write(')'))
         .toString();
   }
@@ -5612,6 +5647,7 @@ class Notebook extends DataClass implements Insertable<Notebook> {
     isFolder,
     colorKey,
     iconKey,
+    content,
   );
   @override
   bool operator ==(Object other) =>
@@ -5629,7 +5665,8 @@ class Notebook extends DataClass implements Insertable<Notebook> {
           other.sortOrder == this.sortOrder &&
           other.isFolder == this.isFolder &&
           other.colorKey == this.colorKey &&
-          other.iconKey == this.iconKey);
+          other.iconKey == this.iconKey &&
+          other.content == this.content);
 }
 
 class NotebooksCompanion extends UpdateCompanion<Notebook> {
@@ -5646,6 +5683,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
   final Value<bool> isFolder;
   final Value<String?> colorKey;
   final Value<String?> iconKey;
+  final Value<String> content;
   final Value<int> rowid;
   const NotebooksCompanion({
     this.id = const Value.absent(),
@@ -5661,6 +5699,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
     this.isFolder = const Value.absent(),
     this.colorKey = const Value.absent(),
     this.iconKey = const Value.absent(),
+    this.content = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   NotebooksCompanion.insert({
@@ -5677,6 +5716,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
     this.isFolder = const Value.absent(),
     this.colorKey = const Value.absent(),
     this.iconKey = const Value.absent(),
+    this.content = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : title = Value(title);
   static Insertable<Notebook> custom({
@@ -5693,6 +5733,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
     Expression<bool>? isFolder,
     Expression<String>? colorKey,
     Expression<String>? iconKey,
+    Expression<String>? content,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5709,6 +5750,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
       if (isFolder != null) 'is_folder': isFolder,
       if (colorKey != null) 'color_key': colorKey,
       if (iconKey != null) 'icon_key': iconKey,
+      if (content != null) 'content': content,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5727,6 +5769,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
     Value<bool>? isFolder,
     Value<String?>? colorKey,
     Value<String?>? iconKey,
+    Value<String>? content,
     Value<int>? rowid,
   }) {
     return NotebooksCompanion(
@@ -5743,6 +5786,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
       isFolder: isFolder ?? this.isFolder,
       colorKey: colorKey ?? this.colorKey,
       iconKey: iconKey ?? this.iconKey,
+      content: content ?? this.content,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5789,6 +5833,9 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
     if (iconKey.present) {
       map['icon_key'] = Variable<String>(iconKey.value);
     }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5811,6 +5858,7 @@ class NotebooksCompanion extends UpdateCompanion<Notebook> {
           ..write('isFolder: $isFolder, ')
           ..write('colorKey: $colorKey, ')
           ..write('iconKey: $iconKey, ')
+          ..write('content: $content, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -14309,6 +14357,7 @@ typedef $$NotebooksTableCreateCompanionBuilder = NotebooksCompanion Function({
   Value<bool> isFolder,
   Value<String?> colorKey,
   Value<String?> iconKey,
+  Value<String> content,
   Value<int> rowid,
 });
 typedef $$NotebooksTableUpdateCompanionBuilder = NotebooksCompanion Function({
@@ -14325,6 +14374,7 @@ typedef $$NotebooksTableUpdateCompanionBuilder = NotebooksCompanion Function({
   Value<bool> isFolder,
   Value<String?> colorKey,
   Value<String?> iconKey,
+  Value<String> content,
   Value<int> rowid,
 });
 
@@ -14467,6 +14517,11 @@ class $$NotebooksTableFilterComposer
 
   ColumnFilters<String> get iconKey => $composableBuilder(
     column: $table.iconKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14631,6 +14686,11 @@ class $$NotebooksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$TasksTableOrderingComposer get taskId {
     final $$TasksTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -14721,6 +14781,9 @@ class $$NotebooksTableAnnotationComposer
 
   GeneratedColumn<String> get iconKey =>
       $composableBuilder(column: $table.iconKey, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
 
   $$TasksTableAnnotationComposer get taskId {
     final $$TasksTableAnnotationComposer composer = $composerBuilder(
@@ -14866,6 +14929,7 @@ class $$NotebooksTableTableManager
                 Value<bool> isFolder = const Value.absent(),
                 Value<String?> colorKey = const Value.absent(),
                 Value<String?> iconKey = const Value.absent(),
+                Value<String> content = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => NotebooksCompanion(
                 id: id,
@@ -14881,6 +14945,7 @@ class $$NotebooksTableTableManager
                 isFolder: isFolder,
                 colorKey: colorKey,
                 iconKey: iconKey,
+                content: content,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -14898,6 +14963,7 @@ class $$NotebooksTableTableManager
                 Value<bool> isFolder = const Value.absent(),
                 Value<String?> colorKey = const Value.absent(),
                 Value<String?> iconKey = const Value.absent(),
+                Value<String> content = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => NotebooksCompanion.insert(
                 id: id,
@@ -14913,6 +14979,7 @@ class $$NotebooksTableTableManager
                 isFolder: isFolder,
                 colorKey: colorKey,
                 iconKey: iconKey,
+                content: content,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

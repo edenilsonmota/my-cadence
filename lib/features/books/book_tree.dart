@@ -169,3 +169,36 @@ bool canMoveNotebook({
   if (targetParentId == null) return true;
   return !descendantNotebookIds(movingId, books).contains(targetParentId);
 }
+
+/// Subpáginas diretas de [parentPageId] (`null` = páginas de topo do book).
+List<NotePage> directChildPages(
+  String? parentPageId,
+  Iterable<NotePage> pages,
+) {
+  final ids = {for (final p in pages) p.id};
+  return [
+    for (final page in pages)
+      if ((ids.contains(page.parentPageId) ? page.parentPageId : null) ==
+          parentPageId)
+        page,
+  ]..sort((a, b) {
+    final byOrder = a.sortOrder.compareTo(b.sortOrder);
+    return byOrder != 0 ? byOrder : a.id.compareTo(b.id);
+  });
+}
+
+/// Cadeia de páginas da página raiz do book até [pageId] (inclusive), para
+/// breadcrumb (`Programação / Topicos: / Estrutura de Dados`).
+List<NotePage> ancestorsOfPage(String pageId, Iterable<NotePage> pages) {
+  final byId = {for (final p in pages) p.id: p};
+  final chain = <NotePage>[];
+  final seen = <String>{};
+  String? current = pageId;
+  while (current != null && seen.add(current)) {
+    final item = byId[current];
+    if (item == null) break;
+    chain.add(item);
+    current = item.parentPageId;
+  }
+  return chain.reversed.toList();
+}

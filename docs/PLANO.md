@@ -460,6 +460,21 @@ Melhorias nos cadernos e no editor de páginas, entregues em fases incrementais 
    - **5b (Sync no Drive + Backup) — feito:** envio e download de anexos na `appDataFolder` do Google Drive junto com o sync
      dos books (sem inflar o snapshot JSON principal), limpeza segura de órfãos e backup manual com anexos.
 
+### Etapa 21: Lapidação dos Books v2.0 (experiência Notion enxuta) — feito
+1. **Foco em qualquer célula da tabela (X/Y) e barra contextual:** toque direto em qualquer linha/coluna da tabela sem
+   limitação do algoritmo Y-only do mobile, com barra de edição visível apenas enquanto o cursor está dentro da tabela.
+2. **Escrita fluida, bloco de código e nova barra acima do teclado:** fim da troca engessada leitura ↔ edição; novo bloco
+   de código com seletor de linguagem e botão copiar; barra horizontal rolável acima do teclado (`+`, `Aa`, `Cor` com
+   *Usada por último* / texto / fundo, imagem, recuo, mover bloco `↑`/`↓`, excluir bloco e fechar teclado fixo à direita).
+3. **Detecção automática de links colados:** sem botão manual de link — ao colar uma URL (YouTube ou web), o editor
+   pergunta automaticamente o formato (*Capa grande*, *Capa pequena*, *Menção* com título buscado ou *Manter como texto*).
+4. **Mini editor de recorte de imagem (Flutter puro):** após escolher foto na câmera ou galeria, abre o recorte com
+   moldura arrastável, proporções rápidas (*Livre*, *1:1*, *4:3*, *16:9*), giro 90° e atalho *Inserir inteira*.
+5. **Árvore unificada estilo Notion e emojis (esquema v11):** fim da separação entre "pasta" e "book" — todo caderno e
+   toda página têm ícone ou emoji próprio, conteúdo rico editável (`Notebooks.content`) e subpáginas ilimitadas; árvore
+   expansível única na aba *Books* (com `+` rápido na linha e *"Não contém páginas"* nos nós vazios), subpáginas
+   sublinhadas no topo do editor, breadcrumb `/` completo (books + páginas) e menu lateral unificado.
+
 ---
 
 ## 5. Definição de pronto (vale para todas as etapas)

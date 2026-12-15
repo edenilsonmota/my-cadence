@@ -2163,7 +2163,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pickerColorSection => 'COR';
 
   @override
+  String get pickerEmojiSection => 'EMOJIS';
+
+  @override
   String get pickerSearchIcon => 'Buscar ícone';
+
+  @override
+  String get booksNoChildPages => 'Não contém páginas';
+
+  @override
+  String get booksExpand => 'Expandir';
+
+  @override
+  String get booksCollapse => 'Recolher';
 
   @override
   String get actionApply => 'Aplicar';

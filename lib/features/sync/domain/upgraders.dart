@@ -6,7 +6,7 @@ import 'snapshot.dart';
 
 /// Esquema do banco nesta versão do app (igual a `AppDatabase.schemaVersion`;
 /// um teste garante que andam juntos).
-const currentSchemaVersion = 10;
+const currentSchemaVersion = 11;
 
 typedef SnapshotUpgrader = Map<String, List<SyncRow>> Function(
   Map<String, List<SyncRow>> tables,
@@ -23,6 +23,17 @@ final Map<int, SnapshotUpgrader> upgraders = {
   7: _v7ToV8,
   8: _v8ToV9,
   9: _v9ToV10,
+  10: _v10ToV11,
+};
+
+/// v10 → v11: todo book ganha conteúdo próprio (`content`) estilo Notion e
+/// deixa de usar o conceito separado de pasta (`is_folder` vira falso).
+Map<String, List<SyncRow>> _v10ToV11(Map<String, List<SyncRow>> tables) => {
+  ...tables,
+  'notebooks': [
+    for (final row in tables['notebooks'] ?? const <SyncRow>[])
+      {...row, 'content': row['content'] ?? '', 'is_folder': false},
+  ],
 };
 
 /// v9 → v10: books ganham hierarquia (`parent_notebook_id`, `sort_order`,

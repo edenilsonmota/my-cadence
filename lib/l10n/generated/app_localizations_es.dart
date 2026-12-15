@@ -2164,7 +2164,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pickerColorSection => 'COLOR';
 
   @override
+  String get pickerEmojiSection => 'EMOJIS';
+
+  @override
   String get pickerSearchIcon => 'Buscar icono';
+
+  @override
+  String get booksNoChildPages => 'No contiene páginas';
+
+  @override
+  String get booksExpand => 'Expandir';
+
+  @override
+  String get booksCollapse => 'Contraer';
 
   @override
   String get actionApply => 'Aplicar';

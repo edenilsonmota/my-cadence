@@ -9,6 +9,7 @@ import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/section_header.dart';
+import '../books/books_providers.dart';
 import '../cards/card_actions.dart';
 import '../cards/card_form_sheet.dart' show decksProvider;
 import '../cards/cards_providers.dart';
@@ -47,12 +48,14 @@ class _SearchPageState extends ConsumerState<SearchPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tasks = ref.watch(allTasksProvider).value ?? const <Task>[];
+    final books = ref.watch(booksProvider).value ?? const <Notebook>[];
     final pages = ref.watch(_allPagesProvider).value ?? const [];
     final cards = ref.watch(allCardsProvider).value ?? const <Flashcard>[];
     final decks = ref.watch(decksProvider).value ?? const <Deck>[];
     final hits = searchAll(
       _query.text,
       tasks: tasks,
+      books: books,
       pages: pages,
       cards: cards,
       deckNames: {for (final d in decks) d.id: d.name},
@@ -67,11 +70,13 @@ class _SearchPageState extends ConsumerState<SearchPage> {
 
     String sectionName(SearchKind kind) => switch (kind) {
       SearchKind.task => l10n.navTasks,
+      SearchKind.book => l10n.navBooks,
       SearchKind.page => l10n.hubPages,
       SearchKind.card => l10n.settingsFlashcards,
     };
     IconData iconOf(SearchKind kind) => switch (kind) {
       SearchKind.task => AppIcons.tasks,
+      SearchKind.book => AppIcons.book,
       SearchKind.page => AppIcons.page,
       SearchKind.card => AppIcons.flashcard,
     };
@@ -80,6 +85,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       switch (hit.kind) {
         case SearchKind.task:
           context.push(Routes.task(hit.id));
+        case SearchKind.book:
+          context.push(Routes.book(hit.id));
         case SearchKind.page:
           context.push(Routes.page(hit.id));
         case SearchKind.card:

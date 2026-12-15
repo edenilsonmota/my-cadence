@@ -13,6 +13,7 @@ class BooksRepository {
   // Cadernos
 
   Stream<List<Notebook>> watchBooks() => _dao.watchBooks();
+  Future<Notebook?> getNotebook(String id) => _dao.getNotebook(id);
   Stream<Notebook?> watchNotebook(String id) => _dao.watchNotebook(id);
 
   /// Executa [action] numa transação (ex.: importar um book inteiro).
@@ -67,7 +68,18 @@ class BooksRepository {
       isFolder: Value(notebook.isFolder),
       colorKey: Value(notebook.colorKey),
       iconKey: Value(notebook.iconKey),
+      content: Value(notebook.content),
     ),
+  );
+
+  /// Grava só título e conteúdo do book (sem sobrescrever ícone, cor ou ordem).
+  Future<void> saveNotebookContent(
+    String id, {
+    required String title,
+    required String content,
+  }) => _dao.updateNotebook(
+    id,
+    NotebooksCompanion(title: Value(title), content: Value(content)),
   );
 
   Future<void> moveNotebook(

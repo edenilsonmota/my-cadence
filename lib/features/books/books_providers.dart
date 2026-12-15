@@ -31,6 +31,12 @@ final booksProvider = StreamProvider.autoDispose<List<Notebook>>(
   (ref) => ref.watch(booksRepositoryProvider).watchBooks(),
 );
 
+/// Todas as páginas de todos os books (para a árvore unificada estilo Notion).
+final allBookPagesProvider =
+    StreamProvider.autoDispose<List<(NotePage, Notebook)>>(
+      (ref) => ref.watch(booksRepositoryProvider).watchBookPages(),
+    );
+
 final notebookProvider = StreamProvider.autoDispose.family<Notebook?, String>(
   (ref, id) => ref.watch(booksRepositoryProvider).watchNotebook(id),
 );
@@ -50,4 +56,12 @@ final tasksOfPageProvider = StreamProvider.autoDispose
     .family<List<Task>, String>(
       (ref, pageId) =>
           ref.watch(booksRepositoryProvider).watchTasksLinkedToPage(pageId),
+    );
+
+/// Tarefas vinculadas ao book.
+final tasksOfNotebookProvider = StreamProvider.autoDispose
+    .family<List<Task>, String>(
+      (ref, notebookId) => ref
+          .watch(booksRepositoryProvider)
+          .watchTasksLinkedToNotebook(notebookId),
     );

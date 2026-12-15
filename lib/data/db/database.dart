@@ -68,7 +68,7 @@ class AppDatabase extends _$AppDatabase {
   // Ao mudar o esquema: incrementar a versão, rodar
   // `dart run drift_dev make-migrations` e escrever o passo em `onUpgrade`.
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -164,6 +164,14 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(schema.notebooks, schema.notebooks.sortOrder);
         await m.addColumn(schema.notebooks, schema.notebooks.isFolder);
         await m.createIndex(schema.notebooksParentSort);
+      },
+      // v11: todo book tem conteúdo próprio (`content`) no estilo Notion, sem
+      // distinção de pasta (`is_folder` normalizado para falso).
+      from10To11: (m, schema) async {
+        await m.addColumn(schema.notebooks, schema.notebooks.content);
+        await customStatement(
+          'UPDATE notebooks SET is_folder = 0 WHERE is_folder = 1',
+        );
       },
     ),
     beforeOpen: (details) async {

@@ -3910,11 +3910,35 @@ abstract class AppLocalizations {
   /// **'COR'**
   String get pickerColorSection;
 
+  /// No description provided for @pickerEmojiSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'EMOJIS'**
+  String get pickerEmojiSection;
+
   /// No description provided for @pickerSearchIcon.
   ///
   /// In pt, this message translates to:
   /// **'Buscar ícone'**
   String get pickerSearchIcon;
+
+  /// No description provided for @booksNoChildPages.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não contém páginas'**
+  String get booksNoChildPages;
+
+  /// No description provided for @booksExpand.
+  ///
+  /// In pt, this message translates to:
+  /// **'Expandir'**
+  String get booksExpand;
+
+  /// No description provided for @booksCollapse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recolher'**
+  String get booksCollapse;
 
   /// No description provided for @actionApply.
   ///

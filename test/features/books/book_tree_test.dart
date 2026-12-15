@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/features/books/book_tree.dart';
+import 'package:my_cadence/shared/widgets/book_icon_widget.dart';
 
 Notebook _nb(
   String id,
@@ -17,6 +18,24 @@ Notebook _nb(
   parentNotebookId: parentId,
   sortOrder: sortOrder,
   isFolder: isFolder,
+  content: '',
+);
+
+NotePage _pg(
+  String id,
+  String title, {
+  String? parentPageId,
+  int sortOrder = 0,
+}) => NotePage(
+  id: id,
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+  dirty: false,
+  notebookId: 'b1',
+  parentPageId: parentPageId,
+  title: title,
+  content: '',
+  sortOrder: sortOrder,
 );
 
 void main() {
@@ -98,5 +117,37 @@ void main() {
       canMoveNotebook(movingId: 'c', targetParentId: 'a', books: books),
       isTrue,
     );
+  });
+
+  test('directChildPages e ancestorsOfPage montam árvore de páginas', () {
+    final pages = [
+      _pg('p1', 'Topicos:', sortOrder: 0),
+      _pg('p2', 'Estrutura de Dados', parentPageId: 'p1', sortOrder: 0),
+      _pg(
+        'p3',
+        'Livro: Entendendo algoritmos',
+        parentPageId: 'p2',
+        sortOrder: 0,
+      ),
+      _pg('p4', 'Docker', sortOrder: 1),
+    ];
+    expect(directChildPages(null, pages).map((p) => p.id).toList(), [
+      'p1',
+      'p4',
+    ]);
+    expect(directChildPages('p1', pages).map((p) => p.id).toList(), ['p2']);
+    expect(ancestorsOfPage('p3', pages).map((p) => p.id).toList(), [
+      'p1',
+      'p2',
+      'p3',
+    ]);
+  });
+
+  test('emojiFromIconKey e iconKeyForEmoji codificam emojis com segurança', () {
+    expect(iconKeyForEmoji('💻'), 'emoji:💻');
+    expect(emojiFromIconKey('emoji:💻'), '💻');
+    expect(emojiFromIconKey('book-open'), isNull);
+    expect(emojiFromIconKey('emoji:'), isNull);
+    expect(emojiFromIconKey(null), isNull);
   });
 }

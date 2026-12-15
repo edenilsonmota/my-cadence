@@ -14,6 +14,7 @@ import '../../data/providers.dart';
 import '../../data/repositories/books_repository.dart';
 import '../../shared/file_access.dart';
 import '../../shared/widgets/appearance_picker.dart';
+import '../../shared/widgets/book_icon_widget.dart';
 import '../../shared/widgets/text_input_dialog.dart';
 import 'book_attachments.dart';
 import 'book_markdown.dart';
@@ -32,18 +33,13 @@ Future<void> createBookFlow(
   BuildContext context,
   WidgetRef ref, {
   String? parentNotebookId,
-  bool isFolder = false,
   bool openAfter = true,
 }) async {
   final repo = ref.read(booksRepositoryProvider);
   final l10n = context.l10n;
   final title = await showTextInputDialog(
     context,
-    title: isFolder
-        ? (parentNotebookId == null
-              ? l10n.booksNewFolder
-              : l10n.booksNewSubFolder)
-        : (parentNotebookId == null ? l10n.booksNew : l10n.booksNewSubBook),
+    title: parentNotebookId == null ? l10n.booksNew : l10n.booksNewSubBook,
     label: l10n.fieldTitle,
   );
   if (title == null) return;
@@ -52,7 +48,6 @@ Future<void> createBookFlow(
   final id = await repo.createBook(
     title: title,
     parentNotebookId: parentNotebookId,
-    isFolder: isFolder,
     sortOrder: siblings.length,
   );
   if (openAfter && context.mounted) await context.push(Routes.book(id));
@@ -79,11 +74,9 @@ Future<void> renameBookFlow(
 /// Cor padrão dos books (sem cor própria).
 const defaultBookColor = 'ardosia';
 
-/// Ícone do book ou pasta: o do catálogo, ou o padrão do tipo.
-IconData bookIcon(Notebook book) => AppIcons.of(
-  book.iconKey,
-  fallback: book.isFolder ? AppIcons.deck : AppIcons.book,
-);
+/// Ícone do book: o do catálogo (ou padrão de página/book).
+IconData bookIcon(Notebook book) =>
+    AppIcons.of(book.iconKey, fallback: AppIcons.page);
 
 Future<void> pickBookIconFlow(
   BuildContext context,
@@ -96,7 +89,8 @@ Future<void> pickBookIconFlow(
     colorKey: book.colorKey,
     iconKey: book.iconKey,
     inheritedColor: defaultBookColor,
-    inheritedIcon: book.isFolder ? AppIcons.deck : AppIcons.book,
+    inheritedIcon: AppIcons.page,
+    withEmoji: true,
   );
   if (choice == null) return;
   await repo.saveNotebook(
@@ -158,8 +152,9 @@ Future<void> moveNotebookFlow(
                           start: context.space.page + 20.0 * depth,
                           end: context.space.page,
                         ),
-                        leading: Icon(
-                          bookIcon(candidate),
+                        leading: BookIconWidget(
+                          iconKey: candidate.iconKey,
+                          fallback: AppIcons.page,
                           color: context.palette
                               .byName(candidate.colorKey ?? defaultBookColor)
                               .strong,
@@ -212,9 +207,7 @@ Future<bool> deleteBookFlow(
   if (!context.mounted) return false;
   final l10n = context.l10n;
   final hasChildren = hasNotebookChildren(book.id, allBooks);
-  final message = book.isFolder
-      ? l10n.booksFolderDeleteMessage
-      : hasChildren
+  final message = hasChildren
       ? l10n.booksDeleteTreeMessage
       : l10n.booksDeleteMessage;
   final ok = await confirmDelete(
@@ -254,10 +247,12 @@ Future<bool> confirmDelete(
 
 Future<Map<String, Uint8List>> _readAttachmentsForPages(
   AttachmentStore store,
-  Iterable<NotePage> pages,
-) async {
+  Iterable<NotePage> pages, {
+  Iterable<String> extraContents = const [],
+}) async {
   final names = <String>{
     for (final page in pages) ...extractAttachmentNames(page.content),
+    for (final content in extraContents) ...extractAttachmentNames(content),
   };
   final out = <String, Uint8List>{};
   for (final name in names) {
@@ -280,7 +275,11 @@ Future<void> exportBookFlow(
   final hasChildren = hasNotebookChildren(book.id, allBooks);
   if (!hasChildren) {
     final pages = await repo.watchPages(book.id).first;
-    final attachments = await _readAttachmentsForPages(store, pages);
+    final attachments = await _readAttachmentsForPages(
+      store,
+      pages,
+      extraContents: [book.content],
+    );
     final saved = await ref.read(fileSaverProvider)(
       '${safeFileName(book.title)}.zip',
       bookZip(pages, attachments: attachments),
@@ -291,13 +290,13 @@ Future<void> exportBookFlow(
 
   final groups = <({String prefix, Iterable<NotePage> pages})>[];
   final allPages = <NotePage>[];
+  final extraContents = <String>[];
   Future<void> collect(Notebook current, String prefix) async {
-    if (!current.isFolder) {
-      final pages = await repo.watchPages(current.id).first;
-      allPages.addAll(pages);
-      if (pages.isNotEmpty) {
-        groups.add((prefix: prefix, pages: pages));
-      }
+    if (current.content.isNotEmpty) extraContents.add(current.content);
+    final pages = await repo.watchPages(current.id).first;
+    allPages.addAll(pages);
+    if (pages.isNotEmpty) {
+      groups.add((prefix: prefix, pages: pages));
     }
     for (final child in childrenOfNotebook(current.id, allBooks)) {
       final childPrefix = prefix.isEmpty
@@ -308,7 +307,11 @@ Future<void> exportBookFlow(
   }
 
   await collect(book, '');
-  final attachments = await _readAttachmentsForPages(store, allPages);
+  final attachments = await _readAttachmentsForPages(
+    store,
+    allPages,
+    extraContents: extraContents,
+  );
   final saved = await ref.read(fileSaverProvider)(
     '${safeFileName(book.title)}.zip',
     bookTreeZip(groups, attachments: attachments),

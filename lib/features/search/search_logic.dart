@@ -6,7 +6,7 @@ import 'dart:convert';
 import '../../data/db/database.dart';
 import '../tasks/task_lists.dart' show normalize;
 
-enum SearchKind { task, page, card }
+enum SearchKind { task, book, page, card }
 
 /// Um resultado: o que abrir ([id]), o título, um trecho com o termo
 /// ([snippet], quando o termo não está no título) e o lugar (book, deck).
@@ -69,6 +69,7 @@ String? snippetAround(String text, String query, {int radius = 40}) {
 List<SearchHit> searchAll(
   String query, {
   required Iterable<Task> tasks,
+  Iterable<Notebook> books = const [],
   required Iterable<(NotePage, Notebook)> pages,
   required Iterable<Flashcard> cards,
   Map<String, String> deckNames = const {},
@@ -103,6 +104,24 @@ List<SearchHit> searchAll(
         ),
   ];
 
+  final bookHits = <(bool, SearchHit)>[];
+  for (final book in books) {
+    if (book.deletedAt != null) continue;
+    final inTitle = has(book.title);
+    final body = inTitle ? null : pageText(book.content);
+    if (!inTitle && !has(body)) continue;
+    bookHits.add((
+      inTitle,
+      (
+        kind: SearchKind.book,
+        id: book.id,
+        title: book.title,
+        snippet: body == null ? null : snippetAround(body, query),
+        place: null,
+      ),
+    ));
+  }
+
   final pageHits = <(bool, SearchHit)>[];
   for (final (page, book) in pages) {
     if (page.deletedAt != null) continue;
@@ -136,5 +155,10 @@ List<SearchHit> searchAll(
         ),
   ];
 
-  return [...rank(taskHits), ...rank(pageHits), ...rank(cardHits)];
+  return [
+    ...rank(taskHits),
+    ...rank(bookHits),
+    ...rank(pageHits),
+    ...rank(cardHits),
+  ];
 }

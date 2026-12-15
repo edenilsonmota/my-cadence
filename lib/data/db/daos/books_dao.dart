@@ -162,6 +162,10 @@ class BooksDao extends DatabaseAccessor<AppDatabase> with _$BooksDaoMixin {
     );
   });
 
+  Future<Notebook?> getNotebook(String id) => (select(
+    notebooks,
+  )..where((n) => n.id.equals(id) & n.deletedAt.isNull())).getSingleOrNull();
+
   Stream<Notebook?> watchNotebook(String id) => (select(
     notebooks,
   )..where((n) => n.id.equals(id) & n.deletedAt.isNull())).watchSingleOrNull();

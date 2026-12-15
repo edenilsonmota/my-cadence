@@ -36,10 +36,15 @@ void main() {
     addTearDown(db.close);
     await verifier.migrateAndValidate(db, 10);
 
-    final book = await db.select(db.notebooks).getSingle();
-    expect(book.title, 'Cálculo');
-    expect(book.parentNotebookId, isNull);
-    expect(book.sortOrder, 0);
-    expect(book.isFolder, isFalse);
+    final row = await db
+        .customSelect(
+          'SELECT title, parent_notebook_id, sort_order, is_folder '
+          'FROM notebooks',
+        )
+        .getSingle();
+    expect(row.read<String>('title'), 'Cálculo');
+    expect(row.readNullable<String>('parent_notebook_id'), isNull);
+    expect(row.read<int>('sort_order'), 0);
+    expect(row.read<int>('is_folder'), 0);
   });
 }

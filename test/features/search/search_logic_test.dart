@@ -28,6 +28,7 @@ final book = Notebook(
   title: 'Física',
   sortOrder: 0,
   isFolder: false,
+  content: '',
 );
 
 Flashcard card(String id, String front, String back) => Flashcard(

@@ -25,8 +25,11 @@ class Notebooks extends Table with SyncColumns {
   /// Chave da paleta; nula = cor neutra.
   TextColumn get colorKey => text().nullable()();
 
-  /// Chave do catálogo de ícones; nula = ícone de book (ou pasta).
+  /// Chave do catálogo de ícones (ou `emoji:<char>`); nula = ícone de book.
   TextColumn get iconKey => text().nullable()();
+
+  /// JSON do documento do editor (conteúdo próprio do book estilo Notion, v11).
+  TextColumn get content => text().withDefault(const Constant(''))();
 }
 
 @TableIndex(
