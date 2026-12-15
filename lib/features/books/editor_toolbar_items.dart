@@ -146,7 +146,7 @@ final tableMobileToolbarItem = MobileToolbarItem.action(
     final choice = await showTableSizeSheet(context);
     if (choice == null) return;
     editorState.selection = selection;
-    insertBlockAtSelection(
+    final inserted = insertBlockAtSelection(
       editorState,
       createTableNode(
         cols: choice.cols,
@@ -154,6 +154,15 @@ final tableMobileToolbarItem = MobileToolbarItem.action(
         headerRow: choice.headerRow,
       ),
     );
+    // Coloca o cursor na primeira célula (0, 0) já pronto para digitar.
+    final firstCell = inserted == null ? null : findTableCell(inserted, 0, 0);
+    final firstParagraph = firstCell?.children.firstOrNull;
+    if (firstParagraph != null) {
+      await editorState.updateSelectionWithReason(
+        Selection.collapsed(Position(path: firstParagraph.path)),
+        reason: SelectionUpdateReason.transaction,
+      );
+    }
   },
 );
 

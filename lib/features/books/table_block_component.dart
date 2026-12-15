@@ -180,6 +180,11 @@ class _CadenceTableBlockWidgetState extends State<_CadenceTableBlockWidget>
   void initState() {
     super.initState();
     node.addListener(_onNodeChanged);
+    widget.editorState.selectionNotifier.addListener(_onSelectionChanged);
+  }
+
+  void _onSelectionChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -189,11 +194,18 @@ class _CadenceTableBlockWidgetState extends State<_CadenceTableBlockWidget>
       oldWidget.node.removeListener(_onNodeChanged);
       widget.node.addListener(_onNodeChanged);
     }
+    if (oldWidget.editorState != widget.editorState) {
+      oldWidget.editorState.selectionNotifier.removeListener(
+        _onSelectionChanged,
+      );
+      widget.editorState.selectionNotifier.addListener(_onSelectionChanged);
+    }
   }
 
   @override
   void dispose() {
     node.removeListener(_onNodeChanged);
+    widget.editorState.selectionNotifier.removeListener(_onSelectionChanged);
     _scrollController.dispose();
     super.dispose();
   }
@@ -208,6 +220,7 @@ class _CadenceTableBlockWidgetState extends State<_CadenceTableBlockWidget>
     final radius = BorderRadius.circular(context.radius.md);
     final headerTint = context.palette.byName(widget.bookColorKey).tint;
     final editable = widget.editorState.editable;
+    final hasCursorInside = activeTableCell(widget.editorState, node) != null;
 
     Widget tableWidget = ClipRRect(
       borderRadius: radius,
@@ -255,7 +268,7 @@ class _CadenceTableBlockWidgetState extends State<_CadenceTableBlockWidget>
       key: _tableKey,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (editable)
+        if (editable && hasCursorInside)
           _TableEditBar(
             editorState: widget.editorState,
             tableNode: node,
@@ -283,15 +296,40 @@ class _CadenceTableBlockWidgetState extends State<_CadenceTableBlockWidget>
     );
   }
 
+  void _focusCell(Node child, Offset globalPosition) {
+    if (!widget.editorState.editable) return;
+    final pos =
+        child.selectable?.getPositionInOffset(globalPosition) ??
+        Position(path: child.path, offset: child.delta?.length ?? 0);
+    widget.editorState.updateSelectionWithReason(
+      Selection.collapsed(pos),
+      reason: SelectionUpdateReason.uiEvent,
+      customSelectionType: SelectionType.inline,
+    );
+  }
+
   Widget _buildCell(BuildContext context, int col, int row) {
     final cell = findTableCell(node, col, row);
     final child = cell?.children.firstOrNull;
     final space = context.space;
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: space.sm, vertical: space.xs),
-      child: child == null
-          ? const SizedBox.shrink()
-          : widget.editorState.renderer.build(context, child),
+    if (child == null) return const SizedBox.shrink();
+    // Intercepta o toque diretamente na célula (X e Y), evitando a busca
+    // binária apenas por Y do MobileSelectionService (que jogava o cursor
+    // para a última coluna).
+    return GestureDetector(
+      key: ValueKey('table-cell-${node.id}-$col-$row'),
+      behavior: HitTestBehavior.opaque,
+      onTapUp: (details) => _focusCell(child, details.globalPosition),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 40),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: space.sm,
+            vertical: space.xs,
+          ),
+          child: widget.editorState.renderer.build(context, child),
+        ),
+      ),
     );
   }
 

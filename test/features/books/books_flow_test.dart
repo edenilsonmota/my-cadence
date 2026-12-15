@@ -12,6 +12,7 @@ import 'package:my_cadence/features/books/book_actions.dart';
 import 'package:my_cadence/features/books/book_attachments.dart';
 import 'package:my_cadence/features/books/book_markdown.dart';
 import 'package:my_cadence/features/books/link_preview.dart';
+import 'package:my_cadence/features/books/table_ops.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -508,8 +509,19 @@ void main() {
     await tester.tap(find.text('Inserir'));
     await settle(tester);
 
-    // Barra da tabela mostra 2×2 no modo edição.
+    // Barra da tabela mostra 2×2 e cursor começa na célula (0, 0).
     expect(find.text('2×2'), findsOneWidget);
+    final tableNode = editor.document.root.children.first;
+    expect(activeTableCell(editor, tableNode), (col: 0, row: 0));
+
+    // Tocar em cada uma das 4 células foca a célula exata (X e Y).
+    for (final (col, row) in const [(1, 0), (0, 1), (1, 1), (0, 0)]) {
+      await tester.tap(
+        find.byKey(ValueKey('table-cell-${tableNode.id}-$col-$row')),
+      );
+      await settle(tester);
+      expect(activeTableCell(editor, tableNode), (col: col, row: row));
+    }
 
     // Adiciona uma linha -> 2×3.
     await tester.tap(find.byTooltip('Adicionar linha'));
@@ -522,8 +534,11 @@ void main() {
     expect(find.text('2×3'), findsNothing);
     expect(find.byTooltip('Excluir tabela'), findsNothing);
 
-    // Volta à edição, exclui a tabela e desfaz.
+    // Volta à edição, toca numa célula para mostrar a barra, exclui e desfaz.
     await tester.tap(find.byTooltip('Editar'));
+    await settle(tester);
+    final currentTable = editor.document.root.children.first;
+    await tester.tap(find.byKey(ValueKey('table-cell-${currentTable.id}-0-0')));
     await settle(tester);
     await tester.tap(find.byTooltip('Excluir tabela'));
     await settle(tester);
@@ -531,7 +546,9 @@ void main() {
 
     await tester.tap(find.byTooltip('Desfazer'));
     await settle(tester);
-    expect(find.text('2×3'), findsOneWidget);
+    final restoredTable = editor.document.root.children.first;
+    expect(restoredTable.type, TableBlockKeys.type);
+    expect(tableDimensions(restoredTable), (cols: 2, rows: 3));
   });
 
   testWidgets('link do YouTube cria card com capa e abre no app externo', (
