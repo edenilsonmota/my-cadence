@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/clock.dart';
 import '../../../data/providers.dart';
+import '../../books/books_providers.dart';
 import '../data/drive_transport.dart';
 import '../data/google_account.dart';
 import '../domain/merge.dart';
@@ -36,9 +37,16 @@ final syncTransportProvider = Provider<SyncTransport>((ref) {
 
 final syncEngineProvider = Provider<SyncEngine>((ref) {
   final settings = ref.watch(settingsRepositoryProvider);
+  final transport = ref.watch(syncTransportProvider);
+  final AttachmentSyncTransport? attachmentTransport =
+      transport is AttachmentSyncTransport
+      ? transport as AttachmentSyncTransport
+      : null;
   return SyncEngine(
     repo: ref.watch(snapshotRepositoryProvider),
-    transport: ref.watch(syncTransportProvider),
+    transport: transport,
+    attachments: ref.watch(attachmentStoreProvider),
+    attachmentTransport: attachmentTransport,
     loadVersion: () => settings.getString(SyncKeys.remoteVersion),
     saveVersion: (v) => settings.setString(SyncKeys.remoteVersion, v),
     clock: ref.watch(clockProvider),
@@ -241,6 +249,10 @@ class SyncService extends Notifier<SyncStatus> {
             : [
                 if (run.counts != null) '${run.counts}',
                 if (run.pushed) 'enviado',
+                if (run.attachmentsUploaded > 0)
+                  '+${run.attachmentsUploaded} img',
+                if (run.attachmentsDownloaded > 0)
+                  '↓${run.attachmentsDownloaded} img',
                 ...run.warnings,
               ].join(' · '),
       );

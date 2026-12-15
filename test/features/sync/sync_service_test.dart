@@ -7,6 +7,7 @@ import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/providers.dart';
 import 'package:my_cadence/data/repositories/settings_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
+import 'package:my_cadence/features/books/books_providers.dart';
 import 'package:my_cadence/features/sync/application/account_controller.dart';
 import 'package:my_cadence/features/sync/application/sync_service.dart';
 import 'package:my_cadence/features/sync/application/sync_status.dart';
@@ -47,6 +48,7 @@ Future<ProviderContainer> containerFor(
       ),
       syncTransportProvider.overrideWithValue(transport),
       photoFileProvider.overrideWithValue(Future.value(File('${dir.path}/p'))),
+      attachmentsDirProvider.overrideWithValue(() async => dir),
     ],
   );
   addTearDown(container.dispose);

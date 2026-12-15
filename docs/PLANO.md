@@ -457,7 +457,7 @@ Melhorias nos cadernos e no editor de páginas, entregues em fases incrementais 
    - **5a (Local + Editor) — feito:** `image_picker` (câmera, galeria e URL), compressão automática, armazenamento portátil em
      `attachments/<id>.jpg` (`cadence-asset://`), bloco de imagem customizado com zoom em tela cheia, tamanho/exclusão
      no modo edição e exportação/importação `.zip` incluindo imagens.
-   - **5b (Sync no Drive + Backup):** envio e download de anexos na `appDataFolder` do Google Drive junto com o sync
+   - **5b (Sync no Drive + Backup) — feito:** envio e download de anexos na `appDataFolder` do Google Drive junto com o sync
      dos books (sem inflar o snapshot JSON principal), limpeza segura de órfãos e backup manual com anexos.
 
 ---

@@ -16,15 +16,15 @@ void _snack(ScaffoldMessengerState messenger, String text) => messenger
   ..hideCurrentSnackBar()
   ..showSnackBar(SnackBar(content: Text(text)));
 
-/// Exporta todos os dados num JSON (o "Salvar como" do sistema).
+/// Exporta todos os dados num JSON (ou `.zip` com imagens, quando houver).
 Future<void> exportJsonFlow(BuildContext context, WidgetRef ref) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final file = await ref.read(manualBackupProvider).export();
-  final saved = await ref.read(fileSaverProvider)(
-    file.name,
-    BackupFile.encode(file.snapshot),
-  );
+  final bytes = file.attachments.isEmpty
+      ? BackupFile.encode(file.snapshot)
+      : BackupFile.encodeArchive(file.snapshot, file.attachments);
+  final saved = await ref.read(fileSaverProvider)(file.name, bytes);
   if (saved) _snack(messenger, l10n.backupExported);
 }
 

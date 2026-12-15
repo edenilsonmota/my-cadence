@@ -5,7 +5,7 @@ App pessoal de organização para Android, offline-first, que junta num lugar s�
 - **Tarefas** e subtarefas, com rotinas recorrentes (não acumulativas por padrão, com histórico completo pesquisável e editável), intervalo de horário (`início – fim`), modelos de tarefa, tags gerenciáveis, Lixeira para restaurar exclusões e lembretes com alarme;
 - **Flashcards** com repetição espaçada (algoritmo FSRS, o mesmo do Anki moderno), modo **Prática livre / Invertido** (sem alterar o agendamento), leitura em voz alta (TTS normal e devagar), busca/filtro no deck e importação/exportação CSV;
 - **Pomodoro** ligado às tarefas, com registro manual de tempo e metas diárias opcionais;
-- **Books**: cadernos de páginas com editor rico (listas, tarefas, citações, tabelas, imagens, código) e importação/exportação Markdown;
+- **Books**: pastas e books aninhados estilo Notion (com menu lateral e caminho `/`), editor rico com desfazer/refazer, tabelas configuráveis e editáveis, imagens da câmera/galeria (com zoom e sync no Google Drive), cards de link com capa do YouTube e prévia Open Graph, e importação/exportação Markdown/Zip;
 - **Agenda** com visões de dia, semana e mês, arrastando os blocos;
 - **Métricas** e **Revisão da semana** com tempo de foco, revisões, metas diárias e mapa de rotinas;
 - **Widgets na tela inicial** (Hoje, Mês e Mês + Hoje), **Compartilhar de outros apps** (texto/links viram tarefa, card ou nota), busca geral, tema claro/escuro/**Lights out** com cor de destaque, barra inferior configurável e idiomas **Português, English e Español**.

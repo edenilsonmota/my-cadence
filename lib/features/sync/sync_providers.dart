@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../app/clock.dart';
 import '../../data/providers.dart';
+import '../books/books_providers.dart';
 import 'application/manual_backup.dart';
 import 'data/file_transport.dart';
 import 'data/snapshot_repository.dart';
@@ -32,6 +33,7 @@ final manualBackupProvider = Provider<ManualBackup>(
     () => ref.read(backupStoreProvider),
     ref.watch(clockProvider),
     autoStore: () => ref.read(autoBackupStoreProvider),
+    attachments: ref.watch(attachmentStoreProvider),
   ),
 );
 

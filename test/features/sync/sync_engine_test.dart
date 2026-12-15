@@ -1,6 +1,11 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_cadence/data/db/database.dart';
+import 'package:my_cadence/data/repositories/books_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
+import 'package:my_cadence/features/books/book_attachments.dart';
 import 'package:my_cadence/features/sync/application/sync_engine.dart';
 import 'package:my_cadence/features/sync/data/snapshot_repository.dart';
 import 'package:my_cadence/features/sync/domain/sync_transport.dart';
@@ -156,5 +161,61 @@ void main() {
     // E o próximo sync segue normal.
     final run = await b.engine.run();
     expect(run.skipped, isTrue);
+  });
+
+  test('sync envia imagens dos books no Drive, baixa em outro aparelho e limpa órfãos', () async {
+    final dirA = Directory.systemTemp.createTempSync('sync_attach_a_');
+    final dirB = Directory.systemTemp.createTempSync('sync_attach_b_');
+    addTearDown(() {
+      dirA.deleteSync(recursive: true);
+      dirB.deleteSync(recursive: true);
+    });
+    final storeA = AttachmentStore(() async => dirA);
+    final storeB = AttachmentStore(() async => dirB);
+    final a = Device(drive), b = Device(drive);
+
+    final imageBytes = Uint8List.fromList([10, 20, 30, 40]);
+    final assetUrl = await storeA.saveBytes(imageBytes, extension: 'jpg');
+    final assetName = attachmentNameFromUrl(assetUrl)!;
+    // Também salva um órfão não referenciado em A.
+    await storeA.writeLocal('orfao.jpg', Uint8List.fromList([9, 9]));
+
+    final booksA = BooksRepository(a.db.booksDao);
+    final bookId = await booksA.createBook(title: 'Caderno');
+    await booksA.createPage(
+      notebookId: bookId,
+      title: 'Com foto',
+      content:
+          '{"document":{"children":[{"type":"image","data":{"url":"$assetUrl"}}]}}',
+    );
+
+    final engineA = SyncEngine(
+      repo: a.repo,
+      transport: drive,
+      attachments: storeA,
+      attachmentTransport: drive,
+      loadVersion: () async => a.version,
+      saveVersion: (v) async => a.version = v,
+      clock: () => a.now,
+    );
+    final runA = await engineA.run();
+    expect(runA.attachmentsUploaded, 1);
+    expect(drive.attachments[assetName], imageBytes);
+    // Órfão local limpo.
+    expect(await storeA.hasLocal('orfao.jpg'), isFalse);
+
+    // Aparelho B sincroniza e recebe tanto a página quanto a imagem.
+    final engineB = SyncEngine(
+      repo: b.repo,
+      transport: drive,
+      attachments: storeB,
+      attachmentTransport: drive,
+      loadVersion: () async => b.version,
+      saveVersion: (v) async => b.version = v,
+      clock: () => b.now,
+    );
+    final runB = await engineB.run();
+    expect(runB.attachmentsDownloaded, 1);
+    expect(await storeB.readLocal(assetName), imageBytes);
   });
 }
