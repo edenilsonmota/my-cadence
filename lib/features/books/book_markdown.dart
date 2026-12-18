@@ -11,6 +11,7 @@ import 'package:archive/archive.dart';
 import '../../data/db/database.dart';
 import 'book_attachments.dart';
 import 'link_preview.dart';
+import 'subpage_block_component.dart';
 
 // ─── Conteúdo da página ──────────────────────────────────────────────────────
 
@@ -28,7 +29,7 @@ String contentFromDocument(Document document) => jsonEncode(document.toJson());
 String pageToMarkdown(String title, String content) {
   final body = documentToMarkdown(
     documentFromContent(content),
-    customParsers: const [LinkCardNodeParser()],
+    customParsers: const [LinkCardNodeParser(), SubpageNodeParser()],
     lineBreak: '\n',
   ).trimRight();
   return body.isEmpty ? '# $title\n' : '# $title\n\n$body\n';

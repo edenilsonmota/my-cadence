@@ -18,10 +18,12 @@ import '../../shared/widgets/appearance_picker.dart';
 import '../../shared/widgets/book_icon_widget.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/skeleton.dart';
+import '../../shared/widgets/text_input_dialog.dart';
 import '../cards/card_form_sheet.dart';
 import '../tasks/task_providers.dart';
 import '../tasks/widgets/task_picker.dart';
 import '../update/update_providers.dart';
+import 'block_drag_reorder.dart';
 import 'book_actions.dart';
 import 'book_markdown.dart';
 import 'book_sidebar_drawer.dart';
@@ -29,10 +31,13 @@ import 'book_tree.dart';
 import 'books_page.dart';
 import 'books_providers.dart';
 import 'code_block_component.dart';
+import 'editor_sheets.dart';
 import 'editor_toolbar.dart';
+import 'editor_toolbar_items.dart';
 import 'image_block_component.dart';
 import 'link_card_block_component.dart';
 import 'link_preview.dart';
+import 'subpage_block_component.dart';
 import 'table_block_component.dart';
 
 /// Editor unificado estilo Notion para tanto um **Book** quanto uma **Página**:
@@ -70,18 +75,22 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
   late final DebouncedSaver _saver = DebouncedSaver(_save);
   final _title = TextEditingController();
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  final _editorStackKey = GlobalKey();
 
   NotePage? _page;
   Notebook? _book;
   EditorState? _editor;
   EditorScrollController? _scroll;
+  BlockDragController? _dragController;
   StreamSubscription<EditorTransactionValue>? _changes;
   bool _missing = false;
   bool _canUndo = false;
   bool _canRedo = false;
   bool _hasSelection = false;
+  bool _wasKeyboardOpen = false;
   bool _suppressLinkPrompt = false;
   bool _linkPromptOpen = false;
+  EditorColorChoice? _lastColor;
 
   /// Último trecho selecionado. Ao tocar no menu, o editor perde o foco e
   /// limpa a seleção; o trecho fica guardado aqui.
@@ -153,6 +162,7 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
     setState(() {
       _editor = editor;
       _scroll = EditorScrollController(editorState: editor);
+      _dragController = BlockDragController(editor);
       _hasSelection = widget.startEditing;
     });
   }
@@ -182,6 +192,7 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
   void dispose() {
     unawaited(_saver.flush());
     _changes?.cancel();
+    _dragController?.dispose();
     _scroll?.dispose();
     _editor?.dispose();
     _title.dispose();
@@ -261,22 +272,19 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
         final tx = editor.transaction;
         if (isWholeParagraph) {
           cardPath = liveNode.path;
-          tx
-            ..deleteNode(liveNode)
-            ..insertNode(cardPath, card);
           final isLast =
               cardPath.first >= editor.document.root.children.length - 1;
+          // Insere ANTES de excluir para que `transformOperation` não desloque
+          // `cardPath` para o bloco anterior (o card de cima!).
+          tx
+            ..insertNode(cardPath, card)
+            ..deleteNode(liveNode);
           if (isLast) {
-            tx
-              ..insertNode(cardPath.next, paragraphNode())
-              ..afterSelection = Selection.collapsed(
-                Position(path: cardPath.next),
-              );
-          } else {
-            tx.afterSelection = Selection.collapsed(
-              Position(path: cardPath.next),
-            );
+            tx.insertNode(cardPath.next, paragraphNode());
           }
+          tx.afterSelection = Selection.collapsed(
+            Position(path: cardPath.next),
+          );
         } else {
           if (match.offset + match.length <= plain.length &&
               plain.substring(match.offset, match.offset + match.length) ==
@@ -297,11 +305,14 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
       }
 
       final liveCard = editor.getNodeAtPath(cardPath);
-      if (liveCard == null) return;
+      if (liveCard == null || liveCard.type != LinkCardBlockKeys.type) return;
       unawaited(
         fetchPreview(match.normalizedUrl).then((fresh) async {
           if (editor.isDisposed || liveCard.parent == null) return;
-          final enriched = fresh.copyWith(style: style);
+          final currentStyle =
+              (liveCard.attributes[LinkCardBlockKeys.style] as String?) ??
+              style;
+          final enriched = fresh.copyWith(style: currentStyle);
           final tx = editor.transaction
             ..updateNode(liveCard, enriched.toAttributes());
           await editor.apply(
@@ -477,17 +488,33 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
   }
 
   Future<void> _createChildPage() async {
-    if (widget.isBook) {
-      await createPageFlow(context, ref, notebookId: widget.notebookId!);
-    } else {
-      final page = _page;
-      if (page == null) return;
-      await createPageFlow(
-        context,
-        ref,
-        notebookId: page.notebookId,
-        parentId: page.id,
-      );
+    final editor = _editor;
+    if (editor == null) return;
+    final notebookId = widget.isBook ? widget.notebookId! : _page?.notebookId;
+    final parentId = widget.isBook ? null : _page?.id;
+    if (notebookId == null) return;
+    final savedSelection = editor.selection;
+
+    final title = await showTextInputDialog(
+      context,
+      title: parentId == null ? context.l10n.pageNew : context.l10n.pageNewSub,
+      label: context.l10n.fieldTitle,
+    );
+    if (title == null || !mounted || editor.isDisposed) return;
+
+    final pages = await _repo.watchPages(notebookId).first;
+    final id = await _repo.createPage(
+      notebookId: notebookId,
+      title: title,
+      parentPageId: parentId,
+      sortOrder: pages.where((p) => p.parentPageId == parentId).length,
+    );
+    // Insere o bloco de subpágina exatamente na posição atual do cursor.
+    editor.selection = savedSelection;
+    insertBlockAtSelection(editor, subpageNode(pageId: id));
+    await _save();
+    if (mounted) {
+      await context.push(Routes.page(id, edit: true));
     }
   }
 
@@ -529,19 +556,28 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
       ...standardBlockComponentBuilderMap,
       CadenceCodeBlockKeys.type: CadenceCodeBlockComponentBuilder(
         editorState: editor,
+        dragController: _dragController,
       ),
       TableBlockKeys.type: CadenceTableBlockComponentBuilder(
         editorState: editor,
         bookColorKey: bookColorKey,
+        dragController: _dragController,
       ),
       LinkCardBlockKeys.type: CadenceLinkCardBlockComponentBuilder(
         editorState: editor,
         openUrl: ref.read(urlOpenerProvider),
         fetchPreview: ref.read(linkPreviewFetcherProvider),
+        dragController: _dragController,
       ),
       ImageBlockKeys.type: CadenceImageBlockComponentBuilder(
         editorState: editor,
         attachments: ref.read(attachmentStoreProvider),
+        dragController: _dragController,
+      ),
+      SubpageBlockKeys.type: CadenceSubpageBlockComponentBuilder(
+        editorState: editor,
+        bookColor: bookColor,
+        dragController: _dragController,
       ),
       ParagraphBlockKeys.type: ParagraphBlockComponentBuilder(
         configuration: BlockComponentConfiguration(
@@ -612,15 +648,31 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
     final childBooks = widget.isBook && !isTaskNotebook
         ? childrenOfNotebook(effectiveBookId, allBooks)
         : const <Notebook>[];
+    final embeddedIds = extractEmbeddedSubpageIds(editor.document);
     final childPages = directChildPages(
       widget.isBook ? null : _page!.id,
       allPages,
-    );
+    ).where((p) => !embeddedIds.contains(p.id)).toList();
 
     final bookColorKey = liveBook?.colorKey ?? defaultBookColor;
     final bookColor = context.palette.byName(bookColorKey).strong;
     final currentIconKey = widget.isBook ? liveBook?.iconKey : _page?.iconKey;
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? true;
+    // Se o usuário recolheu o teclado pela setinha do sistema (ex.: Samsung),
+    // limpa a seleção para esconder a barra junto e permitir reabrir no próximo toque.
+    if (_wasKeyboardOpen && !keyboardOpen && isCurrentRoute) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final stillClosed = MediaQuery.viewInsetsOf(context).bottom == 0;
+        final stillCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+        if (stillClosed && stillCurrent) {
+          FocusManager.instance.primaryFocus?.unfocus();
+          _editor?.selection = null;
+        }
+      });
+    }
+    _wasKeyboardOpen = keyboardOpen;
     final showToolbar = _hasSelection || keyboardOpen;
 
     final String? parentTitle;
@@ -769,12 +821,26 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
         top: false,
         child: Column(
           children: [
-            Expanded(child: appFlowy),
+            Expanded(
+              child: Stack(
+                key: _editorStackKey,
+                children: [
+                  appFlowy,
+                  if (_dragController case final dragCtrl?)
+                    BlockDragGuideOverlay(
+                      controller: dragCtrl,
+                      stackKey: _editorStackKey,
+                    ),
+                ],
+              ),
+            ),
             if (showToolbar)
               CadenceEditorToolbar(
                 editorState: editor,
                 pickImage: ref.read(bookImagePickerProvider),
                 attachments: ref.read(attachmentStoreProvider),
+                lastColor: _lastColor,
+                onLastColorChanged: (c) => _lastColor = c,
                 onCreateSubpage: _createChildPage,
               ),
           ],
@@ -905,7 +971,6 @@ class _Header extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final colors = context.colors;
     final space = context.space;
     final tasks = isBook
         ? (ref.watch(tasksOfNotebookProvider(notebookId)).value ??
@@ -994,7 +1059,7 @@ class _Header extends ConsumerWidget {
                   ],
                 ),
               ],
-              if (hasSubItems || isBook) ...[
+              if (hasSubItems) ...[
                 SizedBox(height: space.sm),
                 for (final childBook in childBooks)
                   _SubBookLinkRow(book: childBook, allBooks: allBooks),
@@ -1004,22 +1069,6 @@ class _Header extends ConsumerWidget {
                     allPages: allPages,
                     color: iconColor,
                   ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: onCreateChildPage,
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: space.xs,
-                        vertical: space.xs,
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      foregroundColor: colors.onSurfaceVariant,
-                    ),
-                    icon: const Icon(AppIcons.add, size: AppIconSize.meta),
-                    label: Text(isBook ? l10n.pageNew : l10n.pageNewSub),
-                  ),
-                ),
               ],
             ],
           ),

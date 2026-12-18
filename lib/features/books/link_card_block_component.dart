@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/l10n/l10n.dart';
 import '../../app/theme/app_theme.dart';
+import 'block_drag_reorder.dart';
 import 'link_preview.dart';
 
 /// Escolha do usuário ao colar um link no editor (estilo Notion).
@@ -140,12 +141,14 @@ class CadenceLinkCardBlockComponentBuilder extends BlockComponentBuilder {
     required this.editorState,
     required this.openUrl,
     required this.fetchPreview,
+    this.dragController,
     super.configuration,
   });
 
   final EditorState editorState;
   final Future<bool> Function(String url) openUrl;
   final Future<LinkCardData> Function(String url) fetchPreview;
+  final BlockDragController? dragController;
 
   @override
   BlockComponentWidget build(BlockComponentContext blockComponentContext) {
@@ -156,6 +159,7 @@ class CadenceLinkCardBlockComponentBuilder extends BlockComponentBuilder {
       editorState: editorState,
       openUrl: openUrl,
       fetchPreview: fetchPreview,
+      dragController: dragController,
       configuration: configuration,
     );
   }
@@ -172,12 +176,14 @@ class _CadenceLinkCardWidget extends BlockComponentStatefulWidget {
     required this.editorState,
     required this.openUrl,
     required this.fetchPreview,
+    this.dragController,
     super.configuration = const BlockComponentConfiguration(),
   });
 
   final EditorState editorState;
   final Future<bool> Function(String url) openUrl;
   final Future<LinkCardData> Function(String url) fetchPreview;
+  final BlockDragController? dragController;
 
   @override
   State<_CadenceLinkCardWidget> createState() => _CadenceLinkCardWidgetState();
@@ -265,8 +271,8 @@ class _CadenceLinkCardWidgetState extends State<_CadenceLinkCardWidget>
         ..insert(label, attributes: {AppFlowyRichTextKeys.href: data.url}),
     );
     final tx = widget.editorState.transaction
-      ..deleteNode(node)
       ..insertNode(path, paragraph)
+      ..deleteNode(node)
       ..afterSelection = Selection.collapsed(
         Position(path: path, offset: label.length),
       );
@@ -323,21 +329,35 @@ class _CadenceLinkCardWidgetState extends State<_CadenceLinkCardWidget>
       );
     }
 
+    final dragCtrl = widget.dragController;
     final widgetCard = Padding(
       key: _cardKey,
       padding: EdgeInsets.symmetric(vertical: space.sm),
-      child: Material(
-        color: colors.surfaceContainerLow,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: colors.outlineVariant),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: data.url.isEmpty
-              ? null
-              : () => unawaited(widget.openUrl(data.url)),
-          child: cardBody,
+      child: GestureDetector(
+        onLongPressStart: dragCtrl == null || node.path.length != 1
+            ? null
+            : (d) => dragCtrl.startDrag(
+                blockIndex: node.path.first,
+                label: data.title,
+                globalPosition: d.globalPosition,
+              ),
+        onLongPressMoveUpdate: dragCtrl == null
+            ? null
+            : (d) => dragCtrl.updateDrag(d.globalPosition),
+        onLongPressEnd: dragCtrl == null ? null : (_) => dragCtrl.endDrag(),
+        child: Material(
+          color: colors.surfaceContainerLow,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(color: colors.outlineVariant),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: data.url.isEmpty
+                ? null
+                : () => unawaited(widget.openUrl(data.url)),
+            child: cardBody,
+          ),
         ),
       ),
     );
@@ -355,6 +375,8 @@ class _CadenceLinkCardWidgetState extends State<_CadenceLinkCardWidget>
 
   Widget _buildMenu(BuildContext context, LinkCardData data) {
     final l10n = context.l10n;
+    final idx = node.path.length == 1 ? node.path.first : -1;
+    final count = widget.editorState.document.root.children.length;
     return PopupMenuButton<String>(
       tooltip: l10n.actionMoreOptions,
       icon: Icon(
@@ -365,6 +387,26 @@ class _CadenceLinkCardWidgetState extends State<_CadenceLinkCardWidget>
       onSelected: (value) => switch (value) {
         'open' => unawaited(widget.openUrl(data.url)),
         'style' => _toggleStyle(),
+        'up' =>
+          idx > 0
+              ? unawaited(
+                  moveRootBlock(
+                    widget.editorState,
+                    fromIndex: idx,
+                    toIndex: idx - 1,
+                  ),
+                )
+              : null,
+        'down' =>
+          idx >= 0 && idx < count - 1
+              ? unawaited(
+                  moveRootBlock(
+                    widget.editorState,
+                    fromIndex: idx,
+                    toIndex: idx + 1,
+                  ),
+                )
+              : null,
         'refresh' => unawaited(_refresh()),
         'text' => _convertToText(),
         'delete' => _deleteCard(),
@@ -380,6 +422,9 @@ class _CadenceLinkCardWidgetState extends State<_CadenceLinkCardWidget>
                 : l10n.editorLinkSwitchToCompact,
           ),
         ),
+        if (idx > 0) PopupMenuItem(value: 'up', child: Text(l10n.actionMoveUp)),
+        if (idx >= 0 && idx < count - 1)
+          PopupMenuItem(value: 'down', child: Text(l10n.actionMoveDown)),
         PopupMenuItem(value: 'refresh', child: Text(l10n.editorLinkRefresh)),
         PopupMenuItem(value: 'text', child: Text(l10n.editorLinkToText)),
         PopupMenuItem(value: 'delete', child: Text(l10n.editorLinkDelete)),

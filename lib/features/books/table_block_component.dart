@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../app/l10n/l10n.dart';
 import '../../app/theme/app_theme.dart';
 import '../../shared/widgets/number_stepper.dart';
+import 'block_drag_reorder.dart';
 import 'table_ops.dart';
 
 /// Resultado da folha de criação de tabela.
@@ -117,11 +118,13 @@ class CadenceTableBlockComponentBuilder extends BlockComponentBuilder {
   CadenceTableBlockComponentBuilder({
     required this.editorState,
     required this.bookColorKey,
+    this.dragController,
     super.configuration,
   });
 
   final EditorState editorState;
   final String bookColorKey;
+  final BlockDragController? dragController;
 
   @override
   BlockComponentWidget build(BlockComponentContext blockComponentContext) {
@@ -131,6 +134,7 @@ class CadenceTableBlockComponentBuilder extends BlockComponentBuilder {
       node: node,
       editorState: editorState,
       bookColorKey: bookColorKey,
+      dragController: dragController,
       configuration: configuration,
     );
   }
@@ -148,11 +152,13 @@ class _CadenceTableBlockWidget extends BlockComponentStatefulWidget {
     required super.node,
     required this.editorState,
     required this.bookColorKey,
+    this.dragController,
     super.configuration = const BlockComponentConfiguration(),
   });
 
   final EditorState editorState;
   final String bookColorKey;
+  final BlockDragController? dragController;
 
   @override
   State<_CadenceTableBlockWidget> createState() =>
@@ -275,6 +281,7 @@ class _CadenceTableBlockWidgetState extends State<_CadenceTableBlockWidget>
             cols: cols,
             rows: rows,
             wide: isTableWide(node),
+            dragController: widget.dragController,
           ),
         tableWidget,
       ],
@@ -389,6 +396,7 @@ class _TableEditBar extends StatelessWidget {
     required this.cols,
     required this.rows,
     required this.wide,
+    this.dragController,
   });
 
   final EditorState editorState;
@@ -396,6 +404,7 @@ class _TableEditBar extends StatelessWidget {
   final int cols;
   final int rows;
   final bool wide;
+  final BlockDragController? dragController;
 
   @override
   Widget build(BuildContext context) {
@@ -412,6 +421,12 @@ class _TableEditBar extends StatelessWidget {
         ),
         child: Row(
           children: [
+            BlockDragHandle(
+              node: tableNode,
+              controller: dragController,
+              label: l10n.editorBlockTable,
+              tooltip: l10n.editorDragToMove,
+            ),
             Text(
               '$cols×$rows',
               style: context.text.labelMedium?.copyWith(

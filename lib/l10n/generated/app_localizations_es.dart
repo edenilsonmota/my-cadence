@@ -1598,6 +1598,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editorImageDelete => 'Eliminar imagen';
 
   @override
+  String get editorImageOptions => 'Opciones de la imagen';
+
+  @override
+  String get editorImageSizeSmallLabel => 'Pequeña';
+
+  @override
+  String get editorImageSizeMediumLabel => 'Mediana';
+
+  @override
+  String get editorImageSizeLargeLabel => 'Grande (ancho completo)';
+
+  @override
+  String get editorDragToMove => 'Mantener y arrastrar para mover';
+
+  @override
   String get editorImageUnavailable =>
       'Imagen aún no disponible en este dispositivo.';
 

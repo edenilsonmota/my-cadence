@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:appflowy_editor/appflowy_editor.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/l10n/l10n.dart';
 import '../../app/theme/app_theme.dart';
+import 'block_drag_reorder.dart';
 import 'book_attachments.dart';
 
 /// Escolha de origem de imagem no editor.
@@ -42,18 +44,21 @@ Future<InsertImageChoice?> showInsertImageSheet(BuildContext context) {
   );
 }
 
-/// Bloco de imagem do My Cadence: suporta anexos locais (`cadence-asset://`)
-/// e URLs externas, visualização em tela cheia com zoom, ajuste de tamanho e
-/// exclusão atômica no modo edição.
+/// Bloco de imagem do My Cadence: visual limpo (sem barra fixa acima da foto).
+/// - Toque curto: abre em tela cheia com zoom.
+/// - Segurar e soltar: abre folha de opções (tamanho P/M/G, mover, excluir).
+/// - Segurar e arrastar: move a imagem entre os blocos com linha guia visual.
 class CadenceImageBlockComponentBuilder extends BlockComponentBuilder {
   CadenceImageBlockComponentBuilder({
     required this.editorState,
     required this.attachments,
+    this.dragController,
     super.configuration,
   });
 
   final EditorState editorState;
   final AttachmentStore attachments;
+  final BlockDragController? dragController;
 
   @override
   BlockComponentWidget build(BlockComponentContext blockComponentContext) {
@@ -63,6 +68,7 @@ class CadenceImageBlockComponentBuilder extends BlockComponentBuilder {
       node: node,
       editorState: editorState,
       attachments: attachments,
+      dragController: dragController,
       configuration: configuration,
     );
   }
@@ -78,11 +84,13 @@ class _CadenceImageBlockWidget extends BlockComponentStatefulWidget {
     required super.node,
     required this.editorState,
     required this.attachments,
+    this.dragController,
     super.configuration = const BlockComponentConfiguration(),
   });
 
   final EditorState editorState;
   final AttachmentStore attachments;
+  final BlockDragController? dragController;
 
   @override
   State<_CadenceImageBlockWidget> createState() =>
@@ -103,6 +111,8 @@ class _CadenceImageBlockWidgetState extends State<_CadenceImageBlockWidget>
   final _imageKey = GlobalKey();
   Future<File?>? _resolvedFile;
   String? _resolvedSrc;
+  Offset? _longPressStartGlobal;
+  bool _didDrag = false;
 
   void _onNodeChanged() {
     if (mounted) {
@@ -121,16 +131,11 @@ class _CadenceImageBlockWidgetState extends State<_CadenceImageBlockWidget>
     }
   }
 
-  void _onSelectionChanged() {
-    if (mounted) setState(() {});
-  }
-
   @override
   void initState() {
     super.initState();
     _refreshResolution();
     node.addListener(_onNodeChanged);
-    widget.editorState.selectionNotifier.addListener(_onSelectionChanged);
   }
 
   @override
@@ -140,19 +145,12 @@ class _CadenceImageBlockWidgetState extends State<_CadenceImageBlockWidget>
       oldWidget.node.removeListener(_onNodeChanged);
       widget.node.addListener(_onNodeChanged);
     }
-    if (oldWidget.editorState != widget.editorState) {
-      oldWidget.editorState.selectionNotifier.removeListener(
-        _onSelectionChanged,
-      );
-      widget.editorState.selectionNotifier.addListener(_onSelectionChanged);
-    }
     _refreshResolution();
   }
 
   @override
   void dispose() {
     node.removeListener(_onNodeChanged);
-    widget.editorState.selectionNotifier.removeListener(_onSelectionChanged);
     super.dispose();
   }
 
@@ -210,12 +208,175 @@ class _CadenceImageBlockWidgetState extends State<_CadenceImageBlockWidget>
     );
   }
 
+  Future<void> _showOptionsSheet(Widget? fullScreenImage) async {
+    final l10n = context.l10n;
+    final currentWidth = (node.attributes[ImageBlockKeys.width] as num?)
+        ?.toDouble();
+    final isSmall = currentWidth != null && currentWidth <= 200;
+    final isMedium =
+        currentWidth != null && currentWidth > 200 && currentWidth <= 300;
+    final isFull = currentWidth == null || currentWidth > 300;
+    final idx = node.path.length == 1 ? node.path.first : -1;
+    final count = widget.editorState.document.root.children.length;
+
+    final action = await showModalBottomSheet<String>(
+      useRootNavigator: true,
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetCtx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(bottom: sheetCtx.space.md),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  sheetCtx.space.page,
+                  0,
+                  sheetCtx.space.page,
+                  sheetCtx.space.sm,
+                ),
+                child: Text(
+                  l10n.editorImageOptions,
+                  style: sheetCtx.text.titleLarge,
+                ),
+              ),
+              ListTile(
+                leading: const Icon(AppIcons.gallery),
+                title: Text(l10n.editorImageSizeSmallLabel),
+                trailing: isSmall ? const Icon(AppIcons.check) : null,
+                onTap: () => Navigator.of(sheetCtx).pop('small'),
+              ),
+              ListTile(
+                leading: const Icon(AppIcons.gallery),
+                title: Text(l10n.editorImageSizeMediumLabel),
+                trailing: isMedium ? const Icon(AppIcons.check) : null,
+                onTap: () => Navigator.of(sheetCtx).pop('medium'),
+              ),
+              ListTile(
+                leading: const Icon(AppIcons.gallery),
+                title: Text(l10n.editorImageSizeLargeLabel),
+                trailing: isFull ? const Icon(AppIcons.check) : null,
+                onTap: () => Navigator.of(sheetCtx).pop('full'),
+              ),
+              const Divider(height: 1),
+              if (idx > 0)
+                ListTile(
+                  leading: const Icon(AppIcons.arrowUp),
+                  title: Text(l10n.actionMoveUp),
+                  onTap: () => Navigator.of(sheetCtx).pop('up'),
+                ),
+              if (idx >= 0 && idx < count - 1)
+                ListTile(
+                  leading: const Icon(AppIcons.arrowDown),
+                  title: Text(l10n.actionMoveDown),
+                  onTap: () => Navigator.of(sheetCtx).pop('down'),
+                ),
+              if (fullScreenImage != null)
+                ListTile(
+                  leading: const Icon(AppIcons.read),
+                  title: Text(l10n.editorImageViewFull),
+                  onTap: () => Navigator.of(sheetCtx).pop('zoom'),
+                ),
+              ListTile(
+                leading: Icon(AppIcons.delete, color: sheetCtx.colors.error),
+                title: Text(
+                  l10n.editorImageDelete,
+                  style: sheetCtx.text.bodyLarge?.copyWith(
+                    color: sheetCtx.colors.error,
+                  ),
+                ),
+                onTap: () => Navigator.of(sheetCtx).pop('delete'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted || action == null) return;
+    switch (action) {
+      case 'small':
+        _setWidth(_sizeSmall);
+      case 'medium':
+        _setWidth(_sizeMedium);
+      case 'full':
+        _setWidth(null);
+      case 'up':
+        if (idx > 0) {
+          await moveRootBlock(
+            widget.editorState,
+            fromIndex: idx,
+            toIndex: idx - 1,
+          );
+        }
+      case 'down':
+        if (idx >= 0 && idx < count - 1) {
+          await moveRootBlock(
+            widget.editorState,
+            fromIndex: idx,
+            toIndex: idx + 1,
+          );
+        }
+      case 'zoom':
+        if (fullScreenImage != null) _openFullScreen(fullScreenImage);
+      case 'delete':
+        _deleteImage();
+    }
+  }
+
+  Widget _wrapGestures(
+    BuildContext context, {
+    required Widget child,
+    Widget? fullScreenImage,
+  }) {
+    final dragCtrl = widget.dragController;
+    final label = context.l10n.editorBlockImage;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: fullScreenImage == null
+          ? null
+          : () => _openFullScreen(fullScreenImage),
+      onLongPressStart: (details) {
+        _longPressStartGlobal = details.globalPosition;
+        _didDrag = false;
+      },
+      onLongPressMoveUpdate: (details) {
+        if (dragCtrl == null || node.path.length != 1) return;
+        final origin = _longPressStartGlobal;
+        if (!_didDrag &&
+            origin != null &&
+            (details.globalPosition - origin).distance > 12) {
+          _didDrag = true;
+          dragCtrl.startDrag(
+            blockIndex: node.path.first,
+            label: label,
+            globalPosition: details.globalPosition,
+          );
+        }
+        if (_didDrag) {
+          dragCtrl.updateDrag(details.globalPosition);
+        }
+      },
+      onLongPressEnd: (_) {
+        final dragged = _didDrag;
+        _longPressStartGlobal = null;
+        _didDrag = false;
+        if (dragged) {
+          unawaited(dragCtrl?.endDrag());
+        } else {
+          unawaited(_showOptionsSheet(fullScreenImage));
+        }
+      },
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final src = (node.attributes[ImageBlockKeys.url] as String?) ?? '';
     final width = (node.attributes[ImageBlockKeys.width] as num?)?.toDouble();
-    final showEditBar =
-        widget.editorState.editable && widget.editorState.selection != null;
     final colors = context.colors;
     final space = context.space;
     final radius = BorderRadius.circular(context.radius.md);
@@ -234,9 +395,12 @@ class _CadenceImageBlockWidgetState extends State<_CadenceImageBlockWidget>
           }
           final file = snapshot.data;
           if (file == null) {
-            return _ImagePlaceholder(
-              icon: AppIcons.cloudOff,
-              message: context.l10n.editorImageUnavailable,
+            return _wrapGestures(
+              context,
+              child: _ImagePlaceholder(
+                icon: AppIcons.cloudOff,
+                message: context.l10n.editorImageUnavailable,
+              ),
             );
           }
           final img = Image.file(
@@ -247,9 +411,10 @@ class _CadenceImageBlockWidgetState extends State<_CadenceImageBlockWidget>
               message: context.l10n.editorImageUnavailable,
             ),
           );
-          return GestureDetector(
-            onTap: () => _openFullScreen(Image.file(file, fit: BoxFit.contain)),
+          return _wrapGestures(
+            context,
             child: img,
+            fullScreenImage: Image.file(file, fit: BoxFit.contain),
           );
         },
       );
@@ -262,33 +427,44 @@ class _CadenceImageBlockWidgetState extends State<_CadenceImageBlockWidget>
           message: context.l10n.editorImageUnavailable,
         ),
       );
-      imageBody = GestureDetector(
-        onTap: () => _openFullScreen(Image.network(src, fit: BoxFit.contain)),
+      imageBody = _wrapGestures(
+        context,
         child: img,
+        fullScreenImage: Image.network(src, fit: BoxFit.contain),
       );
     } else if (src.isNotEmpty) {
       final file = File(src);
       imageBody = file.existsSync()
-          ? GestureDetector(
-              onTap: () =>
-                  _openFullScreen(Image.file(file, fit: BoxFit.contain)),
+          ? _wrapGestures(
+              context,
               child: Image.file(file, fit: BoxFit.contain),
+              fullScreenImage: Image.file(file, fit: BoxFit.contain),
             )
-          : _ImagePlaceholder(
-              icon: AppIcons.error,
-              message: context.l10n.editorImageUnavailable,
+          : _wrapGestures(
+              context,
+              child: _ImagePlaceholder(
+                icon: AppIcons.error,
+                message: context.l10n.editorImageUnavailable,
+              ),
             );
     } else {
-      imageBody = _ImagePlaceholder(
-        icon: AppIcons.error,
-        message: context.l10n.editorImageUnavailable,
+      imageBody = _wrapGestures(
+        context,
+        child: _ImagePlaceholder(
+          icon: AppIcons.error,
+          message: context.l10n.editorImageUnavailable,
+        ),
       );
     }
 
     final framedImage = Align(
       alignment: Alignment.center,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: width ?? double.infinity),
+        constraints: BoxConstraints(
+          minWidth: 48,
+          minHeight: 48,
+          maxWidth: width ?? double.infinity,
+        ),
         child: DecoratedBox(
           decoration: BoxDecoration(
             border: Border.all(color: colors.outlineVariant),
@@ -302,18 +478,7 @@ class _CadenceImageBlockWidgetState extends State<_CadenceImageBlockWidget>
     final content = Padding(
       key: _imageKey,
       padding: EdgeInsets.symmetric(vertical: space.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (showEditBar)
-            _ImageEditBar(
-              currentWidth: width,
-              onSelectWidth: _setWidth,
-              onDelete: _deleteImage,
-            ),
-          framedImage,
-        ],
-      ),
+      child: framedImage,
     );
 
     return BlockSelectionContainer(
@@ -371,113 +536,6 @@ class _CadenceImageBlockWidgetState extends State<_CadenceImageBlockWidget>
   @override
   Offset localToGlobal(Offset offset, {bool shiftWithBaseOffset = false}) =>
       _renderBox?.localToGlobal(offset) ?? Offset.zero;
-}
-
-class _ImageEditBar extends StatelessWidget {
-  const _ImageEditBar({
-    required this.currentWidth,
-    required this.onSelectWidth,
-    required this.onDelete,
-  });
-
-  final double? currentWidth;
-  final ValueChanged<double?> onSelectWidth;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final colors = context.colors;
-    final space = context.space;
-    final small = currentWidth != null && currentWidth! <= 200;
-    final medium =
-        currentWidth != null && currentWidth! > 200 && currentWidth! <= 300;
-    final full = currentWidth == null || currentWidth! > 300;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: space.xs),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: space.sm, vertical: space.xs),
-        decoration: BoxDecoration(
-          color: colors.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(context.radius.sm),
-        ),
-        child: Row(
-          children: [
-            _SizeChip(
-              label: l10n.editorImageSizeSmall,
-              selected: small,
-              onTap: () =>
-                  onSelectWidth(_CadenceImageBlockWidgetState._sizeSmall),
-            ),
-            SizedBox(width: space.xs),
-            _SizeChip(
-              label: l10n.editorImageSizeMedium,
-              selected: medium,
-              onTap: () =>
-                  onSelectWidth(_CadenceImageBlockWidgetState._sizeMedium),
-            ),
-            SizedBox(width: space.xs),
-            _SizeChip(
-              label: l10n.editorImageSizeFull,
-              selected: full,
-              onTap: () => onSelectWidth(null),
-            ),
-            const Spacer(),
-            IconButton(
-              tooltip: l10n.editorImageDelete,
-              visualDensity: VisualDensity.compact,
-              icon: Icon(
-                AppIcons.delete,
-                size: AppIconSize.standard,
-                color: colors.error,
-              ),
-              onPressed: onDelete,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SizeChip extends StatelessWidget {
-  const _SizeChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return InkWell(
-      borderRadius: BorderRadius.circular(context.radius.sm),
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: context.space.sm,
-          vertical: context.space.xs,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? colors.secondaryContainer : colors.surface,
-          borderRadius: BorderRadius.circular(context.radius.sm),
-        ),
-        child: Text(
-          label,
-          style: context.text.labelMedium?.copyWith(
-            color: selected
-                ? colors.onSecondaryContainer
-                : colors.onSurfaceVariant,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _ImagePlaceholder extends StatelessWidget {

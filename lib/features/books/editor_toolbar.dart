@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../app/l10n/l10n.dart';
 import '../../app/theme/app_theme.dart';
 import '../../shared/widgets/text_input_dialog.dart';
+import 'block_drag_reorder.dart';
 import 'book_attachments.dart';
 import 'code_block_component.dart';
 import 'editor_sheets.dart';
@@ -23,6 +24,8 @@ class CadenceEditorToolbar extends StatefulWidget {
     required this.editorState,
     required this.pickImage,
     required this.attachments,
+    this.lastColor,
+    this.onLastColorChanged,
     this.onCreateSubpage,
     this.onPickAndInsertImage,
     super.key,
@@ -31,6 +34,8 @@ class CadenceEditorToolbar extends StatefulWidget {
   final EditorState editorState;
   final BookImagePicker pickImage;
   final AttachmentStore attachments;
+  final EditorColorChoice? lastColor;
+  final ValueChanged<EditorColorChoice>? onLastColorChanged;
   final Future<void> Function()? onCreateSubpage;
 
   /// Quando fornecido (Fase 4: recorte), sobrescreve a captura padrão de imagem.
@@ -42,7 +47,9 @@ class CadenceEditorToolbar extends StatefulWidget {
 }
 
 class _CadenceEditorToolbarState extends State<CadenceEditorToolbar> {
-  EditorColorChoice? _lastColor;
+  EditorColorChoice? _localLastColor;
+
+  EditorColorChoice? get _lastColor => widget.lastColor ?? _localLastColor;
 
   EditorState get _editor => widget.editorState;
 
@@ -180,8 +187,8 @@ class _CadenceEditorToolbarState extends State<CadenceEditorToolbar> {
     );
     final path = node.path;
     final tx = _editor.transaction
-      ..deleteNode(node)
       ..insertNode(path, replacement)
+      ..deleteNode(node)
       ..afterSelection = sel;
     await _editor.apply(tx, skipHistoryDebounce: true);
   }
@@ -218,30 +225,38 @@ class _CadenceEditorToolbarState extends State<CadenceEditorToolbar> {
       lastUsed: _lastColor,
     );
     if (choice == null || _editor.isDisposed) return;
-    setState(() => _lastColor = choice);
-    _editor.selection = selection;
+    _localLastColor = choice;
+    widget.onLastColorChanged?.call(choice);
+    if (mounted) setState(() {});
+
     final hex = choice.toHex(palette);
+    final attrKey = choice.isBackground
+        ? AppFlowyRichTextKeys.backgroundColor
+        : AppFlowyRichTextKeys.textColor;
+
+    // Restaura a seleção antes de formatar ou ajustar toggledStyle (pois
+    // `set selection` limpa `_toggledStyle`).
+    _editor.selection = selection;
+
     if (!selection.isCollapsed) {
-      final key = choice.isBackground
-          ? AppFlowyRichTextKeys.backgroundColor
-          : AppFlowyRichTextKeys.textColor;
-      await _editor.formatDelta(selection, {key: hex});
+      await _editor.formatDelta(selection, {attrKey: hex});
       return;
     }
-    // Sem texto selecionado: fundo colore o bloco inteiro; texto colore a linha.
+
+    // Cursor colapsado: aplica para o próximo texto digitado (`toggledStyle`)
+    // e, se a linha atual já tem conteúdo, também colore a linha/bloco.
     final node = _editor.getNodeAtPath(selection.end.path);
-    if (node == null) return;
-    if (choice.isBackground) {
-      final tx = _editor.transaction
-        ..updateNode(node, {blockComponentBackgroundColor: hex});
-      await _editor.apply(tx, skipHistoryDebounce: true);
-    } else if (node.delta != null && node.delta!.isNotEmpty) {
+    if (node != null && node.delta != null && node.delta!.isNotEmpty) {
       final full = Selection(
         start: Position(path: node.path),
         end: Position(path: node.path, offset: node.delta!.length),
       );
-      await _editor.formatDelta(full, {AppFlowyRichTextKeys.textColor: hex});
+      await _editor.formatDelta(full, {
+        attrKey: hex,
+      }, withUpdateSelection: false);
+      _editor.selection = selection;
     }
+    _editor.updateToggledStyle(attrKey, hex);
   }
 
   Future<void> _handleImage({Selection? selectionOverride}) async {
@@ -302,31 +317,74 @@ class _CadenceEditorToolbarState extends State<CadenceEditorToolbar> {
     insertBlockAtSelection(_editor, imageNode(url: imageSrc));
   }
 
-  Future<void> _moveBlock(int delta) async {
+  Future<void> _handleIndent() async {
     final sel = _editor.selection;
-    if (sel == null || sel.end.path.length != 1) return;
-    final index = sel.end.path.first;
-    final children = _editor.document.root.children;
-    final target = index + delta;
-    if (target < 0 || target >= children.length) return;
-    final node = children[index];
-    final copy = node.deepCopy();
-    if (_editor.undoManager.undoStack.isNonEmpty) {
-      _editor.undoManager.undoStack.last.seal();
+    if (sel == null) return;
+    if (isIndentable(_editor)) {
+      indentCommand.execute(_editor);
+      return;
     }
+    // Fallback para 1º parágrafo ou bloco após tabela/imagem/código: recua a
+    // linha com espaços para o botão sempre responder ao toque.
+    final node = _editor.getNodeAtPath(sel.end.path);
+    if (node == null || node.delta == null) return;
+    const spaces = '  ';
     final tx = _editor.transaction
-      ..deleteNode(node)
-      ..insertNode([target], copy)
+      ..insertText(node, 0, spaces)
       ..afterSelection = Selection.collapsed(
-        Position(path: [target], offset: sel.end.offset),
+        Position(path: node.path, offset: sel.end.offset + spaces.length),
       );
     await _editor.apply(tx, skipHistoryDebounce: true);
   }
 
+  Future<void> _handleOutdent() async {
+    final sel = _editor.selection;
+    if (sel == null) return;
+    if (isOutdentable(_editor)) {
+      outdentCommand.execute(_editor);
+      return;
+    }
+    final node = _editor.getNodeAtPath(sel.end.path);
+    final plain = node?.delta?.toPlainText();
+    if (node == null || plain == null) return;
+    var removeCount = 0;
+    if (plain.startsWith('  ')) {
+      removeCount = 2;
+    } else if (plain.startsWith(' ') || plain.startsWith('\t')) {
+      removeCount = 1;
+    }
+    if (removeCount == 0) return;
+    final newOffset = (sel.end.offset - removeCount).clamp(
+      0,
+      plain.length - removeCount,
+    );
+    final tx = _editor.transaction
+      ..deleteText(node, 0, removeCount)
+      ..afterSelection = Selection.collapsed(
+        Position(path: node.path, offset: newOffset),
+      );
+    await _editor.apply(tx, skipHistoryDebounce: true);
+  }
+
+  Future<void> _moveBlock(int delta) async {
+    final sel = _editor.selection;
+    if (sel == null || sel.end.path.isEmpty) return;
+    final index = sel.end.path.first;
+    final target = index + delta;
+    await moveRootBlock(
+      _editor,
+      fromIndex: index,
+      toIndex: target,
+      selectionSubPath: sel.end.path.skip(1).toList(),
+      selectionOffset: sel.end.offset,
+    );
+  }
+
   Future<void> _deleteCurrentBlock() async {
     final sel = _editor.selection;
-    if (sel == null || sel.end.path.length != 1) return;
-    final node = _editor.getNodeAtPath(sel.end.path);
+    if (sel == null || sel.end.path.isEmpty) return;
+    final rootIndex = sel.end.path.first;
+    final node = _editor.getNodeAtPath([rootIndex]);
     if (node == null) return;
     if (_editor.undoManager.undoStack.isNonEmpty) {
       _editor.undoManager.undoStack.last.seal();
@@ -394,12 +452,12 @@ class _CadenceEditorToolbarState extends State<CadenceEditorToolbar> {
                   _BarButton(
                     tooltip: l10n.editorIndent,
                     icon: AppIcons.indent,
-                    onPressed: () => indentCommand.execute(_editor),
+                    onPressed: () => unawaited(_handleIndent()),
                   ),
                   _BarButton(
                     tooltip: l10n.editorOutdent,
                     icon: AppIcons.outdent,
-                    onPressed: () => outdentCommand.execute(_editor),
+                    onPressed: () => unawaited(_handleOutdent()),
                   ),
                   _BarButton(
                     tooltip: l10n.editorMoveBlockUp,

@@ -2950,6 +2950,36 @@ abstract class AppLocalizations {
   /// **'Excluir imagem'**
   String get editorImageDelete;
 
+  /// No description provided for @editorImageOptions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Opções da imagem'**
+  String get editorImageOptions;
+
+  /// No description provided for @editorImageSizeSmallLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pequena'**
+  String get editorImageSizeSmallLabel;
+
+  /// No description provided for @editorImageSizeMediumLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Média'**
+  String get editorImageSizeMediumLabel;
+
+  /// No description provided for @editorImageSizeLargeLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Grande (largura total)'**
+  String get editorImageSizeLargeLabel;
+
+  /// No description provided for @editorDragToMove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Segurar e arrastar para mover'**
+  String get editorDragToMove;
+
   /// No description provided for @editorImageUnavailable.
   ///
   /// In pt, this message translates to:

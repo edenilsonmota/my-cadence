@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../app/l10n/l10n.dart';
 import '../../app/theme/app_theme.dart';
+import 'block_drag_reorder.dart';
 
 /// Chaves do bloco de código (compatível com `CodeBlockNodeParser` do Markdown).
 abstract final class CadenceCodeBlockKeys {
@@ -75,10 +76,12 @@ final CharacterShortcutEvent insertNewLineInCodeBlock = CharacterShortcutEvent(
 class CadenceCodeBlockComponentBuilder extends BlockComponentBuilder {
   CadenceCodeBlockComponentBuilder({
     required this.editorState,
+    this.dragController,
     super.configuration,
   });
 
   final EditorState editorState;
+  final BlockDragController? dragController;
 
   @override
   BlockComponentWidget build(BlockComponentContext blockComponentContext) {
@@ -87,6 +90,7 @@ class CadenceCodeBlockComponentBuilder extends BlockComponentBuilder {
       key: node.key,
       node: node,
       editorState: editorState,
+      dragController: dragController,
       configuration: configuration,
     );
   }
@@ -101,10 +105,12 @@ class _CadenceCodeBlockWidget extends BlockComponentStatefulWidget {
     super.key,
     required super.node,
     required this.editorState,
+    this.dragController,
     super.configuration = const BlockComponentConfiguration(),
   });
 
   final EditorState editorState;
+  final BlockDragController? dragController;
 
   @override
   State<_CadenceCodeBlockWidget> createState() =>
@@ -248,9 +254,15 @@ class _CadenceCodeBlockWidgetState extends State<_CadenceCodeBlockWidget>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(space.md, space.xs, space.xs, 0),
+              padding: EdgeInsets.fromLTRB(space.sm, space.xs, space.xs, 0),
               child: Row(
                 children: [
+                  BlockDragHandle(
+                    node: node,
+                    controller: widget.dragController,
+                    label: context.l10n.editorBlockCode,
+                    tooltip: context.l10n.editorDragToMove,
+                  ),
                   const Spacer(),
                   InkWell(
                     borderRadius: BorderRadius.circular(context.radius.sm),
@@ -299,15 +311,17 @@ class _CadenceCodeBlockWidgetState extends State<_CadenceCodeBlockWidget>
                 delegate: this,
                 node: node,
                 editorState: widget.editorState,
-                placeholderText: context.l10n.editorCodePlaceholder,
+                placeholderText: (node.delta?.isEmpty ?? true)
+                    ? context.l10n.editorCodePlaceholder
+                    : ' ',
                 textSpanDecorator: (textSpan) =>
-                    TextSpan(style: codeStyle, children: [textSpan]),
-                placeholderTextSpanDecorator: (textSpan) => TextSpan(
-                  style: codeStyle.copyWith(
-                    color: colors.onSurfaceVariant.withValues(alpha: 0.6),
-                  ),
-                  children: [textSpan],
-                ),
+                    textSpan.updateTextStyle(codeStyle),
+                placeholderTextSpanDecorator: (textSpan) =>
+                    textSpan.updateTextStyle(
+                      codeStyle.copyWith(
+                        color: colors.onSurfaceVariant.withValues(alpha: 0.6),
+                      ),
+                    ),
                 textDirection: calculateTextDirection(
                   layoutDirection: Directionality.maybeOf(context),
                 ),

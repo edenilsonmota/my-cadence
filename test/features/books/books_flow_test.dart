@@ -55,6 +55,8 @@ void main() {
     await settle(tester);
     expect(find.text('Cálculo'), findsOneWidget); // abriu o book
 
+    await tester.tap(find.byTooltip('Opções do book'));
+    await settle(tester);
     await tester.tap(find.text('Nova página'));
     await settle(tester);
     await tester.enterText(find.byType(TextField).last, 'Derivadas');
@@ -626,18 +628,46 @@ void main() {
         LinkCardStyle.compact,
       );
 
-      // Cola outro link no parágrafo abaixo e escolhe Menção.
-      final secondNode = editor.document.root.children[1];
+      // Cola segundo link do YouTube abaixo e escolhe Capa grande:
+      // NÃO deve alterar o estilo nem o título do card anterior (bug corrigido).
+      final afterFirstNode = editor.document.root.children[1];
       await editor.apply(
         editor.transaction
-          ..insertText(secondNode, 0, 'https://youtu.be/dQw4w9WgXcQ'),
+          ..insertText(afterFirstNode, 0, 'https://youtu.be/dQw4w9WgXcQ'),
+      );
+      await settle(tester);
+      await tester.tap(find.text('Capa grande'));
+      await settle(tester);
+
+      expect(
+        editor.document.root.children[0].attributes[LinkCardBlockKeys.style],
+        LinkCardStyle.compact,
+      );
+      expect(
+        editor.document.root.children[0].attributes[LinkCardBlockKeys.title],
+        'Derivadas em 10 minutos',
+      );
+      expect(
+        editor.document.root.children[1].attributes[LinkCardBlockKeys.style],
+        LinkCardStyle.large,
+      );
+      expect(
+        editor.document.root.children[1].attributes[LinkCardBlockKeys.title],
+        'Derivadas em 10 minutos',
+      );
+
+      // Cola outro link no parágrafo abaixo e escolhe Menção.
+      final thirdNode = editor.document.root.children[2];
+      await editor.apply(
+        editor.transaction
+          ..insertText(thirdNode, 0, 'https://youtu.be/dQw4w9WgXcQ'),
       );
       await settle(tester);
       expect(find.text('Menção'), findsOneWidget);
       await tester.tap(find.text('Menção'));
       await settle(tester);
 
-      final updatedText = editor.document.root.children[1].delta!.toPlainText();
+      final updatedText = editor.document.root.children[2].delta!.toPlainText();
       expect(updatedText, '▶ Derivadas em 10 minutos');
     },
   );
@@ -683,7 +713,9 @@ void main() {
       await settle(tester);
       expect(find.text('💻'), findsOneWidget);
 
-      // Cria página "Topicos:" dentro de "Programação".
+      // Cria página "Topicos:" dentro de "Programação" (posicionada no corpo).
+      await tester.tap(find.byTooltip('Opções do book'));
+      await settle(tester);
       await tester.tap(find.text('Nova página'));
       await settle(tester);
       await tester.enterText(find.byType(TextField).last, 'Topicos:');
@@ -890,16 +922,23 @@ void main() {
       imageBlock.attributes[ImageBlockKeys.url] as String,
       startsWith('cadence-asset://'),
     );
-    expect(find.byTooltip('Excluir imagem'), findsOneWidget);
-
-    // Excluir e desfazer.
-    await tester.tap(find.byTooltip('Excluir imagem'));
-    await settle(tester);
+    // Sem barra fixa acima da imagem; segurar abre opções (P/M/G, mover, excluir).
     expect(find.byTooltip('Excluir imagem'), findsNothing);
+
+    await tester.longPress(find.byType(Image).first);
+    await settle(tester);
+    expect(find.text('Opções da imagem'), findsOneWidget);
+    expect(find.text('Pequena'), findsOneWidget);
+    expect(find.text('Média'), findsOneWidget);
+    expect(find.text('Grande (largura total)'), findsOneWidget);
+
+    await tester.tap(find.text('Excluir imagem'));
+    await settle(tester);
+    expect(editor.document.root.children.first.type, ParagraphBlockKeys.type);
 
     await tester.tap(find.byTooltip('Desfazer'));
     await settle(tester);
-    expect(find.byTooltip('Excluir imagem'), findsOneWidget);
+    expect(editor.document.root.children.first.type, ImageBlockKeys.type);
   });
 
   testWidgets('bloco de código permite trocar linguagem e copiar texto', (
@@ -947,6 +986,73 @@ void main() {
       editor.document.root.children.first.attributes[CadenceCodeBlockKeys
           .language],
       'Dart',
+    );
+  });
+
+  testWidgets('cor do texto e fundo aplicam em seleção e no próximo texto', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      seed: (db) async {
+        final books = booksOf(db);
+        final book = await books.createBook(title: 'Cores');
+        await books.createPage(
+          notebookId: book,
+          title: 'Notas',
+          content: contentFromDocument(markdownToDocument('Palavra teste')),
+        );
+      },
+    );
+    await goToBooks(tester);
+    await tester.tap(find.text('Cores'));
+    await settle(tester);
+    await tester.tap(find.text('Notas'));
+    await settle(tester);
+
+    final editor = editorOf(tester);
+    // Seleciona "Palavra" e aplica cor de texto.
+    editor.selection = Selection(
+      start: Position(path: [0], offset: 0),
+      end: Position(path: [0], offset: 7),
+    );
+    await settle(tester);
+    await tester.tap(find.byTooltip('Cor'));
+    await settle(tester);
+    await tester.tap(find.text('Azul').first);
+    await settle(tester);
+
+    final firstOp =
+        editor.document.root.children.first.delta!.first as TextInsert;
+    expect(firstOp.text, 'Palavra');
+    expect(firstOp.attributes?[AppFlowyRichTextKeys.textColor], isNotNull);
+
+    // Sem seleção no fim: aplica cor de fundo -> atualiza toggledStyle também.
+    editor.selection = Selection.collapsed(Position(path: [0], offset: 13));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Cor'));
+    await settle(tester);
+    await tester.dragUntilVisible(
+      find.text('Cor de fundo'),
+      find.byType(ListView).last,
+      const Offset(0, -240),
+    );
+    await settle(tester);
+    await tester.dragUntilVisible(
+      find.text('Fundo padrão'),
+      find.byType(ListView).last,
+      const Offset(0, -240),
+    );
+    await settle(tester);
+    final sheetScroll = find.byType(ListView).last;
+    await tester.drag(sheetScroll, const Offset(0, -300));
+    await settle(tester);
+    await tester.tap(find.text('Verde').last);
+    await settle(tester);
+
+    expect(
+      editor.toggledStyle[AppFlowyRichTextKeys.backgroundColor],
+      isNotNull,
     );
   });
 }

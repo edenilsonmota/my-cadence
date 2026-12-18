@@ -508,7 +508,7 @@ Future<void> movePage(
   ]);
 }
 
-Future<void> deletePageFlow(
+Future<bool> deletePageFlow(
   BuildContext context,
   WidgetRef ref,
   NotePage page, {
@@ -519,9 +519,10 @@ Future<void> deletePageFlow(
     title: context.l10n.pageDeleteTitle(page.title),
     message: context.l10n.pageDeleteMessage,
   );
-  if (!ok || !context.mounted) return;
+  if (!ok || !context.mounted) return false;
   if (popAfter) Navigator.of(context).pop();
   await ref.read(booksRepositoryProvider).deletePage(page.id);
+  return true;
 }
 
 Future<void> exportPageFlow(
