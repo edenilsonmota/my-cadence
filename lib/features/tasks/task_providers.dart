@@ -53,10 +53,6 @@ final todayTasksProvider = StreamProvider.autoDispose<List<Task>>((ref) {
       .map((ts) => sortToday(ts.where((t) => t.status != TaskStatus.pausada)));
 });
 
-final undatedTasksProvider = StreamProvider.autoDispose<List<Task>>(
-  (ref) => ref.watch(tasksRepositoryProvider).watchUndatedRoots(),
-);
-
 // ─── Tarefas ─────────────────────────────────────────────────────────────────
 
 final allTasksProvider = StreamProvider.autoDispose<List<Task>>(

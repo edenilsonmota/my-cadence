@@ -66,7 +66,7 @@ void main() {
     expect(progress.focus.reached, isFalse);
   });
 
-  testWidgets('meta diária configurada aparece em Hoje e nas Métricas', (
+  testWidgets('meta diária configurada aparece em Tarefas e nas Métricas', (
     tester,
   ) async {
     await pumpApp(
@@ -82,7 +82,7 @@ void main() {
       },
     );
 
-    // Em Hoje: faixa discreta mostra o foco do dia.
+    // Em Tarefas: faixa discreta mostra o foco do dia.
     expect(find.text('Foco hoje'), findsOneWidget);
     expect(find.text('30 min / 1 h'), findsOneWidget);
 

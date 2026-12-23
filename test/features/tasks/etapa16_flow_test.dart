@@ -68,9 +68,7 @@ void main() {
     expect((await taskNamed(tester, db, 'Ler')).status, TaskStatus.aFazer);
   });
 
-  testWidgets('pausada some do Hoje e aparece em Tarefas com selo', (
-    tester,
-  ) async {
+  testWidgets('pausada fica à parte, fora das atrasadas', (tester) async {
     await pumpApp(
       tester,
       seed: (db) async {
@@ -79,8 +77,7 @@ void main() {
         await tasksOf(db).setStatus(id, TaskStatus.pausada);
       },
     );
-    expect(find.text('Em espera'), findsNothing); // nem nas atrasadas
-    await goTo(tester, 'Tarefas');
+    expect(find.textContaining('Atrasadas'), findsNothing);
     expect(find.text('Em espera'), findsOneWidget);
     expect(find.text('Pausadas'), findsOneWidget);
   });
@@ -95,7 +92,7 @@ void main() {
       ),
     );
     await openHub(tester, 'Reunião');
-    await tester.tap(find.widgetWithText(ActionChip, 'Reagendar'));
+    await tester.tap(find.text('Reagendar'));
     await settle(tester);
     await tester.tap(find.text('Amanhã'));
     await settle(tester);
@@ -159,6 +156,7 @@ void main() {
             .createTask(title: 'Prova', notes: 'Leis de Newton e gravitação');
       },
     );
+    await goTo(tester, 'Métricas');
     await tester.tap(find.byTooltip('Buscar tarefas'));
     await settle(tester);
     await tester.enterText(find.byType(TextField), 'newton');
@@ -217,7 +215,9 @@ void main() {
       },
     );
     await openHub(tester, 'Prova');
-    await tester.tap(find.byTooltip('Salvar como modelo'));
+    await tester.tap(find.byTooltip('Mostrar menu'));
+    await settle(tester);
+    await tester.tap(find.text('Salvar como modelo'));
     await settle(tester);
     await tester.enterText(find.byType(TextField).last, 'Prova padrão');
     await settle(tester);

@@ -26,7 +26,6 @@ extension AppLocaleL10n on AppLocale {
 
 extension NavTabL10n on NavTab {
   String labelFor(AppLocalizations l10n) => switch (this) {
-    NavTab.today => l10n.navToday,
     NavTab.tasks => l10n.navTasks,
     NavTab.agenda => l10n.navAgenda,
     NavTab.pomodoro => l10n.navPomodoro,

@@ -30,8 +30,13 @@ void main() {
     );
     await openHub(tester, 'Relatório');
 
-    // Tarefa simples sem sessões: atalho no topo.
-    await tester.tap(find.widgetWithText(ActionChip, 'Registrar tempo'));
+    await tester.dragUntilVisible(
+      find.text('Registrar tempo'),
+      find.byType(ListView).first,
+      const Offset(0, -200),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Registrar tempo'));
     await settle(tester);
     await tester.tap(find.text('2 h'));
     await settle(tester);
@@ -55,8 +60,14 @@ void main() {
       const Offset(0, -200),
     );
     await settle(tester);
-    expect(find.text('Tempo de foco: 2 h'), findsOneWidget);
+    expect(find.text('2 h'), findsNWidgets(2));
 
+    // Sem o aviso, que fica por cima do fim da lista.
+    ScaffoldMessenger.of(tester.element(find.byTooltip('Excluir registro')))
+        .clearSnackBars();
+    await settle(tester);
+    await tester.ensureVisible(find.byTooltip('Excluir registro'));
+    await settle(tester);
     await tester.tap(find.byTooltip('Excluir registro'));
     await settle(tester);
     final left = (await tester.runAsync(

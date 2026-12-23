@@ -9,28 +9,30 @@ Finder appBarTitle(String text) =>
     find.descendant(of: find.byType(AppBar), matching: find.text(text));
 
 void main() {
-  testWidgets('abre na aba Hoje com as 4 abas e o botão de criar', (
-    tester,
-  ) async {
-    await pumpApp(tester);
+  testWidgets(
+    'abre em Tarefas, com o dia no topo, com as 4 abas e o botão de criar',
+    (tester) async {
+      await pumpApp(tester);
 
-    expect(appBarTitle('Segunda'), findsOneWidget);
-    expect(find.byTooltip('Nova tarefa'), findsOneWidget);
-    for (final label in ['Hoje', 'Tarefas', 'Agenda', 'Métricas']) {
-      expect(
-        find.descendant(
-          of: find.byType(CadenceNavigationBar),
-          matching: find.text(label),
-        ),
-        findsOneWidget,
-      );
-    }
-  });
+      expect(appBarTitle('Tarefas'), findsOneWidget);
+      expect(appBarTitle('Seg, 23 nov'), findsOneWidget);
+      expect(find.byTooltip('Nova tarefa'), findsOneWidget);
+      for (final label in ['Tarefas', 'Agenda', 'Pomodoro', 'Métricas']) {
+        expect(
+          find.descendant(
+            of: find.byType(CadenceNavigationBar),
+            matching: find.text(label),
+          ),
+          findsOneWidget,
+        );
+      }
+    },
+  );
 
   testWidgets('troca de aba pela barra de navegação', (tester) async {
     await pumpApp(tester);
 
-    for (final label in ['Tarefas', 'Agenda', 'Métricas', 'Hoje']) {
+    for (final label in ['Agenda', 'Pomodoro', 'Métricas', 'Tarefas']) {
       await tester.tap(
         find.descendant(
           of: find.byType(CadenceNavigationBar),
@@ -38,12 +40,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // A Agenda mostra o mês no título e Hoje, o dia da semana.
-      final title = switch (label) {
-        'Agenda' => 'Novembro',
-        'Hoje' => 'Segunda',
-        _ => label,
-      };
+      // A Agenda mostra o mês no título.
+      final title = label == 'Agenda' ? 'Novembro' : label;
       expect(appBarTitle(title), findsOneWidget);
     }
   });
@@ -60,7 +58,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Voltar'));
       await tester.pumpAndSettle();
-      expect(appBarTitle('Segunda'), findsOneWidget);
+      expect(appBarTitle('Tarefas'), findsOneWidget);
     }
   });
 
@@ -77,7 +75,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(drawer, findsNothing);
-    expect(appBarTitle('Segunda'), findsOneWidget);
+    expect(appBarTitle('Tarefas'), findsOneWidget);
   });
 
   testWidgets('usa pt_BR e tem tema claro e escuro', (tester) async {

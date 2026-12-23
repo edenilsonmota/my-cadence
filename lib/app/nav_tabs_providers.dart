@@ -7,7 +7,7 @@ import 'nav_tabs.dart';
 import 'theme/app_theme.dart';
 
 /// Abas iniciais carregadas antes da abertura do app (`main.dart` e `pumpApp`),
-/// para a primeira aba já abrir sem piscar "Hoje".
+/// para a primeira aba já abrir sem piscar outra.
 final initialNavTabsProvider = Provider<List<NavTab>>((ref) => defaultNavTabs);
 
 final _navTabsStreamProvider = StreamProvider<List<NavTab>>(
@@ -37,7 +37,6 @@ void openNavTab(BuildContext context, List<NavTab> barTabs, NavTab tab) {
 /// Ícones de cada tela configurável (padrão e ativo).
 extension NavTabIcons on NavTab {
   IconData get icon => switch (this) {
-    NavTab.today => AppIcons.today,
     NavTab.tasks => AppIcons.tasks,
     NavTab.agenda => AppIcons.agenda,
     NavTab.pomodoro => AppIcons.pomodoro,
@@ -45,7 +44,6 @@ extension NavTabIcons on NavTab {
   };
 
   IconData get activeIcon => switch (this) {
-    NavTab.today => AppIcons.todayActive,
     NavTab.tasks => AppIcons.tasksActive,
     NavTab.agenda => AppIcons.agendaActive,
     NavTab.pomodoro => AppIcons.pomodoroActive,

@@ -1,4 +1,4 @@
-/// Montagem das listas de tarefas (Hoje e árvore de Tarefas). Puro, sem Flutter.
+/// Montagem das listas de tarefas (o dia e a árvore de Tarefas). Puro, sem Flutter.
 library;
 
 import '../../core/dates.dart';
@@ -22,29 +22,6 @@ List<Task> sortToday(Iterable<Task> tasks) => tasks.toList()
     if (byPriority != 0) return byPriority;
     return a.sortOrder.compareTo(b.sortOrder);
   });
-
-/// Partes do dia: manhã até 12h, tarde até 18h, noite.
-enum DayPart { manha, tarde, noite, diaInteiro }
-
-/// Agrupa as tarefas de hoje (já em ordem) pelas partes do dia; só as partes
-/// com tarefa aparecem.
-Map<DayPart, List<Task>> groupByDayPart(Iterable<Task> tasks) {
-  DayPart partOf(Task t) {
-    if (!t.hasTime) return DayPart.diaInteiro;
-    final hour = taskMoment(t)!.hour;
-    return hour < 12
-        ? DayPart.manha
-        : hour < 18
-        ? DayPart.tarde
-        : DayPart.noite;
-  }
-
-  final groups = {for (final p in DayPart.values) p: <Task>[]};
-  for (final t in tasks) {
-    groups[partOf(t)]!.add(t);
-  }
-  return groups..removeWhere((_, list) => list.isEmpty);
-}
 
 // ─── Tarefas ─────────────────────────────────────────────────────────────────
 
@@ -75,7 +52,7 @@ class TaskFilter {
     TaskStatus.pausada,
   };
 
-  /// Busca no título (sem diferenciar maiúsculas nem acentos).
+  /// Busca no título e nas notas (sem diferenciar maiúsculas nem acentos).
   final String query;
 
   // Conjunto vazio = sem filtro naquele critério.
@@ -99,7 +76,9 @@ class TaskFilter {
     }
     if (tagIds.isNotEmpty && !taskTagIds.any(tagIds.contains)) return false;
     final q = normalize(query.trim());
-    return q.isEmpty || normalize(task.title).contains(q);
+    return q.isEmpty ||
+        normalize(task.title).contains(q) ||
+        normalize(task.notes ?? '').contains(q);
   }
 
   TaskFilter copyWith({
@@ -159,6 +138,28 @@ Map<TaskGroup, List<TaskNode>> groupByDue(
     );
   }
   return groups..removeWhere((_, list) => list.isEmpty);
+}
+
+/// Junta aos grupos as subtarefas atrasadas ou de hoje ([due]), que na árvore
+/// ficariam escondidas dentro da tarefa mãe, e põe o dia em ordem.
+Map<TaskGroup, List<TaskNode>> withDueSubtasks(
+  Map<TaskGroup, List<TaskNode>> groups,
+  Iterable<Task> due,
+  DateTime today,
+) {
+  final extra = groupByDue([
+    for (final t in due)
+      if (t.parentId != null && t.status.isActive)
+        TaskNode(t, const [], matches: true),
+  ], today);
+  final merged = {
+    for (final g in TaskGroup.values) g: [...?groups[g], ...?extra[g]],
+  };
+  final nodes = {for (final n in merged[TaskGroup.hoje]!) n.task.id: n};
+  merged[TaskGroup.hoje] = [
+    for (final t in sortToday(nodes.values.map((n) => n.task))) nodes[t.id]!,
+  ];
+  return merged..removeWhere((_, list) => list.isEmpty);
 }
 
 /// Todas as rotinas da árvore, em qualquer nível, pela próxima data.

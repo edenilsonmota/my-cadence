@@ -196,12 +196,6 @@ void main() {
 
       // Adia para "Amanhã cedo (09:00)" pelo hub.
       final snoozeButton = find.byTooltip('Adiar');
-      await tester.dragUntilVisible(
-        snoozeButton,
-        find.byType(ListView).first,
-        const Offset(0, -150),
-      );
-      await settle(tester);
       await tester.tap(snoozeButton);
       await settle(tester);
       await tester.tap(find.text('Amanhã cedo (09:00)'));

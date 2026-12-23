@@ -5,26 +5,26 @@ import 'package:my_cadence/mobile/home_widgets/widget_navigation.dart';
 
 void main() {
   group('WidgetNavigator.resolve', () {
-    test('resolve today respeitando se Hoje está na barra ou no menu', () {
+    test('resolve today respeitando se Tarefas está na barra ou no menu', () {
       final inBar = WidgetNavigator.resolve(
         'cadence://today',
-        navTabs: const [NavTab.today, NavTab.tasks, NavTab.agenda],
+        navTabs: const [NavTab.tasks, NavTab.agenda, NavTab.stats],
       )!;
-      expect(inBar.route, NavTab.today.tabRoute);
+      expect(inBar.route, NavTab.tasks.tabRoute);
       expect(inBar.replace, isTrue);
 
       final inDrawer = WidgetNavigator.resolve(
         'cadence://today',
-        navTabs: const [NavTab.tasks, NavTab.agenda, NavTab.stats],
+        navTabs: const [NavTab.agenda, NavTab.pomodoro, NavTab.stats],
       )!;
-      expect(inDrawer.route, NavTab.today.overlayRoute);
+      expect(inDrawer.route, NavTab.tasks.overlayRoute);
       expect(inDrawer.replace, isFalse);
     });
 
-    test('complete conclui e abre Hoje', () {
+    test('complete conclui e abre Tarefas', () {
       final r = WidgetNavigator.resolve('cadence://complete/abc')!;
       expect(r.completeTaskId, 'abc');
-      expect(r.route, NavTab.today.tabRoute);
+      expect(r.route, NavTab.tasks.tabRoute);
       expect(WidgetNavigator.resolve('cadence://complete/'), isNull);
     });
 
@@ -41,7 +41,7 @@ void main() {
     test('resolve agenda com data selecionada', () {
       final target = WidgetNavigator.resolve(
         'cadence://agenda?date=2026-11-28',
-        navTabs: const [NavTab.today, NavTab.tasks, NavTab.agenda],
+        navTabs: const [NavTab.tasks, NavTab.agenda, NavTab.stats],
       )!;
       expect(target.route, NavTab.agenda.tabRoute);
       expect(target.replace, isTrue);

@@ -71,7 +71,7 @@ void main() {
     // Como no main: o toque chega antes do primeiro quadro, e duas vezes.
     final navigator = NotificationNavigator(
       container.read(routerProvider),
-      readNavTabs: () => const [NavTab.today, NavTab.tasks, NavTab.agenda],
+      readNavTabs: () => const [NavTab.tasks, NavTab.agenda, NavTab.stats],
     );
     navigator.open(pomodoroPayload);
     navigator.open(pomodoroPayload);
@@ -87,7 +87,7 @@ void main() {
     expect(appBarTitle('Pomodoro'), findsOneWidget);
     await tester.tap(find.byTooltip('Voltar'));
     await settle(tester);
-    expect(appBarTitle('Segunda'), findsOneWidget);
+    expect(appBarTitle('Tarefas'), findsOneWidget);
     expect(find.byType(CadenceNavigationBar), findsOneWidget);
   });
 
@@ -101,7 +101,7 @@ void main() {
           closeStreamsSynchronously: true,
         ),
       );
-      const tabs = [NavTab.today, NavTab.tasks, NavTab.pomodoro];
+      const tabs = [NavTab.tasks, NavTab.agenda, NavTab.pomodoro];
       final taskId = (await tester.runAsync(() async {
         await SettingsRepository(db.settingsDao)
             .setString(navTabsSettingKey, encodeNavTabs(tabs));

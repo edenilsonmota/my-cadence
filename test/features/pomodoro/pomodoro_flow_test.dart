@@ -24,8 +24,7 @@ Future<void> openHubAndStartFocus(WidgetTester tester, String title) async {
   await settle(tester);
   await tester.tap(find.text(title));
   await settle(tester);
-  // Sem sessões, o pomodoro é um atalho no topo do hub.
-  await tester.tap(find.widgetWithText(ActionChip, 'Pomodoro'));
+  await tester.tap(find.byTooltip('Iniciar foco'));
   await settle(tester);
 }
 
@@ -141,7 +140,7 @@ void main() {
     },
   );
 
-  testWidgets('pelo menu: foco vencido com o app fechado traz a tarefa junto', (
+  testWidgets('foco vencido com o app fechado traz a tarefa junto', (
     tester,
   ) async {
     await pumpApp(
@@ -160,9 +159,7 @@ void main() {
     );
     expect(find.text('Foco concluído'), findsOneWidget); // mini-player
 
-    await tester.tap(find.byTooltip('Abrir menu de navegação'));
-    await settle(tester);
-    await tester.tap(find.text('Pomodoro'));
+    await tester.tap(find.text('Pomodoro').last);
     await settle(tester);
 
     expect(find.text('Foco concluído!'), findsOneWidget);

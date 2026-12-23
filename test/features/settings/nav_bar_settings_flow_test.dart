@@ -43,8 +43,8 @@ void main() {
       expect(appBarTitle('Barra de navegação'), findsOneWidget);
       expect(find.text('Na barra · 4 de 4 abas'), findsOneWidget);
 
-      // Desliga Hoje: cai para o mínimo (3).
-      await tester.tap(switchOf('Hoje'));
+      // Desliga a Agenda: cai para o mínimo (3).
+      await tester.tap(switchOf('Agenda'));
       await settle(tester);
       expect(find.text('Na barra · 3 de 4 abas'), findsOneWidget);
       expect(find.text('Aba inicial · mínimo de 3 abas'), findsOneWidget);
@@ -54,7 +54,7 @@ void main() {
       final saved = await tester.runAsync(
         () => SettingsRepository(db.settingsDao).getString(navTabsSettingKey),
       );
-      expect(saved, 'tasks,agenda,stats');
+      expect(saved, 'tasks,pomodoro,stats');
 
       // Restaura padrão.
       await tester.dragUntilVisible(
@@ -79,20 +79,20 @@ void main() {
     final db = await pumpApp(tester);
     await openNavBarSettings(tester);
 
-    // Arrasta "Tarefas" (posição 1) para cima de "Hoje" (posição 0).
+    // Arrasta "Agenda" (posição 1) para cima de "Tarefas" (posição 0).
     final handle = find.descendant(
-      of: find.widgetWithText(RowFrame, 'Tarefas'),
+      of: find.widgetWithText(RowFrame, 'Agenda'),
       matching: find.byIcon(AppIcons.dragHandle),
     );
     await tester.ensureVisible(handle);
     await settle(tester);
     final handleCenter = tester.getCenter(handle);
-    final todayTop = tester
-        .getTopLeft(find.widgetWithText(RowFrame, 'Hoje'))
+    final firstTop = tester
+        .getTopLeft(find.widgetWithText(RowFrame, 'Tarefas'))
         .dy;
     final gesture = await tester.startGesture(handleCenter);
     await tester.pump();
-    final dy = (todayTop - handleCenter.dy) / 5;
+    final dy = (firstTop - handleCenter.dy) / 5;
     for (var i = 0; i < 5; i++) {
       await gesture.moveBy(Offset(0, dy));
       await tester.pump(const Duration(milliseconds: 50));
@@ -103,7 +103,7 @@ void main() {
     final saved = await tester.runAsync<String?>(
       () => SettingsRepository(db.settingsDao).getString(navTabsSettingKey),
     );
-    expect(saved, 'tasks,today,agenda,stats');
+    expect(saved, 'agenda,tasks,pomodoro,stats');
   });
 
   testWidgets('barra customizada abre na 1ª aba e põe o resto no menu', (
@@ -122,7 +122,6 @@ void main() {
     expect(navBarLabel('Pomodoro'), findsOneWidget);
     expect(navBarLabel('Métricas'), findsOneWidget);
     expect(navBarLabel('Tarefas'), findsOneWidget);
-    expect(navBarLabel('Hoje'), findsNothing);
     expect(navBarLabel('Agenda'), findsNothing);
 
     // Troca para a aba Métricas dentro do shell (continua com barra e menu).
@@ -135,7 +134,7 @@ void main() {
     // Telas fora da barra aparecem no menu lateral e abrem por cima do shell.
     await tester.tap(find.byTooltip('Abrir menu de navegação'));
     await settle(tester);
-    for (final label in ['Hoje', 'Agenda', 'Ajustes']) {
+    for (final label in ['Agenda', 'Ajustes']) {
       expect(
         find.descendant(of: find.byType(AppDrawer), matching: find.text(label)),
         findsOneWidget,
@@ -150,10 +149,13 @@ void main() {
     );
 
     await tester.tap(
-      find.descendant(of: find.byType(AppDrawer), matching: find.text('Hoje')),
+      find.descendant(
+        of: find.byType(AppDrawer),
+        matching: find.text('Agenda'),
+      ),
     );
     await settle(tester);
-    expect(appBarTitle('Segunda'), findsOneWidget);
+    expect(appBarTitle('Novembro'), findsOneWidget);
     expect(find.byType(CadenceNavigationBar), findsNothing);
 
     await tester.tap(find.byTooltip('Voltar'));
@@ -166,10 +168,10 @@ void main() {
     'remover a aba ativa nos ajustes volta para a nova 1ª aba sem erro',
     (tester) async {
       await pumpApp(tester);
-      expect(appBarTitle('Segunda'), findsOneWidget);
+      expect(appBarTitle('Tarefas'), findsOneWidget);
 
       await openNavBarSettings(tester);
-      await tester.tap(switchOf('Hoje'));
+      await tester.tap(switchOf('Tarefas'));
       await settle(tester);
 
       // Volta para Ajustes e depois para o shell.
@@ -178,9 +180,9 @@ void main() {
       await tester.tap(find.byTooltip('Voltar'));
       await settle(tester);
 
-      expect(appBarTitle('Tarefas'), findsOneWidget);
-      expect(navBarLabel('Hoje'), findsNothing);
-      expect(navBarLabel('Tarefas'), findsOneWidget);
+      expect(appBarTitle('Novembro'), findsOneWidget);
+      expect(navBarLabel('Tarefas'), findsNothing);
+      expect(navBarLabel('Agenda'), findsOneWidget);
     },
   );
 
@@ -192,7 +194,7 @@ void main() {
         clock: () => DateTime(2026, 11, 23, 9, 5),
         seed: (db) async {
           await SettingsRepository(db.settingsDao)
-              .setString(navTabsSettingKey, 'today,tasks,pomodoro');
+              .setString(navTabsSettingKey, 'tasks,agenda,pomodoro');
           await PomodoroRepository(db.pomodoroDao).startSession(
             kind: PomodoroKind.foco,
             plannedMinutes: 25,
@@ -201,8 +203,8 @@ void main() {
         },
       );
 
-      // Em Hoje, o mini-player aparece com 20:00.
-      expect(appBarTitle('Segunda'), findsOneWidget);
+      // Em Tarefas, o mini-player aparece com 20:00.
+      expect(appBarTitle('Tarefas'), findsOneWidget);
       expect(find.text('20:00'), findsOneWidget);
 
       // Tocar no mini-player troca para a aba Pomodoro e oculta o mini-player.

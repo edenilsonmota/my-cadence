@@ -485,7 +485,8 @@ Melhorias nos cadernos e no editor de páginas, entregues em fases incrementais 
 - **Esquema v12:** as 8 tabelas (`Decks`, `Flashcards`, `ReviewLogs`, `Notebooks`, `NotePages`, `TaskPageLinks`,
   `TaskNotebookLinks`, `TaskDeckLinks`) são apagadas na migração; o upgrader do snapshot descarta as mesmas tabelas de
   backups e cópias antigas do Drive. Tarefas, tags, pomodoros, histórico e ajustes ficam.
-- Barra de navegação padrão: Hoje, Tarefas, Agenda e Métricas (de 3 a 4 abas), com o "+" no meio; Pomodoro no menu.
+- Barra de navegação padrão: Tarefas, Agenda, Pomodoro e Métricas (de 3 a 4 abas), com o "+" no meio. A aba Hoje foi
+  integrada a Tarefas na 2.2.0.
 - Redesenho (dez/2026): criação de tarefa numa folha só, métricas por período com gráfico próprio (sem `fl_chart`),
   Tarefas em Abertas/Rotinas/Feitas. As regras atuais estão no `CLAUDE.md`.
 

@@ -47,24 +47,6 @@ class TasksDao extends DatabaseAccessor<AppDatabase> with _$TasksDaoMixin {
             ..orderBy([(t) => OrderingTerm.asc(t.dueAt)]))
           .watch();
 
-  /// Tarefas raiz sem prazo e não concluídas.
-  Stream<List<Task>> watchUndatedRoots() =>
-      (_alive()
-            ..where(
-              (t) =>
-                  t.dueAt.isNull() &
-                  t.parentId.isNull() &
-                  t.status.isIn([
-                    TaskStatus.aFazer.name,
-                    TaskStatus.fazendo.name,
-                  ]),
-            )
-            ..orderBy([
-              (t) => OrderingTerm.asc(t.sortOrder),
-              (t) => OrderingTerm.asc(t.id),
-            ]))
-          .watch();
-
   /// Maior `sortOrder` entre as irmãs (subtarefas de [parentId], ou raízes).
   Future<int> maxSortOrder(String? parentId) async {
     final max = tasks.sortOrder.max();

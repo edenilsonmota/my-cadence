@@ -16,19 +16,22 @@ import '../../data/providers.dart';
 import '../../shared/widgets/appearance_badge.dart';
 import '../../shared/widgets/appearance_picker.dart';
 import '../../shared/widgets/empty_state.dart';
-import '../../shared/widgets/section_header.dart';
+import '../../shared/widgets/form_controls.dart';
+import '../../shared/widgets/occurrence_strip.dart';
 import '../../shared/widgets/skeleton.dart';
-import '../../shared/widgets/tag_chip.dart';
+import '../../shared/widgets/tab_scaffold.dart';
 import 'alarms.dart';
-import 'hub/hub_tools.dart';
+import 'hub/hub_focus.dart';
 import 'reminder_offsets.dart';
+import 'routine_history_logic.dart';
 import 'task_providers.dart';
+import 'task_sheet.dart';
 import 'templates.dart';
 import 'widgets/reschedule_sheet.dart';
 import 'widgets/task_tile.dart';
 
-/// Hub da tarefa. Nesta etapa: dados da tarefa, status e subtarefas. Cards,
-/// pomodoro e páginas entram na Etapa 4.
+/// Detalhes da tarefa: o que é, quando é, subtarefas, histórico da rotina e
+/// foco. As ações ficam numa barra fixa embaixo.
 class TaskPage extends ConsumerWidget {
   const TaskPage({required this.taskId, super.key});
 
@@ -100,7 +103,6 @@ class _TaskHub extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final lang = context.lang;
-    final theme = Theme.of(context);
     final space = context.space;
     final resolver = ref.watch(appearanceResolverProvider);
     final today = ref.watch(todayProvider);
@@ -110,10 +112,6 @@ class _TaskHub extends ConsumerWidget {
         : ref.watch(taskProvider(task.parentId!)).value;
     final done = task.status == TaskStatus.feita;
     final repo = ref.read(tasksRepositoryProvider);
-
-    String when(DateTime d) => task.hasTime
-        ? '${formatDate(d, today, lang: lang)}, ${formatTime(d)}'
-        : formatDate(d, today, lang: lang);
 
     final offsets = effectiveReminderOffsets(task);
     final allDayHour =
@@ -148,45 +146,58 @@ class _TaskHub extends ConsumerWidget {
       allDayHour: allDayHour,
     );
 
+    final schedule = formatTaskSchedule(
+      startAt: task.startAt,
+      dueAt: task.dueAt,
+      hasTime: task.hasTime,
+      today: today,
+      lang: lang,
+    );
+    final alarm = task.reminderMode == ReminderMode.alarme;
+    void edit(TaskField field) =>
+        context.push(Routes.editTask(task.id, field: field.name));
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(parent == null ? l10n.taskSingular : l10n.subtaskSingular),
+        actionsPadding: EdgeInsets.only(right: space.sm),
         actions: [
-          IconButton(
-            tooltip: l10n.templateSave,
-            icon: const Icon(AppIcons.template),
-            onPressed: () => saveTaskAsTemplate(context, ref, task),
-          ),
           IconButton(
             tooltip: l10n.actionEdit,
             icon: const Icon(AppIcons.edit),
             onPressed: () => context.push(Routes.editTask(task.id)),
           ),
-          IconButton(
-            tooltip: l10n.actionDelete,
-            icon: const Icon(AppIcons.delete),
-            onPressed: () => _delete(context, ref),
+          PopupMenuButton<VoidCallback>(
+            icon: const Icon(AppIcons.more),
+            onSelected: (action) => action(),
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: () => saveTaskAsTemplate(context, ref, task),
+                child: Text(l10n.templateSave),
+              ),
+              PopupMenuItem(
+                value: () => _delete(context, ref),
+                child: Text(l10n.actionDelete),
+              ),
+            ],
           ),
         ],
       ),
+      bottomNavigationBar: _ActionBar(
+        task: task,
+        onSnooze: canSnooze ? snoozeTo : null,
+      ),
       body: ListView(
-        padding: EdgeInsets.only(bottom: space.xxl),
+        padding: EdgeInsets.only(bottom: space.xl),
         children: [
-          if (parent != null)
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: space.sm),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  icon: const Icon(AppIcons.subtask),
-                  label: Text(l10n.subtaskOf(parent.title)),
-                  onPressed: () => context.push(Routes.task(parent.id)),
-                ),
+          _Inset([
+            if (parent != null)
+              LinkRow(
+                icon: AppIcons.subtask,
+                label: l10n.subtaskOf(parent.title),
+                onTap: () => context.push(Routes.task(parent.id)),
               ),
-            ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(space.page, space.sm, space.page, 0),
-            child: Row(
+            SizedBox(height: space.sm),
+            Row(
               children: [
                 Tooltip(
                   message: l10n.fieldIconAndColor,
@@ -201,201 +212,346 @@ class _TaskHub extends ConsumerWidget {
                           repeats: task.recurrenceRule != null,
                         ),
                       ),
-                      size: AppIconSize.feature,
                     ),
                   ),
                 ),
-                SizedBox(width: space.lg),
+                SizedBox(width: space.md),
                 Expanded(
                   child: Text(
                     task.title,
-                    style: theme.textTheme.headlineSmall!.copyWith(
+                    style: context.text.headlineMedium!.copyWith(
                       decoration: done ? TextDecoration.lineThrough : null,
                     ),
                   ),
                 ),
               ],
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(space.page, space.lg, space.page, 0),
-            child: Wrap(
-              spacing: space.sm,
-              runSpacing: space.sm,
-              children: [
-                PopupMenuButton<TaskStatus>(
-                  tooltip: l10n.taskChangeStatus,
-                  initialValue: task.status,
-                  onSelected: (s) => s == TaskStatus.feita
-                      ? completeAndAnnounce(
-                          ScaffoldMessenger.of(context),
-                          ref,
-                          task,
-                        )
-                      : repo.setStatus(task.id, s),
-                  itemBuilder: (_) => [
-                    for (final s in TaskStatus.values)
-                      PopupMenuItem(value: s, child: Text(s.labelFor(l10n))),
-                  ],
-                  // A setinha fica dentro do rótulo: o `deleteIcon` do Chip
-                  // anunciaria "Excluir" para o leitor de tela.
-                  child: Chip(
-                    label: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(task.status.labelFor(l10n)),
-                        const ExcludeSemantics(
-                          child: Icon(
-                            AppIcons.dropdown,
-                            size: AppIconSize.meta,
-                          ),
-                        ),
-                      ],
-                    ),
+            if (task.notes case final notes? when notes.trim().isNotEmpty)
+              Padding(
+                padding: EdgeInsets.only(top: space.md),
+                child: Text(
+                  notes,
+                  style: context.text.bodyLarge!.copyWith(
+                    color: context.colors.onSurfaceVariant,
                   ),
                 ),
+              ),
+            SizedBox(height: space.lg),
+            Wrap(
+              spacing: space.lg,
+              runSpacing: space.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                _StatusPill(task: task),
+                for (final tag in tags)
+                  _Meta(
+                    leading: Container(
+                      width: space.sm,
+                      height: space.sm,
+                      decoration: BoxDecoration(
+                        color: context.palette.byName(tag.colorKey).strong,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    label: tag.name,
+                    onTap: () => edit(TaskField.tags),
+                  ),
                 if (task.priority > 0)
-                  Chip(
-                    avatar: Icon(
+                  _Meta(
+                    leading: Icon(
                       AppIcons.priority,
+                      size: AppIconSize.meta,
                       color: switch (task.priority) {
                         3 => context.palette.danger.strong,
                         2 => context.palette.warning.strong,
-                        _ => null,
+                        _ => context.colors.onSurfaceVariant,
                       },
                     ),
-                    label: Text(
-                      l10n.taskPriorityBadge(
-                        priorityLabel(task.priority, l10n),
-                      ),
+                    label: l10n.taskPriorityMeta(
+                      priorityLabel(task.priority, l10n).toLowerCase(),
                     ),
-                  ),
-                for (final tag in tags)
-                  TagChip(name: tag.name, colorKey: tag.colorKey),
-                if (!done)
-                  ActionChip(
-                    avatar: const Icon(AppIcons.date),
-                    label: Text(l10n.rescheduleAction),
-                    onPressed: () => showRescheduleSheet(context, ref, task),
+                    onTap: () => edit(TaskField.priority),
                   ),
               ],
             ),
-          ),
-          if (task.status == TaskStatus.pausada)
-            Padding(
-              padding: EdgeInsets.fromLTRB(space.page, space.md, space.page, 0),
-              child: Container(
-                padding: EdgeInsets.all(space.md),
-                decoration: BoxDecoration(
-                  color: context.palette.warning.tint,
-                  borderRadius: context.radius.mdAll,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      AppIcons.pause,
-                      size: AppIconSize.standard,
-                      color: context.palette.warning.onTint,
-                    ),
-                    SizedBox(width: space.sm),
-                    Expanded(
-                      child: Text(
-                        l10n.pausedBanner,
-                        style: context.text.bodySmall!.copyWith(
-                          color: context.palette.warning.onTint,
-                        ),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () =>
-                          repo.setStatus(task.id, TaskStatus.aFazer),
-                      child: Text(l10n.actionResume),
-                    ),
-                  ],
-                ),
+            if (task.status == TaskStatus.pausada) ...[
+              SizedBox(height: space.lg),
+              _PausedBanner(
+                onResume: () => repo.setStatus(task.id, TaskStatus.aFazer),
               ),
-            ),
-          SizedBox(height: space.sm),
-          if (task.startAt case final start?)
-            _Info(AppIcons.start, l10n.fieldStart, when(start)),
-          if (task.dueAt case final due?)
-            _Info(AppIcons.date, l10n.fieldDue, when(due)),
-          if (task.recurrenceRule case final rule?)
-            _Info(
-              AppIcons.repeat,
-              l10n.fieldRecurrence,
-              RecurrenceRule.parse(rule).describe(lang: lang),
-            ),
-          if (offsets.isNotEmpty)
-            _Info(
-              task.reminderMode == ReminderMode.alarme
-                  ? AppIcons.alarm
-                  : AppIcons.notification,
-              task.reminderMode == ReminderMode.alarme
-                  ? l10n.fieldAlarm
-                  : offsets.length > 1
-                  ? l10n.fieldReminders
-                  : l10n.fieldReminder,
-              '${offsets.map(formatOffset).join(', ')}'
-              '${task.reminderMode == ReminderMode.alarme ? ' · ${l10n.reminderModeAlarm}' : ''}',
-            ),
-          if (offsets.isNotEmpty && nag != null)
-            _Info(
-              AppIcons.repeat,
-              l10n.fieldNagIfOverdue,
-              l10n.nagHubDetail(nag, maxNagRepeats),
-            ),
-          if (task.notes case final notes?)
-            Padding(
-              padding: EdgeInsets.fromLTRB(space.page, space.sm, space.page, 0),
-              child: Text(notes, style: theme.textTheme.bodyMedium),
-            ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              space.page,
-              space.lg,
-              space.page,
-              space.sm,
-            ),
-            child: done
-                ? OutlinedButton.icon(
-                    icon: const Icon(AppIcons.undo),
-                    label: Text(l10n.actionReopen),
-                    onPressed: () =>
-                        toggleDone(ScaffoldMessenger.of(context), ref, task),
-                  )
-                : Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton.icon(
-                          icon: const Icon(AppIcons.check),
-                          label: Text(l10n.actionComplete),
-                          onPressed: () => toggleDone(
-                            ScaffoldMessenger.of(context),
-                            ref,
-                            task,
-                          ),
-                        ),
+            ],
+            SizedBox(height: space.sm),
+            LinkRow(
+              icon: AppIcons.date,
+              label: schedule ?? l10n.fieldNoDate,
+              onTap: done
+                  ? null
+                  : () => showRescheduleSheet(context, ref, task),
+              trailing: done
+                  ? null
+                  : Text(
+                      l10n.rescheduleAction,
+                      style: context.text.labelLarge!.copyWith(
+                        color: context.colors.primary,
                       ),
-                      if (canSnooze) ...[
-                        SizedBox(width: space.sm),
-                        _SnoozeButton(onSelect: snoozeTo),
-                      ],
-                    ],
-                  ),
-          ),
-          HubTools(task: task, part: HubToolsPart.shortcuts),
-          if (task.recurrenceRule case final rule?)
-            _RoutineHistory(
-              taskId: task.id,
-              rule: RecurrenceRule.parse(rule),
-              today: today,
+                    ),
             ),
+            if (task.recurrenceRule case final rule?)
+              LinkRow(
+                icon: AppIcons.repeat,
+                label: RecurrenceRule.parse(rule).describe(lang: lang),
+                onTap: () => edit(TaskField.repeat),
+              ),
+            if (offsets.isNotEmpty)
+              LinkRow(
+                icon: alarm ? AppIcons.alarm : AppIcons.notification,
+                label:
+                    '${offsets.map(formatOffset).join(', ')}'
+                    '${alarm ? ' · ${l10n.reminderModeAlarm}' : ''}',
+                detail: nag == null
+                    ? null
+                    : l10n.nagHubDetail(nag, maxNagRepeats),
+                onTap: () => edit(TaskField.remind),
+              ),
+          ]),
+          // De ponta a ponta, como nas listas: a margem é do próprio item.
           _Subtasks(task: task, today: today),
-          HubTools(task: task, part: HubToolsPart.sections),
+          _Inset([
+            if (task.recurrenceRule case final rule?)
+              _RoutineHistory(
+                taskId: task.id,
+                rule: RecurrenceRule.parse(rule),
+                today: today,
+              ),
+            HubFocus(task: task),
+          ]),
         ],
       ),
     );
+  }
+}
+
+/// Trecho da tela com a margem lateral padrão.
+class _Inset extends StatelessWidget {
+  const _Inset(this.children);
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(horizontal: context.space.page),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
+}
+
+/// Situação da tarefa; tocar troca.
+class _StatusPill extends ConsumerWidget {
+  const _StatusPill({required this.task});
+
+  final Task task;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final space = context.space;
+    return PopupMenuButton<TaskStatus>(
+      tooltip: l10n.taskChangeStatus,
+      initialValue: task.status,
+      borderRadius: context.radius.pillAll,
+      onSelected: (s) => s == TaskStatus.feita
+          ? completeAndAnnounce(ScaffoldMessenger.of(context), ref, task)
+          : ref.read(tasksRepositoryProvider).setStatus(task.id, s),
+      itemBuilder: (_) => [
+        for (final s in TaskStatus.values)
+          PopupMenuItem(value: s, child: Text(s.labelFor(l10n))),
+      ],
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 36),
+        padding: EdgeInsets.only(left: space.md, right: space.sm),
+        decoration: BoxDecoration(
+          color: context.colors.surfaceContainerHigh,
+          borderRadius: context.radius.pillAll,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(task.status.labelFor(l10n), style: context.text.labelLarge),
+            SizedBox(width: space.xs),
+            const Icon(AppIcons.dropdown, size: AppIconSize.meta),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Tag ou prioridade, em texto; tocar edita.
+class _Meta extends StatelessWidget {
+  const _Meta({
+    required this.leading,
+    required this.label,
+    required this.onTap,
+  });
+
+  final Widget leading;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: context.radius.smAll,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 36),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          leading,
+          SizedBox(width: context.space.sm),
+          Flexible(
+            child: Text(
+              label,
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _PausedBanner extends StatelessWidget {
+  const _PausedBanner({required this.onResume});
+
+  final VoidCallback onResume;
+
+  @override
+  Widget build(BuildContext context) {
+    final space = context.space;
+    final tones = context.palette.warning;
+    return Container(
+      padding: EdgeInsets.all(space.md),
+      decoration: BoxDecoration(
+        color: tones.tint,
+        borderRadius: context.radius.lgAll,
+      ),
+      child: Row(
+        children: [
+          Icon(AppIcons.pause, size: AppIconSize.standard, color: tones.onTint),
+          SizedBox(width: space.sm),
+          Expanded(
+            child: Text(
+              context.l10n.pausedBanner,
+              style: context.text.bodySmall!.copyWith(color: tones.onTint),
+            ),
+          ),
+          TextButton(
+            onPressed: onResume,
+            child: Text(context.l10n.actionResume),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// O que se faz com a tarefa, sempre à mão: adiar, focar e concluir.
+class _ActionBar extends ConsumerWidget {
+  const _ActionBar({required this.task, required this.onSnooze});
+
+  final Task task;
+  final Future<void> Function(DateTime target)? onSnooze;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final space = context.space;
+    final done = task.status == TaskStatus.feita;
+    void toggle() => toggleDone(ScaffoldMessenger.of(context), ref, task);
+    const size = Size(64, 52);
+    final shape = RoundedRectangleBorder(borderRadius: context.radius.lgAll);
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          space.page,
+          space.sm,
+          space.page,
+          space.md,
+        ),
+        child: Row(
+          children: [
+            if (onSnooze case final snooze?) ...[
+              _SnoozeButton(onSelect: snooze),
+              SizedBox(width: space.sm),
+            ],
+            _SquareAction(
+              tooltip: l10n.statsStartFocus,
+              icon: AppIcons.pomodoro,
+              onTap: () => context.push(Routes.pomodoro(taskId: task.id)),
+            ),
+            SizedBox(width: space.sm),
+            Expanded(
+              child: done
+                  ? FilledButton.tonalIcon(
+                      style: FilledButton.styleFrom(
+                        minimumSize: size,
+                        shape: shape,
+                      ),
+                      icon: const Icon(AppIcons.undo),
+                      label: Text(l10n.actionReopen),
+                      onPressed: toggle,
+                    )
+                  : FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        minimumSize: size,
+                        shape: shape,
+                      ),
+                      icon: const Icon(AppIcons.check),
+                      label: Text(l10n.actionComplete),
+                      onPressed: toggle,
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Botão quadrado da barra de ações. Sem [onTap], quem recebe o toque é quem
+/// o envolve (o menu de adiar).
+class _SquareAction extends StatelessWidget {
+  const _SquareAction({required this.icon, this.tooltip, this.onTap});
+
+  final IconData icon;
+  final String? tooltip;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final box = Container(
+      width: 52,
+      height: 52,
+      alignment: Alignment.center,
+      child: Icon(icon, color: context.colors.onSurface),
+    );
+    final button = Material(
+      color: context.colors.surfaceContainerHigh,
+      borderRadius: context.radius.lgAll,
+      child: onTap == null
+          ? box
+          : InkWell(
+              onTap: onTap,
+              borderRadius: context.radius.lgAll,
+              child: box,
+            ),
+    );
+    return tooltip == null ? button : Tooltip(message: tooltip, child: button);
   }
 }
 
@@ -432,40 +588,7 @@ class _SnoozeButton extends ConsumerWidget {
           child: Text(l10n.snoozeTomorrowMorning(formatTime(tomorrow))),
         ),
       ],
-      child: IgnorePointer(
-        child: OutlinedButton.icon(
-          icon: const Icon(AppIcons.snooze),
-          label: Text(l10n.actionSnooze),
-          onPressed: () {},
-        ),
-      ),
-    );
-  }
-}
-
-class _Info extends StatelessWidget {
-  const _Info(this.icon, this.label, this.value);
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      dense: true,
-      leading: Icon(icon),
-      title: Text(label),
-      trailing: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 200),
-        child: Text(
-          value,
-          textAlign: TextAlign.end,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-      ),
+      child: const _SquareAction(icon: AppIcons.snooze),
     );
   }
 }
@@ -532,10 +655,12 @@ class _SubtasksState extends ConsumerState<_Subtasks> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(
-          l10n.subtasksSection,
-          detail: subtasks.isEmpty ? null : '$doneCount/${subtasks.length}',
-        ),
+        _Inset([
+          ListPageTitle(
+            l10n.subtasksSection,
+            detail: subtasks.isEmpty ? null : '$doneCount/${subtasks.length}',
+          ),
+        ]),
         ReorderableListView(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -551,7 +676,13 @@ class _SubtasksState extends ConsumerState<_Subtasks> {
                   trailing: ReorderableDragStartListener(
                     index: index,
                     child: Padding(
-                      padding: EdgeInsets.all(context.space.sm),
+                      padding: EdgeInsets.fromLTRB(
+                        context.space.sm,
+                        context.space.sm,
+                        // Alinha os pontos à margem da página.
+                        context.space.sm + 6,
+                        context.space.sm,
+                      ),
                       child: Icon(
                         AppIcons.dragHandle,
                         semanticLabel: l10n.actionDrag,
@@ -591,7 +722,7 @@ class _SubtasksState extends ConsumerState<_Subtasks> {
   }
 }
 
-/// Sequência atual e acesso ao histórico completo de uma rotina.
+/// Sequência e últimos dias da rotina; tocar abre o histórico completo.
 class _RoutineHistory extends ConsumerWidget {
   const _RoutineHistory({
     required this.taskId,
@@ -607,115 +738,96 @@ class _RoutineHistory extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final space = context.space;
-    final palette = context.palette;
-    final completions =
-        ref.watch(completionsProvider(taskId)).value ?? const [];
-    final doneList = [
+    final colors = context.colors;
+    final completions = <TaskCompletion>[
+      ...ref.watch(completionsProvider(taskId)).value ?? const [],
+    ]..sort((a, b) => a.occurrence.compareTo(b.occurrence));
+    final summary = summarizeRoutineHistory(completions);
+    final streak = routineStreak(rule, [
       for (final c in completions)
-        if (c.status == OccurrenceStatus.concluida) c,
-    ];
-    final missedCount = completions.length - doneList.length;
-    final theme = Theme.of(context);
-    final streak = routineStreak(
-      rule,
-      doneList.map((c) => c.occurrence),
-      today,
-    );
+        if (c.status == OccurrenceStatus.concluida) c.occurrence,
+    ], today);
     final daily = rule.frequency == Frequency.daily && rule.interval == 1;
-    final streakText = streak == 0
-        ? l10n.routineNoStreak
-        : daily
-        ? l10n.routineStreakDays(
-            streak,
-            streak == 1 ? l10n.routineDaySingular : l10n.routineDayPlural,
-          )
-        : l10n.routineStreakDays(
-            streak,
-            streak == 1 ? l10n.routineTimeSingular : l10n.routineTimePlural,
-          );
-    final doneSummary = doneList.isEmpty && missedCount == 0
+    final unit = switch ((daily, streak == 1)) {
+      (true, true) => l10n.routineDaySingular,
+      (true, false) => l10n.routineDayPlural,
+      (false, true) => l10n.routineTimeSingular,
+      (false, false) => l10n.routineTimePlural,
+    };
+    final total = summary.total == 0
         ? l10n.routineNotCompletedYet
-        : missedCount == 0
-        ? l10n.routineTotalCompletions(
-            doneList.length,
-            doneList.length == 1 ? l10n.unitCompletion : l10n.unitCompletions,
-          )
-        : '${l10n.routineTotalCompletions(doneList.length, doneList.length == 1 ? l10n.unitCompletion : l10n.unitCompletions)}'
-              ' · ${l10n.routineMissedCount(missedCount)}';
+        : l10n.hubRoutineDone(summary.done, summary.total);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(l10n.routineHistory),
-        ListTile(
-          leading: Icon(
-            AppIcons.streak,
-            color: streak > 0 ? theme.colorScheme.tertiary : null,
-          ),
-          title: Text(streakText),
-          subtitle: Text(doneSummary),
-        ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(space.page, space.xs, space.page, 0),
-          child: Wrap(
-            spacing: space.sm,
-            runSpacing: space.sm,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              FilledButton.tonalIcon(
-                onPressed: () => context.push(Routes.taskHistory(taskId)),
-                icon: const Icon(AppIcons.history, size: AppIconSize.standard),
-                label: Text(l10n.routineViewHistory),
+        ListPageTitle(l10n.routineHistory),
+        SizedBox(height: space.xs),
+        Material(
+          color: colors.surfaceContainerLow,
+          borderRadius: context.radius.lgAll,
+          child: InkWell(
+            borderRadius: context.radius.lgAll,
+            onTap: () => context.push(Routes.taskHistory(taskId)),
+            child: Padding(
+              padding: EdgeInsets.all(space.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      if (streak > 0) ...[
+                        Icon(
+                          AppIcons.streak,
+                          size: AppIconSize.standard,
+                          color: colors.primary,
+                        ),
+                        SizedBox(width: space.sm),
+                      ],
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            text: streak > 0
+                                ? l10n.routineStreakDays(streak, unit)
+                                : total,
+                            children: [
+                              if (streak > 0)
+                                TextSpan(
+                                  text: '  $total',
+                                  style: context.text.bodyMedium!.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ),
+                            ],
+                          ),
+                          style: context.text.titleMedium,
+                        ),
+                      ),
+                      Icon(
+                        AppIcons.chevronRight,
+                        size: AppIconSize.standard,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                  if (completions.isNotEmpty) ...[
+                    SizedBox(height: space.lg),
+                    OccurrenceStrip(
+                      days: [
+                        for (final c in completions)
+                          (
+                            day: c.occurrence,
+                            done: c.status == OccurrenceStatus.concluida,
+                          ),
+                      ],
+                    ),
+                  ],
+                ],
               ),
-              _HistoryCountBadge(
-                icon: AppIcons.check,
-                label: l10n.routineDoneCount(doneList.length),
-                tones: palette.success,
-              ),
-              _HistoryCountBadge(
-                icon: AppIcons.close,
-                label: l10n.routineMissedCount(missedCount),
-                tones: palette.danger,
-              ),
-            ],
+            ),
           ),
         ),
       ],
-    );
-  }
-}
-
-class _HistoryCountBadge extends StatelessWidget {
-  const _HistoryCountBadge({
-    required this.icon,
-    required this.label,
-    required this.tones,
-  });
-
-  final IconData icon;
-  final String label;
-  final Tones tones;
-
-  @override
-  Widget build(BuildContext context) {
-    final space = context.space;
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: space.sm, vertical: space.xs),
-      decoration: BoxDecoration(
-        color: tones.tint,
-        borderRadius: context.radius.pillAll,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: AppIconSize.meta, color: tones.strong),
-          SizedBox(width: space.xs),
-          Text(
-            label,
-            style: context.text.labelMedium?.copyWith(color: tones.onTint),
-          ),
-        ],
-      ),
     );
   }
 }

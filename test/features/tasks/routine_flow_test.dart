@@ -11,9 +11,7 @@ TasksRepository repoOf(AppDatabase db) =>
     TasksRepository(db.tasksDao, db.tagsDao);
 
 void main() {
-  testWidgets('concluir rotina no Hoje avança e avisa a próxima', (
-    tester,
-  ) async {
+  testWidgets('concluir rotina avança e avisa a próxima', (tester) async {
     final db = await pumpApp(
       tester,
       seed: (db) => repoOf(db).createTask(
@@ -30,7 +28,8 @@ void main() {
     await settle(tester);
 
     expect(find.textContaining('Rotina concluída. Próxima:'), findsOneWidget);
-    expect(find.text('Meditar'), findsNothing); // foi para amanhã
+    expect(find.text('Hoje'), findsNothing); // foi para amanhã
+    expect(find.text('Próximos dias'), findsOneWidget);
     final task = (await tester.runAsync(
       () => repoOf(db).watchAllTasks().first,
     ))!.single;
@@ -56,14 +55,14 @@ void main() {
     await tester.tap(find.text('Ler 10 páginas'));
     await settle(tester);
     await tester.dragUntilVisible(
-      find.text('3 dias seguidos'),
+      find.textContaining('3 dias seguidos'),
       find.byType(ListView).first,
       const Offset(0, -200),
     );
 
     expect(find.text('Histórico'), findsOneWidget);
-    expect(find.text('3 dias seguidos'), findsOneWidget);
-    expect(find.text('3 conclusões no total'), findsOneWidget);
+    expect(find.textContaining('3 dias seguidos'), findsOneWidget);
+    expect(find.textContaining('3 de 3 feitas'), findsOneWidget);
     expect(find.text('Todo dia'), findsOneWidget);
   });
 

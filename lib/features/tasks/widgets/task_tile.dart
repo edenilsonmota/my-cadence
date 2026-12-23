@@ -85,15 +85,14 @@ Future<void> deleteWithUndo(
 }
 
 /// Item de tarefa: marcador, título e uma linha de detalhes (tags, repetição,
-/// subtarefas). A data fica à direita ou, em Hoje, a hora numa coluna à
-/// esquerda.
+/// subtarefas), com a data ou a hora à direita.
 class TaskTile extends ConsumerStatefulWidget {
   const TaskTile({
     required this.task,
     required this.today,
     this.depth = 0,
     this.trailing,
-    this.showTimeColumn = false,
+    this.underToday = false,
     super.key,
   });
 
@@ -104,8 +103,8 @@ class TaskTile extends ConsumerStatefulWidget {
   final int depth;
   final Widget? trailing;
 
-  /// Mostra a hora (ou o dia, se atrasada) numa coluna à esquerda.
-  final bool showTimeColumn;
+  /// Já está sob o título Hoje: à direita fica só a hora, sem repetir o dia.
+  final bool underToday;
 
   @override
   ConsumerState<TaskTile> createState() => _TaskTileState();
@@ -148,14 +147,14 @@ class _TaskTileState extends ConsumerState<TaskTile> {
     final day = moment == null
         ? null
         : formatShortDay(moment, widget.today, lang: lang);
-    final when = widget.showTimeColumn
-        ? (sameDay ? time : day)
-        : sameDay || overdue
-        ? (sameDay ? time ?? day : day)
+    final when = sameDay
+        ? time ?? (widget.underToday ? null : day)
+        : overdue
+        ? day
         : [?day, ?time].join(', ');
     final whenStyle = context.text.bodyMedium!.tabular.copyWith(
       color: overdue ? context.palette.late.strong : colors.onSurfaceVariant,
-      fontWeight: overdue && !widget.showTimeColumn ? FontWeight.w600 : null,
+      fontWeight: overdue ? FontWeight.w600 : null,
     );
 
     final details = [
@@ -187,23 +186,13 @@ class _TaskTileState extends ConsumerState<TaskTile> {
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             // O marcador tem 44 de toque e 24 visíveis: 10 de folga.
-            (widget.showTimeColumn ? space.xl : space.xl - 10) +
-                24.0 * widget.depth,
+            space.xl - 10 + 24.0 * widget.depth,
             space.xs,
             widget.trailing == null ? space.xl : space.sm,
             space.xs,
           ),
           child: Row(
             children: [
-              if (widget.showTimeColumn)
-                SizedBox(
-                  width: 46,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(when ?? '', style: whenStyle),
-                  ),
-                ),
               _Check(done: _done, onTap: _toggle),
               SizedBox(width: space.xs),
               Expanded(
@@ -242,7 +231,7 @@ class _TaskTileState extends ConsumerState<TaskTile> {
                   ),
                 ),
               ),
-              if (!widget.showTimeColumn && when != null) ...[
+              if (when != null) ...[
                 SizedBox(width: space.md),
                 Text(when, style: whenStyle),
               ],

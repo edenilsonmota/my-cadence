@@ -1,4 +1,6 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/db/enums.dart';
 import 'package:my_cadence/features/tasks/task_lists.dart';
 
@@ -32,19 +34,47 @@ void main() {
     );
   });
 
-  test('groupByDayPart separa pelo início e omite partes vazias', () {
-    DateTime at(int h, [int m = 0]) => DateTime(2026, 11, 23, h, m);
-    final groups = groupByDayPart([
-      makeTask('cedo', startAt: at(11, 59), dueAt: at(13), hasTime: true),
-      makeTask('noite', dueAt: at(18), hasTime: true),
-      makeTask('dia', dueAt: at(0)),
-    ]);
+  test('a busca olha título e notas', () {
+    final task = makeTask(
+      'a',
+      title: 'Prova',
+    ).copyWith(notes: const Value('Leis de Newton'));
+    expect(const TaskFilter(query: 'newton').matches(task, {}), isTrue);
+    expect(const TaskFilter(query: 'física').matches(task, {}), isFalse);
+  });
+
+  test('subtarefa de hoje entra no dia, com as de hora primeiro', () {
+    final today = DateTime(2026, 11, 23);
+    TaskNode node(Task t) => TaskNode(t, const [], matches: true);
+    final groups = withDueSubtasks(
+      groupByDue([
+        node(makeTask('mãe')),
+        node(makeTask('dia inteiro', dueAt: today)),
+      ], today),
+      [
+        makeTask(
+          'parte',
+          parentId: 'mãe',
+          dueAt: DateTime(2026, 11, 23, 15),
+          hasTime: true,
+        ),
+        makeTask('velha', parentId: 'mãe', dueAt: DateTime(2026, 11, 20)),
+        makeTask(
+          'pronta',
+          parentId: 'mãe',
+          dueAt: today,
+          status: TaskStatus.feita,
+        ),
+        makeTask('dia inteiro', dueAt: today),
+      ],
+      today,
+    );
     expect(
-      {for (final e in groups.entries) e.key: e.value.single.id},
+      {for (final e in groups.entries) e.key: titles(e.value)},
       {
-        DayPart.manha: 'cedo',
-        DayPart.noite: 'noite',
-        DayPart.diaInteiro: 'dia',
+        TaskGroup.atrasadas: ['velha'],
+        TaskGroup.hoje: ['parte', 'dia inteiro'],
+        TaskGroup.semData: ['mãe'],
       },
     );
   });

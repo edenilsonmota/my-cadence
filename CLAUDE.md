@@ -39,11 +39,11 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 - Lógica pura (recorrência, ocorrências, layout do calendário, métricas) fica **sem Flutter** e tem
   teste unitário.
 - Rotas centralizadas em `lib/app/router.dart` (`Routes`). Barra de navegação ajustável (`lib/app/nav_tabs.dart`,
-  puro e testado; salvo em `device.navTabs`, não sincroniza): de 3 a 4 abas (padrão: Hoje, Tarefas, Agenda e Métricas; o meio é do "+") dentre Hoje, Tarefas,
-  Agenda, Pomodoro e Métricas; o restante e Ajustes ficam no menu lateral (`AppDrawer`) e abrem por cima do
+  puro e testado; salvo em `device.navTabs`, não sincroniza): de 3 a 4 abas (padrão, e hoje todas: Tarefas, Agenda, Pomodoro e Métricas; o meio é do "+"); o restante e Ajustes ficam no menu lateral (`AppDrawer`) e abrem por cima do
   shell. `AppShell.isTab(context)` distingue tela em aba de tela empilhada; `openNavTab` troca para a aba ou empilha
   conforme a barra atual. `main.dart` e `pumpApp` carregam `device.navTabs` antes de criar o roteador
-  (`initialNavTabsProvider`) para abrir na primeira aba sem piscar.
+  (`initialNavTabsProvider`) para abrir na primeira aba sem piscar. **A aba Hoje foi integrada a Tarefas** (2.2.0): `today`
+  numa barra salva vira `tasks` no mesmo lugar (`normalizeNavTabs`).
 
 ## Banco e sync
 
@@ -115,8 +115,8 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   `appearanceResolverProvider`; ícone padrão `AppIcons.taskDefault(repeats:)`.
 - **Sem tipo de tarefa desde o esquema v8**: a coluna `kind` fica (legado, tarefas novas `simples`), mas nada na
   interface lê o tipo; a separação é por tags. A migração grava cor/ícone onde a aparência mudaria
-  (`legacyKindFixes`, também no upgrader do snapshot). No hub, o Pomodoro é atalho até ter
-  foco ou estimativa; depois vira seção.
+  (`legacyKindFixes`, também no upgrader do snapshot). Nos detalhes, o Pomodoro (`HubFocus`)
+  só vira seção com foco ou estimativa.
 - Seletor único `showAppearancePicker` (`shared/widgets/appearance_picker.dart`); `AppearanceBadge` e `TagChip`.
 
 ## Computador (`lib/desktop/`)
@@ -175,7 +175,7 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   No hub da tarefa, botão "Adiar" oferece 10 min, 1 h e "Amanhã cedo" (na hora de dia inteiro). O banco usa
   `shareAcrossIsolates`, WAL e `busy_timeout`; ao voltar ao app, as consultas são forçadas a reler.
 - Aviso diário opcional (`daily_reminders.dart` + `dailyReminderSyncProvider`, prefixo `reminders.`): resumo
-  diário de tarefas (abre Hoje), canal `resumos_diarios`, reagendado ao mudar os dados.
+  diário de tarefas (abre Tarefas), canal `resumos_diarios`, reagendado ao mudar os dados.
 - Nos testes, `alarmSchedulerProvider` é trocado por `FakeScheduler` (`test/helpers/fake_scheduler.dart`).
 - Testar alarme no aparelho: fechar com `adb shell am kill` (o `force-stop` apaga os alarmes do app).
 
@@ -245,8 +245,12 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   Ajustes é um índice com o valor atual de cada item; cada assunto tem a própria tela (`features/settings/`).
 - O menu lateral (`AppDrawer`) é do `AppShell`, não da aba, para cobrir a barra: abrir com `AppShell.openDrawer(context)`.
   No topo dele e de Ajustes fica o `AccountCard`, que abre a folha da conta.
-- Listas puras em `task_lists.dart`: Hoje por partes do dia (`groupByDayPart`), Tarefas em Abertas (`groupByDue`),
-  Rotinas e Feitas. `TaskTile` tem uma linha de detalhes em texto e a hora à esquerda só no Hoje.
+- Tarefas: data no topo e, em Abertas, o progresso do dia (`DayProgress`) e as metas. Listas puras em `task_lists.dart`:
+  Abertas (`groupByDue` + `withDueSubtasks`, que traz para o dia as subtarefas de hoje e atrasadas), Rotinas e Feitas.
+  `TaskTile` tem uma linha de detalhes em texto e a data ou hora à direita (`underToday`: sem repetir "hoje").
+- Filtros e opções curtas: `ToggleGrid` (colunas iguais), nunca `FilterChip`.
+- Detalhes da tarefa (`task_page.dart`): tudo na margem da página, linhas `LinkRow` que abrem a edição já no campo
+  (`Routes.editTask(id, field:)`), histórico em `OccurrenceStrip` e barra fixa embaixo (adiar, foco, concluir).
 - Testes da folha da tarefa: `editTaskField(tester, 'Tags', ...)` (`pump_app.dart`). A fonte dos testes é larga: estouro
   de largura neles é o mesmo que letra grande no aparelho; corrigir o layout, não o teste.
 - Testes de widget: `pumpApp(tester, seed: ..., today: ...)` de `test/helpers/pump_app.dart` (banco em

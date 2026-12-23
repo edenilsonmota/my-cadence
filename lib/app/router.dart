@@ -19,7 +19,6 @@ import '../features/tasks/task_draft.dart';
 import '../features/tasks/task_page.dart';
 import '../features/tasks/task_sheet.dart';
 import '../features/tasks/tasks_page.dart';
-import '../features/tasks/today_page.dart';
 import '../features/trash/trash_page.dart';
 import '../features/week/week_review_page.dart';
 import 'nav_tabs.dart';
@@ -28,7 +27,6 @@ import 'platform/app_platform.dart';
 
 /// Caminhos das rotas, para não espalhar strings pelo app.
 abstract final class Routes {
-  static const today = '/hoje';
   static const tasks = '/tarefas';
   static const agenda = '/agenda';
   static const stats = '/metricas';
@@ -49,7 +47,12 @@ abstract final class Routes {
 
   /// Hub da tarefa (também alvo dos deep links das notificações).
   static String task(String id) => '/tarefa/$id';
-  static String editTask(String id) => '/tarefa/$id/editar';
+
+  /// Editar; com [field] (nome de um `TaskField`), abre já nele.
+  static String editTask(String id, {String? field}) => Uri(
+    path: '/tarefa/$id/editar',
+    queryParameters: field == null ? null : {'campo': field},
+  ).toString();
   static String taskHistory(String id) => '/tarefa/$id/historico';
 
   static String pomodoro({String? taskId}) =>
@@ -89,7 +92,6 @@ final routerProvider = Provider<GoRouter>((ref) {
 });
 
 Widget _pageForTab(NavTab tab) => switch (tab) {
-  NavTab.today => const TodayPage(),
   NavTab.tasks => const TasksPage(),
   NavTab.agenda => const AgendaPage(),
   NavTab.pomodoro => const PomodoroPage(),
@@ -98,7 +100,7 @@ Widget _pageForTab(NavTab tab) => switch (tab) {
 
 GoRouter buildRouter(
   AppPlatform platform, {
-  String initialLocation = Routes.today,
+  String initialLocation = Routes.tasks,
 }) {
   final rootKey = GlobalKey<NavigatorState>();
   final frame = platform.frame;
@@ -211,7 +213,11 @@ GoRouter buildRouter(
           parentNavigatorKey: overlay,
           pageBuilder: (_, state) => TaskSheetPage(
             key: state.pageKey,
-            child: TaskSheet(taskId: state.pathParameters['id']),
+            child: TaskSheet(
+              taskId: state.pathParameters['id'],
+              field: TaskField.values
+                  .asNameMap()[state.uri.queryParameters['campo']],
+            ),
           ),
         ),
         GoRoute(

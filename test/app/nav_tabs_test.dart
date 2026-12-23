@@ -5,9 +5,9 @@ import 'package:my_cadence/features/sync/domain/snapshot.dart';
 void main() {
   test('padrão tem 4 abas válidas e o ajuste é local do aparelho', () {
     expect(defaultNavTabs, [
-      NavTab.today,
       NavTab.tasks,
       NavTab.agenda,
+      NavTab.pomodoro,
       NavTab.stats,
     ]);
     expect(isValidNavTabs(defaultNavTabs), isTrue);
@@ -16,90 +16,84 @@ void main() {
   });
 
   test('isValidNavTabs valida mínimo (3), máximo (4) e duplicadas', () {
-    expect(isValidNavTabs([NavTab.today, NavTab.tasks]), isFalse);
-    expect(isValidNavTabs([NavTab.today, NavTab.tasks, NavTab.agenda]), isTrue);
-    expect(isValidNavTabs(NavTab.values), isFalse);
-    expect(isValidNavTabs([NavTab.today, NavTab.today, NavTab.tasks]), isFalse);
+    expect(isValidNavTabs([NavTab.tasks, NavTab.agenda]), isFalse);
+    expect(isValidNavTabs([NavTab.tasks, NavTab.agenda, NavTab.stats]), isTrue);
+    expect(isValidNavTabs(NavTab.values), isTrue);
+    expect(
+      isValidNavTabs([NavTab.tasks, NavTab.tasks, NavTab.agenda]),
+      isFalse,
+    );
   });
 
   test(
-    'normalizeNavTabs ignora desconhecidas, remove duplicadas e aplica limites',
+    'normalizeNavTabs ignora desconhecidas, duplicadas e aplica o mínimo',
     () {
       expect(parseNavTabs(null), defaultNavTabs);
-      expect(parseNavTabs(''), defaultNavTabs);
       expect(parseNavTabs('   '), defaultNavTabs);
-
-      expect(parseNavTabs('pomodoro, invalida, stats, today'), [
+      expect(parseNavTabs('pomodoro, invalida, stats, tasks'), [
         NavTab.pomodoro,
         NavTab.stats,
-        NavTab.today,
-      ]);
-
-      expect(parseNavTabs('stats,today,stats,pomodoro,today'), [
-        NavTab.stats,
-        NavTab.today,
-        NavTab.pomodoro,
-      ]);
-
-      // Barra salva quando ainda havia Revisar e Books: elas saem.
-      expect(parseNavTabs('today,review,tasks,books,agenda'), [
-        NavTab.today,
         NavTab.tasks,
-        NavTab.agenda,
       ]);
-      expect(parseNavTabs('today,review,books'), defaultNavTabs);
-
-      // Menos que o mínimo volta ao padrão.
-      expect(parseNavTabs('today,tasks'), defaultNavTabs);
+      expect(parseNavTabs('stats,tasks,stats,pomodoro,tasks'), [
+        NavTab.stats,
+        NavTab.tasks,
+        NavTab.pomodoro,
+      ]);
+      expect(parseNavTabs('tasks,review,books'), defaultNavTabs);
       expect(parseNavTabs('foo,bar,baz'), defaultNavTabs);
-      expect(parseNavTabs('today,today,today'), defaultNavTabs);
     },
   );
 
-  test('encodeNavTabs e parseNavTabs fazem ida e volta sem perda', () {
-    const custom = [NavTab.pomodoro, NavTab.today, NavTab.tasks, NavTab.stats];
-    final encoded = encodeNavTabs(custom);
-    expect(encoded, 'pomodoro,today,tasks,stats');
-    expect(parseNavTabs(encoded), custom);
-    // Barra antiga com as 5: o Pomodoro sai, porque o meio é do "+".
+  test('a antiga aba Hoje vira Tarefas, no mesmo lugar', () {
+    // A barra continua com 4: a vaga vai para a tela que estava fora.
+    expect(parseNavTabs('today,stats,agenda,tasks'), [
+      NavTab.tasks,
+      NavTab.stats,
+      NavTab.agenda,
+      NavTab.pomodoro,
+    ]);
+    expect(parseNavTabs('today,tasks,agenda'), [
+      NavTab.tasks,
+      NavTab.agenda,
+      NavTab.pomodoro,
+    ]);
+    expect(parseNavTabs('agenda,today,stats'), [
+      NavTab.agenda,
+      NavTab.tasks,
+      NavTab.stats,
+    ]);
     expect(parseNavTabs('today,tasks,agenda,pomodoro,stats'), defaultNavTabs);
   });
 
+  test('encodeNavTabs e parseNavTabs fazem ida e volta sem perda', () {
+    const custom = [NavTab.pomodoro, NavTab.tasks, NavTab.stats];
+    expect(encodeNavTabs(custom), 'pomodoro,tasks,stats');
+    expect(parseNavTabs(encodeNavTabs(custom)), custom);
+  });
+
   test('drawerNavTabs devolve as telas fora da barra na ordem canônica', () {
-    expect(drawerNavTabs(defaultNavTabs), [NavTab.pomodoro]);
+    expect(drawerNavTabs(defaultNavTabs), isEmpty);
     expect(drawerNavTabs([NavTab.stats, NavTab.pomodoro, NavTab.tasks]), [
-      NavTab.today,
       NavTab.agenda,
     ]);
   });
 
-  test('canToggleNavTab e toggleNavTab respeitam mínimo 3 e máximo 4', () {
-    // No máximo (4): ligar mais uma não muda nada.
-    expect(canToggleNavTab(defaultNavTabs, NavTab.pomodoro), isFalse);
-    expect(toggleNavTab(defaultNavTabs, NavTab.pomodoro), defaultNavTabs);
-
+  test('canToggleNavTab e toggleNavTab respeitam o mínimo de 3', () {
     final three = toggleNavTab(defaultNavTabs, NavTab.agenda);
-    expect(three, [NavTab.today, NavTab.tasks, NavTab.stats]);
-    // No mínimo (3): não pode desligar, pode ligar.
-    expect(canToggleNavTab(three, NavTab.today), isFalse);
-    expect(toggleNavTab(three, NavTab.today), three);
-    expect(canToggleNavTab(three, NavTab.pomodoro), isTrue);
-    expect(toggleNavTab(three, NavTab.pomodoro), [...three, NavTab.pomodoro]);
+    expect(three, [NavTab.tasks, NavTab.pomodoro, NavTab.stats]);
+    expect(canToggleNavTab(three, NavTab.tasks), isFalse);
+    expect(toggleNavTab(three, NavTab.tasks), three);
+    expect(toggleNavTab(three, NavTab.agenda), [...three, NavTab.agenda]);
   });
 
   test('reorderNavTabs move itens mantendo os demais na ordem', () {
-    const start = [NavTab.today, NavTab.tasks, NavTab.agenda, NavTab.stats];
+    const start = defaultNavTabs;
     expect(reorderNavTabs(start, 2, 0), [
-      NavTab.agenda,
-      NavTab.today,
-      NavTab.tasks,
-      NavTab.stats,
-    ]);
-    expect(reorderNavTabs(start, 0, 3), [
+      NavTab.pomodoro,
       NavTab.tasks,
       NavTab.agenda,
       NavTab.stats,
-      NavTab.today,
     ]);
     expect(reorderNavTabs(start, 1, 1), start);
     expect(reorderNavTabs(start, -1, 2), start);

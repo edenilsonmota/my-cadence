@@ -2,7 +2,7 @@
 
 App pessoal de organização para Android, offline-first, que junta num lugar só:
 
-- **Tarefas** e subtarefas, com rotinas recorrentes (não acumulativas por padrão, com histórico completo pesquisável e editável), intervalo de horário (`início – fim`), modelos de tarefa, tags gerenciáveis, Lixeira para restaurar exclusões e lembretes com alarme;
+- **Tarefas** e subtarefas, com o dia no topo da lista, com rotinas recorrentes (não acumulativas por padrão, com histórico completo pesquisável e editável), intervalo de horário (`início – fim`), modelos de tarefa, tags gerenciáveis, Lixeira para restaurar exclusões e lembretes com alarme;
 - **Pomodoro** ligado às tarefas, com registro manual de tempo e metas diárias opcionais;
 - **Agenda** com visões de dia, semana e mês, arrastando os blocos;
 - **Métricas** e **Revisão da semana** com tempo de foco, meta diária, rotinas e um card que comenta o que mudou (regras no aparelho, sem IA);
@@ -13,7 +13,7 @@ internet e fica no aparelho. Para usar em mais de um aparelho, o app sincroniza 
 pessoa (pasta privada do app, sem servidor próprio); também há backup manual em JSON.
 
 <p>
-  <img src="docs/screenshots/hoje.png" width="200" alt="Hoje">
+  <img src="docs/screenshots/tarefas.png" width="200" alt="Tarefas">
   <img src="docs/screenshots/agenda.png" width="200" alt="Agenda">
   <img src="docs/screenshots/metricas.png" width="200" alt="Métricas">
 </p>

@@ -13,7 +13,6 @@ typedef _I = LucideIcons300;
 abstract final class AppIcons {
   // ─── Navegação ──────────────────────────────────────────────────────────
   static const today = _I.sun;
-  static const todayActive = LucideIcons500.sun;
   static const tasks = _I.listChecks;
   static const tasksActive = LucideIcons500.listChecks;
   static const agenda = _I.calendar;

@@ -69,7 +69,7 @@ void main() {
       await tester.tap(find.text('Inglês'));
       await settle(tester);
 
-      final historyButton = find.text('Ver histórico');
+      final historyButton = find.text('2 de 4 feitas');
       await tester.dragUntilVisible(
         historyButton,
         find.byType(ListView).first,
@@ -78,8 +78,10 @@ void main() {
       await settle(tester);
 
       expect(historyButton, findsOneWidget);
-      expect(find.text('2 concluídas'), findsOneWidget);
-      expect(find.text('2 não concluídas'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('19 nov: Não concluída')),
+        findsOneWidget,
+      );
 
       // Abre a tela de histórico completo.
       await tester.tap(historyButton);

@@ -24,7 +24,6 @@ class TasksRepository {
   Stream<List<Task>> watchAllTasks() => _tasks.watchAllTasks();
   Stream<List<Task>> watchOverdue(DateTime before) =>
       _tasks.watchOverdue(before);
-  Stream<List<Task>> watchUndatedRoots() => _tasks.watchUndatedRoots();
   Stream<List<Task>> watchSubtasks(String parentId) =>
       _tasks.watchSubtasks(parentId);
   Stream<List<Task>> watchTasksDueBetween(DateTime from, DateTime to) =>

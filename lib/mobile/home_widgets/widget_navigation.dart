@@ -41,9 +41,9 @@ class WidgetNavigator {
     if (uri == null || uri.scheme != 'cadence') return null;
     switch (uri.host) {
       case 'today':
-        final inBar = navTabs.contains(NavTab.today);
+        final inBar = navTabs.contains(NavTab.tasks);
         return (
-          route: inBar ? NavTab.today.tabRoute : NavTab.today.overlayRoute,
+          route: inBar ? NavTab.tasks.tabRoute : NavTab.tasks.overlayRoute,
           replace: inBar,
           agendaDay: null,
           completeTaskId: null,
@@ -78,9 +78,9 @@ class WidgetNavigator {
       case 'complete':
         final id = uri.pathSegments.firstOrNull;
         if (id == null || id.isEmpty) return null;
-        final inBar = navTabs.contains(NavTab.today);
+        final inBar = navTabs.contains(NavTab.tasks);
         return (
-          route: inBar ? NavTab.today.tabRoute : NavTab.today.overlayRoute,
+          route: inBar ? NavTab.tasks.tabRoute : NavTab.tasks.overlayRoute,
           replace: inBar,
           agendaDay: null,
           completeTaskId: id,

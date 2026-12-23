@@ -13,9 +13,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appTitle => 'My Cadence';
 
   @override
-  String get navToday => 'Hoje';
-
-  @override
   String get navTasks => 'Tarefas';
 
   @override
@@ -258,9 +255,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get updateError => 'Não foi possível verificar. Tente de novo.';
-
-  @override
-  String get todayEmpty => 'Nada para hoje ainda.';
 
   @override
   String get todayOverdue => 'Atrasadas';
@@ -612,11 +606,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get taskChangeStatus => 'Mudar status';
 
   @override
-  String taskPriorityBadge(String label) {
-    return 'Prioridade $label';
-  }
-
-  @override
   String get fieldRecurrence => 'Repetição';
 
   @override
@@ -629,15 +618,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get routineHistory => 'Histórico';
 
   @override
-  String get routineNoStreak => 'Nenhuma sequência em andamento';
-
-  @override
   String get routineNotCompletedYet => 'Ainda não concluída';
-
-  @override
-  String routineTotalCompletions(int count, String unit) {
-    return '$count $unit no total';
-  }
 
   @override
   String routineStreakDays(int count, String unit) {
@@ -678,17 +659,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String reminderMinutesBefore(int minutes) {
     return '$minutes min antes';
   }
-
-  @override
-  String get hubAdd => 'Adicionar';
-
-  @override
-  String hubFocusTimeValue(String duration) {
-    return 'Tempo de foco: $duration';
-  }
-
-  @override
-  String get hubNoSessionsYet => 'Nenhuma sessão ainda';
 
   @override
   String hubFocusSessions(int count, String unit) {
@@ -733,12 +703,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get statsDeletedTag => 'Tag excluída';
-
-  @override
-  String get unitCompletion => 'conclusão';
-
-  @override
-  String get unitCompletions => 'conclusões';
 
   @override
   String get settingsAlarmDiagnostics => 'Diagnóstico de alarmes';
@@ -1210,11 +1174,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fieldEstimatedTime => 'Tempo previsto';
 
   @override
-  String hubEstimatedTime(String done, String estimated) {
-    return 'Estimado × feito: $done de $estimated';
-  }
-
-  @override
   String get quickAddHint => 'O que precisa fazer?';
 
   @override
@@ -1433,9 +1392,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get routineOpenTask => 'Abrir tarefa';
-
-  @override
-  String get routineViewHistory => 'Ver histórico';
 
   @override
   String routineDoneCount(int count) {
@@ -1727,15 +1683,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get todayAllDone => 'Tudo feito por hoje';
-
-  @override
-  String get todayMorning => 'Manhã';
-
-  @override
-  String get todayAfternoon => 'Tarde';
-
-  @override
-  String get todayEvening => 'Noite';
 
   @override
   String get tasksOpen => 'Abertas';
@@ -2102,5 +2049,15 @@ class AppLocalizationsPt extends AppLocalizations {
       one: '1 tarefa aberta hoje',
     );
     return '$_temp0';
+  }
+
+  @override
+  String hubFocusOf(String estimated) {
+    return 'de $estimated previstos';
+  }
+
+  @override
+  String hubRoutineDone(int done, int total) {
+    return '$done de $total feitas';
   }
 }

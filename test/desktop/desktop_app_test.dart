@@ -67,7 +67,6 @@ void main() {
       'Tags',
       'Lixeira',
       'Ajustes',
-      'Hoje',
     ]) {
       await tester.tap(find.text(label).first);
       await settle(tester);
@@ -87,7 +86,7 @@ void main() {
 
   testWidgets('atalhos: trocar de tela e nova tarefa', (tester) async {
     await pumpDesktop(tester);
-    await shortcut(tester, LogicalKeyboardKey.digit3);
+    await shortcut(tester, LogicalKeyboardKey.digit2);
     expect(find.byTooltip('Buscar'), findsWidgets);
     await shortcut(tester, LogicalKeyboardKey.digit1);
     await shortcut(tester, LogicalKeyboardKey.keyN);

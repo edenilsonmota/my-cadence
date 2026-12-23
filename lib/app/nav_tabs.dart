@@ -14,7 +14,6 @@ const maxNavTabs = 4;
 /// A ordem deste enum define também os índices das branches no shell e a ordem
 /// canônica dos itens no menu lateral.
 enum NavTab {
-  today(label: 'Hoje', tabRoute: '/hoje', overlayRoute: '/tela/hoje'),
   tasks(label: 'Tarefas', tabRoute: '/tarefas', overlayRoute: '/tela/tarefas'),
   agenda(label: 'Agenda', tabRoute: '/agenda', overlayRoute: '/tela/agenda'),
   pomodoro(
@@ -45,9 +44,9 @@ enum NavTab {
 
 /// Ordem padrão da barra de navegação.
 const defaultNavTabs = <NavTab>[
-  NavTab.today,
   NavTab.tasks,
   NavTab.agenda,
+  NavTab.pomodoro,
   NavTab.stats,
 ];
 
@@ -62,18 +61,24 @@ bool isValidNavTabs(List<NavTab> tabs) =>
 /// Normaliza uma sequência de chaves vindas dos ajustes:
 /// - ignora chaves desconhecidas ou vazias;
 /// - remove duplicadas (mantendo a primeira ocorrência);
-/// - acima de [maxNavTabs], tira primeiro o Pomodoro (barras salvas quando
-///   cabiam 5) e depois o excesso do fim;
+/// - a antiga aba Hoje (`today`) virou Tarefas: entra no lugar dela, e a vaga
+///   que sobra vai para a primeira tela de fora da barra;
+/// - acima de [maxNavTabs], tira o excesso do fim;
 /// - se sobrar menos que [minNavTabs], volta para [defaultNavTabs].
 List<NavTab> normalizeNavTabs(Iterable<String> keys) {
   final result = <NavTab>[];
   final seen = <NavTab>{};
-  for (final raw in keys) {
-    final tab = _tabsByName[raw.trim()];
+  final names = [for (final key in keys) key.trim()];
+  for (final name in names) {
+    final tab = name == 'today' ? NavTab.tasks : _tabsByName[name];
     if (tab == null || !seen.add(tab)) continue;
     result.add(tab);
   }
-  if (result.length > maxNavTabs) result.remove(NavTab.pomodoro);
+  if (names.contains('today') &&
+      names.contains(NavTab.tasks.name) &&
+      result.length < maxNavTabs) {
+    result.addAll(NavTab.values.where((t) => !seen.contains(t)).take(1));
+  }
   if (result.length > maxNavTabs) {
     result.removeRange(maxNavTabs, result.length);
   }

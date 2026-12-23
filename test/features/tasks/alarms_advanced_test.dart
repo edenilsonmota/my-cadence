@@ -235,16 +235,16 @@ void main() {
       expect(
         NotificationNavigator.routeFor(
           dailySummaryPayload,
-          navTabs: const [NavTab.today, NavTab.tasks, NavTab.agenda],
+          navTabs: const [NavTab.tasks, NavTab.agenda, NavTab.stats],
         ),
-        NavTab.today.tabRoute,
+        NavTab.tasks.tabRoute,
       );
       expect(
         NotificationNavigator.routeFor(
           dailySummaryPayload,
-          navTabs: const [NavTab.tasks, NavTab.agenda, NavTab.stats],
+          navTabs: const [NavTab.agenda, NavTab.pomodoro, NavTab.stats],
         ),
-        NavTab.today.overlayRoute,
+        NavTab.tasks.overlayRoute,
       );
     });
   });

@@ -54,6 +54,7 @@ enum TaskField { when, repeat, remind, tags, priority, estimate }
 class TaskSheet extends ConsumerStatefulWidget {
   const TaskSheet({
     this.taskId,
+    this.field,
     this.parentId,
     this.dueToday = false,
     this.date,
@@ -64,6 +65,9 @@ class TaskSheet extends ConsumerStatefulWidget {
   });
 
   final String? taskId;
+
+  /// Abre já neste campo (tocar no lembrete nos detalhes da tarefa).
+  final TaskField? field;
   final String? parentId;
 
   /// Nova tarefa já com prazo hoje.
@@ -94,7 +98,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
   Task? _original;
 
   late bool _expanded = _editing;
-  TaskField? _field;
+  late TaskField? _field = widget.field;
   bool _saving = false;
   bool _canUseFullScreenIntent = true;
   String? _error;

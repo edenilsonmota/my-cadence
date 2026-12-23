@@ -32,17 +32,34 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) =>
     );
 
 void main() {
-  testWidgets('tarefa sem foco mostra o Pomodoro como atalho', (tester) async {
+  testWidgets('focar e concluir ficam sempre à mão, sem rolar', (tester) async {
     await pumpApp(
       tester,
       seed: (db) => tasksOf(db).createTask(title: 'Mercado'),
     );
     await openHub(tester, 'Mercado');
 
-    expect(find.text('Adicionar'), findsOneWidget);
-    expect(find.widgetWithText(ActionChip, 'Pomodoro'), findsOneWidget);
-    expect(find.widgetWithText(ActionChip, 'Registrar tempo'), findsOneWidget);
-    expect(find.text('Iniciar foco'), findsNothing);
+    expect(find.byTooltip('Iniciar foco').hitTestable(), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Concluir'));
+    await settle(tester);
+    expect(find.widgetWithText(FilledButton, 'Reabrir'), findsOneWidget);
+  });
+
+  testWidgets('tocar no lembrete abre a edição já nele', (tester) async {
+    await pumpApp(
+      tester,
+      seed: (db) => tasksOf(db).createTask(
+        title: 'Dentista',
+        dueAt: DateTime(2026, 11, 23, 15),
+        hasTime: true,
+        reminderMinutesBefore: 15,
+      ),
+    );
+    await openHub(tester, 'Dentista');
+    await tester.tap(find.text('15 min antes'));
+    await settle(tester);
+    expect(find.text('1 hora antes'), findsOneWidget);
+    expect(find.text('Pronto'), findsOneWidget);
   });
 
   testWidgets('excluir a tarefa é direto, com desfazer', (tester) async {
@@ -51,7 +68,9 @@ void main() {
       seed: (db) => tasksOf(db).createTask(title: 'Solta'),
     );
     await openHub(tester, 'Solta');
-    await tester.tap(find.byTooltip('Excluir'));
+    await tester.tap(find.byTooltip('Mostrar menu'));
+    await settle(tester);
+    await tester.tap(find.text('Excluir'));
     await settle(tester);
     Future<List<Task>> live() async =>
         (await tester.runAsync(() => tasksOf(db).watchAllTasks().first))!;
@@ -91,9 +110,9 @@ void main() {
     );
     await openHub(tester, 'TCC');
 
-    await scrollTo(tester, find.text('Iniciar foco'));
-    expect(find.text('Tempo de foco: 50 min'), findsOneWidget);
+    await scrollTo(tester, find.text('Registrar tempo'));
+    expect(find.text('50 min'), findsOneWidget);
     expect(find.textContaining('2 sessões de foco'), findsOneWidget);
-    expect(find.text('Estimado × feito: 50 min de 1 h 40 min'), findsOneWidget);
+    expect(find.text('de 1 h 40 min previstos'), findsOneWidget);
   });
 }

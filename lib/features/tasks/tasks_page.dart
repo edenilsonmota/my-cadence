@@ -8,16 +8,20 @@ import '../../app/shell_scope.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/dates.dart';
 import '../../data/db/database.dart';
+import '../../data/db/enums.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/section_header.dart';
 import '../../shared/widgets/skeleton.dart';
 import '../../shared/widgets/tab_scaffold.dart';
-import '../../shared/widgets/tag_chip.dart';
+import '../stats/daily_goals_strip.dart';
 import 'task_lists.dart';
 import 'task_providers.dart';
+import 'widgets/day_progress.dart';
 import 'widgets/task_tile.dart';
 
+/// Todas as tarefas, começando pelo dia: quanto falta hoje, atrasadas, hoje e o
+/// que vem depois.
 class TasksPage extends ConsumerStatefulWidget {
   const TasksPage({super.key});
 
@@ -71,6 +75,7 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     return Scaffold(
       appBar: TabAppBar(
         title: l10n.navTasks,
+        subtitle: upperFirst(formatDate(today, today, lang: context.lang)),
         leading: _searching
             ? IconButton(
                 tooltip: l10n.tasksCloseSearch,
@@ -118,7 +123,7 @@ class _TasksPageState extends ConsumerState<TasksPage> {
           : FloatingActionButton(
               heroTag: null,
               tooltip: l10n.tasksNew,
-              onPressed: () => context.push(Routes.newTask()),
+              onPressed: () => context.push(Routes.newTask(date: today)),
               child: const Icon(AppIcons.add),
             ),
       body: Column(
@@ -162,7 +167,19 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                   ),
                   TaskView.feitas => _doneRows(done, today),
                 };
-                if (rows.isEmpty) return _empty(context, view, expandAll);
+                final day = view == TaskView.abertas && !expandAll
+                    ? ref.watch(todayTasksProvider).value ?? const <Task>[]
+                    : const <Task>[];
+                // Tudo feito hoje e nada em aberto ainda merece a contagem.
+                if (rows.isEmpty && day.isEmpty) {
+                  return Column(
+                    children: [
+                      if (view == TaskView.abertas && !expandAll)
+                        const DailyGoalsStrip(),
+                      Expanded(child: _empty(context, view, expandAll)),
+                    ],
+                  );
+                }
                 return ListView(
                   key: PageStorageKey(view),
                   padding: EdgeInsets.only(
@@ -170,7 +187,18 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                         context.space.xxxl +
                         MediaQuery.paddingOf(context).bottom,
                   ),
-                  children: rows,
+                  children: [
+                    if (day.isNotEmpty)
+                      DayProgress(
+                        done: day
+                            .where((t) => t.status == TaskStatus.feita)
+                            .length,
+                        total: day.length,
+                      ),
+                    if (view == TaskView.abertas && !expandAll)
+                      const DailyGoalsStrip(),
+                    ...rows,
+                  ],
                 );
               },
             ),
@@ -222,11 +250,15 @@ class _TasksPageState extends ConsumerState<TasksPage> {
       return _nodeRows(nodes, today, expandAll);
     }
     final l10n = context.l10n;
+    var groups = groupByDue(nodes, today);
+    if (!expandAll) {
+      groups = withDueSubtasks(groups, [
+        ...ref.watch(overdueTasksProvider).value ?? const [],
+        ...ref.watch(todayTasksProvider).value ?? const [],
+      ], today);
+    }
     return [
-      for (final MapEntry(key: group, value: list) in groupByDue(
-        nodes,
-        today,
-      ).entries) ...[
+      for (final MapEntry(key: group, value: list) in groups.entries) ...[
         SectionHeader(
           switch (group) {
             TaskGroup.atrasadas => l10n.todayOverdue,
@@ -235,11 +267,17 @@ class _TasksPageState extends ConsumerState<TasksPage> {
             TaskGroup.semData => l10n.todayUndated,
             TaskGroup.pausadas => l10n.tasksPausedGroup,
           },
+          detail: group == TaskGroup.atrasadas ? '${list.length}' : null,
           color: group == TaskGroup.atrasadas
               ? context.palette.late.strong
               : null,
         ),
-        ..._nodeRows(list, today, expandAll),
+        ..._nodeRows(
+          list,
+          today,
+          expandAll,
+          underToday: group == TaskGroup.hoje,
+        ),
       ],
     ];
   }
@@ -247,9 +285,10 @@ class _TasksPageState extends ConsumerState<TasksPage> {
   List<Widget> _nodeRows(
     List<TaskNode> level,
     DateTime today,
-    bool expandAll, [
+    bool expandAll, {
     int depth = 0,
-  ]) {
+    bool underToday = false,
+  }) {
     final l10n = context.l10n;
     final rows = <Widget>[];
     for (final node in level) {
@@ -257,11 +296,13 @@ class _TasksPageState extends ConsumerState<TasksPage> {
       final open = expandAll || _expanded.contains(id);
       rows.add(
         SwipeableTaskTile(
-          key: ValueKey(id),
+          // Uma subtarefa de hoje aparece no dia e dentro da mãe aberta.
+          key: ValueKey((depth, id)),
           tile: TaskTile(
             task: node.task,
             today: today,
             depth: depth,
+            underToday: underToday,
             trailing: node.children.isEmpty || expandAll
                 ? null
                 : IconButton(
@@ -277,7 +318,9 @@ class _TasksPageState extends ConsumerState<TasksPage> {
         ),
       );
       if (open) {
-        rows.addAll(_nodeRows(node.children, today, expandAll, depth + 1));
+        rows.addAll(
+          _nodeRows(node.children, today, expandAll, depth: depth + 1),
+        );
       }
     }
     return rows;
@@ -317,67 +360,97 @@ class _FilterSheet extends ConsumerWidget {
     Set<T> toggled<T>(Set<T> set, T value) =>
         set.contains(value) ? ({...set}..remove(value)) : {...set, value};
 
+    final space = context.space;
+    final canClear = filter.activeCount > 0 || filter.sort != TaskSort.manual;
+
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(space.page, 0, space.page, space.lg),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
                 Expanded(
                   child: Text(
                     l10n.tasksFilterAndSort,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: context.text.headlineMedium,
                   ),
                 ),
-                TextButton(
-                  onPressed: notifier.clear,
-                  child: Text(l10n.actionClear),
+                // Ocupa o lugar mesmo apagado, para o título não pular.
+                Visibility.maintain(
+                  visible: canClear,
+                  child: TextButton(
+                    onPressed: () =>
+                        notifier.update((f) => TaskFilter(query: f.query)),
+                    child: Text(l10n.actionClear),
+                  ),
                 ),
               ],
             ),
-            _ChipGroup(
-              title: l10n.tasksSortBy,
-              children: [
-                for (final sort in TaskSort.values)
-                  ChoiceChip(
-                    label: Text(sort.labelFor(l10n)),
-                    selected: filter.sort == sort,
-                    onSelected: (_) =>
-                        notifier.update((f) => f.copyWith(sort: sort)),
-                  ),
-              ],
-            ),
-            _ChipGroup(
-              title: l10n.fieldPriority,
-              children: [
-                for (var p = 3; p >= 0; p--)
-                  FilterChip(
-                    label: Text(priorityLabel(p, l10n)),
-                    selected: filter.priorities.contains(p),
-                    onSelected: (_) => notifier.update(
-                      (f) => f.copyWith(priorities: toggled(f.priorities, p)),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _GroupTitle(l10n.tasksSortBy, first: true),
+                    ToggleGrid<TaskSort>(
+                      columns: 3,
+                      multiple: false,
+                      options: [
+                        for (final s in TaskSort.values)
+                          (value: s, label: s.labelFor(l10n), dot: null),
+                      ],
+                      selected: {filter.sort},
+                      onToggle: (s) =>
+                          notifier.update((f) => f.copyWith(sort: s)),
                     ),
-                  ),
-              ],
-            ),
-            if (tags.isNotEmpty)
-              _ChipGroup(
-                title: l10n.fieldTags,
-                children: [
-                  for (final tag in tags)
-                    TagChip(
-                      name: tag.name,
-                      colorKey: tag.colorKey,
-                      selected: filter.tagIds.contains(tag.id),
-                      onSelected: (_) => notifier.update(
-                        (f) => f.copyWith(tagIds: toggled(f.tagIds, tag.id)),
+                    _GroupTitle(l10n.fieldPriority),
+                    ToggleGrid<int>(
+                      columns: 4,
+                      options: [
+                        for (var p = 3; p >= 0; p--)
+                          (value: p, label: priorityLabel(p, l10n), dot: null),
+                      ],
+                      selected: filter.priorities,
+                      onToggle: (p) => notifier.update(
+                        (f) => f.copyWith(priorities: toggled(f.priorities, p)),
                       ),
                     ),
-                ],
+                    if (tags.isNotEmpty) ...[
+                      _GroupTitle(l10n.fieldTags),
+                      ToggleGrid<String>(
+                        columns: 2,
+                        options: [
+                          for (final t in tags)
+                            (
+                              value: t.id,
+                              label: t.name,
+                              dot: context.palette.byName(t.colorKey).strong,
+                            ),
+                        ],
+                        selected: filter.tagIds,
+                        onToggle: (id) => notifier.update(
+                          (f) => f.copyWith(tagIds: toggled(f.tagIds, id)),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
+            ),
+            SizedBox(height: space.xl),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                shape: RoundedRectangleBorder(
+                  borderRadius: context.radius.lgAll,
+                ),
+              ),
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.actionDone),
+            ),
           ],
         ),
       ),
@@ -385,24 +458,18 @@ class _FilterSheet extends ConsumerWidget {
   }
 }
 
-class _ChipGroup extends StatelessWidget {
-  const _ChipGroup({required this.title, required this.children});
+class _GroupTitle extends StatelessWidget {
+  const _GroupTitle(this.title, {this.first = false});
 
   final String title;
-  final List<Widget> children;
+  final bool first;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: 8),
-          Wrap(spacing: 8, runSpacing: 4, children: children),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SectionHeader(
+    title,
+    padding: EdgeInsets.only(
+      top: first ? context.space.md : context.space.xl,
+      bottom: context.space.sm,
+    ),
+  );
 }

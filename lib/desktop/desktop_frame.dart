@@ -27,13 +27,13 @@ class DesktopFrame extends ConsumerWidget {
 
   static const double sidebarWidth = 264;
 
-  /// Nova tarefa com o dia da tela: hoje em Hoje, o dia aberto na Agenda.
+  /// Nova tarefa com o dia da tela: hoje em Tarefas, o dia aberto na Agenda.
   void _create(BuildContext context, WidgetRef ref) {
     if (location.startsWith('/tarefa/nova')) return;
     context.push(
       Routes.newTask(
         date: switch (location) {
-          Routes.today => ref.read(todayProvider),
+          Routes.tasks => ref.read(todayProvider),
           Routes.agenda => ref.read(calendarDayProvider),
           _ => null,
         },
@@ -54,7 +54,6 @@ class DesktopFrame extends ConsumerWidget {
       LogicalKeyboardKey.digit2,
       LogicalKeyboardKey.digit3,
       LogicalKeyboardKey.digit4,
-      LogicalKeyboardKey.digit5,
     ];
 
     Widget item(

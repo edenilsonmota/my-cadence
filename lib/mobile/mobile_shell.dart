@@ -35,11 +35,11 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
   }
 
-  /// Nova tarefa com o dia da aba: hoje em Hoje, o dia aberto na Agenda.
+  /// Nova tarefa com o dia da aba: hoje em Tarefas, o dia aberto na Agenda.
   void _create(NavTab tab) => context.push(
     Routes.newTask(
       date: switch (tab) {
-        NavTab.today => ref.read(todayProvider),
+        NavTab.tasks => ref.read(todayProvider),
         NavTab.agenda => ref.read(calendarDayProvider),
         _ => null,
       },

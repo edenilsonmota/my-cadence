@@ -106,12 +106,6 @@ abstract class AppLocalizations {
   /// **'My Cadence'**
   String get appTitle;
 
-  /// No description provided for @navToday.
-  ///
-  /// In pt, this message translates to:
-  /// **'Hoje'**
-  String get navToday;
-
   /// No description provided for @navTasks.
   ///
   /// In pt, this message translates to:
@@ -555,12 +549,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não foi possível verificar. Tente de novo.'**
   String get updateError;
-
-  /// No description provided for @todayEmpty.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nada para hoje ainda.'**
-  String get todayEmpty;
 
   /// No description provided for @todayOverdue.
   ///
@@ -1228,12 +1216,6 @@ abstract class AppLocalizations {
   /// **'Mudar status'**
   String get taskChangeStatus;
 
-  /// No description provided for @taskPriorityBadge.
-  ///
-  /// In pt, this message translates to:
-  /// **'Prioridade {label}'**
-  String taskPriorityBadge(String label);
-
   /// No description provided for @fieldRecurrence.
   ///
   /// In pt, this message translates to:
@@ -1258,23 +1240,11 @@ abstract class AppLocalizations {
   /// **'Histórico'**
   String get routineHistory;
 
-  /// No description provided for @routineNoStreak.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhuma sequência em andamento'**
-  String get routineNoStreak;
-
   /// No description provided for @routineNotCompletedYet.
   ///
   /// In pt, this message translates to:
   /// **'Ainda não concluída'**
   String get routineNotCompletedYet;
-
-  /// No description provided for @routineTotalCompletions.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count} {unit} no total'**
-  String routineTotalCompletions(int count, String unit);
 
   /// No description provided for @routineStreakDays.
   ///
@@ -1335,24 +1305,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{minutes} min antes'**
   String reminderMinutesBefore(int minutes);
-
-  /// No description provided for @hubAdd.
-  ///
-  /// In pt, this message translates to:
-  /// **'Adicionar'**
-  String get hubAdd;
-
-  /// No description provided for @hubFocusTimeValue.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tempo de foco: {duration}'**
-  String hubFocusTimeValue(String duration);
-
-  /// No description provided for @hubNoSessionsYet.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhuma sessão ainda'**
-  String get hubNoSessionsYet;
 
   /// No description provided for @hubFocusSessions.
   ///
@@ -1431,18 +1383,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Tag excluída'**
   String get statsDeletedTag;
-
-  /// No description provided for @unitCompletion.
-  ///
-  /// In pt, this message translates to:
-  /// **'conclusão'**
-  String get unitCompletion;
-
-  /// No description provided for @unitCompletions.
-  ///
-  /// In pt, this message translates to:
-  /// **'conclusões'**
-  String get unitCompletions;
 
   /// No description provided for @settingsAlarmDiagnostics.
   ///
@@ -2194,12 +2134,6 @@ abstract class AppLocalizations {
   /// **'Tempo previsto'**
   String get fieldEstimatedTime;
 
-  /// No description provided for @hubEstimatedTime.
-  ///
-  /// In pt, this message translates to:
-  /// **'Estimado × feito: {done} de {estimated}'**
-  String hubEstimatedTime(String done, String estimated);
-
   /// No description provided for @quickAddHint.
   ///
   /// In pt, this message translates to:
@@ -2529,12 +2463,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Abrir tarefa'**
   String get routineOpenTask;
-
-  /// No description provided for @routineViewHistory.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ver histórico'**
-  String get routineViewHistory;
 
   /// No description provided for @routineDoneCount.
   ///
@@ -2979,24 +2907,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Tudo feito por hoje'**
   String get todayAllDone;
-
-  /// No description provided for @todayMorning.
-  ///
-  /// In pt, this message translates to:
-  /// **'Manhã'**
-  String get todayMorning;
-
-  /// No description provided for @todayAfternoon.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tarde'**
-  String get todayAfternoon;
-
-  /// No description provided for @todayEvening.
-  ///
-  /// In pt, this message translates to:
-  /// **'Noite'**
-  String get todayEvening;
 
   /// No description provided for @tasksOpen.
   ///
@@ -3476,6 +3386,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count, plural, =1{1 tarefa aberta hoje} other{{count} tarefas abertas hoje}}'**
   String trayTasks(int count);
+
+  /// No description provided for @hubFocusOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'de {estimated} previstos'**
+  String hubFocusOf(String estimated);
+
+  /// No description provided for @hubRoutineDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {total} feitas'**
+  String hubRoutineDone(int done, int total);
 }
 
 class _AppLocalizationsDelegate

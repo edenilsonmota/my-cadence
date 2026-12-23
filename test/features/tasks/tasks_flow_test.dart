@@ -25,7 +25,9 @@ Future<T> read<T>(WidgetTester tester, Future<T> Function() query) async =>
     (await tester.runAsync(query)) as T;
 
 void main() {
-  testWidgets('Hoje separa atrasadas, de hoje e sem data', (tester) async {
+  testWidgets('o dia abre a lista: progresso, atrasadas, hoje e o resto', (
+    tester,
+  ) async {
     await pumpApp(
       tester,
       seed: (db) async {
@@ -43,23 +45,14 @@ void main() {
 
     expect(find.text('Atrasadas · 1'), findsOneWidget);
     expect(find.text('Atrasada'), findsOneWidget);
-    expect(find.text('Tarde'), findsOneWidget);
     expect(find.text('Reunião'), findsOneWidget);
     expect(find.text('15:00'), findsOneWidget);
     expect(find.text('0 de 1 feitas, faltam 1'), findsOneWidget);
-    expect(find.text('Amanhã'), findsNothing);
-
-    // "Sem data" começa recolhida.
-    expect(find.text('Sem data · 1'), findsOneWidget);
-    expect(find.text('Sem prazo'), findsNothing);
-    await tester.tap(find.text('Sem data · 1'));
-    await settle(tester);
+    expect(find.text('Amanhã'), findsOneWidget);
     expect(find.text('Sem prazo'), findsOneWidget);
   });
 
-  testWidgets('cria pelo Hoje com prazo hoje e conclui pelo checkbox', (
-    tester,
-  ) async {
+  testWidgets('cria com prazo hoje e conclui pelo checkbox', (tester) async {
     final db = await pumpApp(tester);
 
     await tester.tap(find.byTooltip('Nova tarefa'));
@@ -69,7 +62,7 @@ void main() {
     await tester.tap(find.text('Criar tarefa').last);
     await settle(tester);
 
-    expect(find.text('Dia inteiro'), findsOneWidget);
+    expect(find.text('0 de 1 feitas, faltam 1'), findsOneWidget);
     final task = (await read(
       tester,
       () => repoOf(db).watchAllTasks().first,
@@ -171,7 +164,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.byTooltip('Filtrar e ordenar'));
     await settle(tester);
-    await tester.tap(find.widgetWithText(FilterChip, 'Alta'));
+    await tester.tap(find.text('Alta'));
     await settle(tester);
     await tester.tapAt(const Offset(180, 40)); // fecha o painel
     await settle(tester);
@@ -200,7 +193,7 @@ void main() {
       },
     );
     await goTo(tester, 'Tarefas');
-    for (final text in ['Atrasadas', 'Hoje', 'Próximos dias', 'Sem data']) {
+    for (final text in ['Atrasadas · 1', 'Hoje', 'Próximos dias', 'Sem data']) {
       expect(find.text(text), findsWidgets);
     }
     expect(find.text('ontem'), findsOneWidget);
@@ -302,7 +295,7 @@ void main() {
     await settle(tester);
 
     expect(find.text('Final'), findsOneWidget);
-    expect(find.text('Prioridade Alta'), findsOneWidget);
+    expect(find.text('prioridade alta'), findsOneWidget);
     final task = (await read(
       tester,
       () => repoOf(db).watchAllTasks().first,

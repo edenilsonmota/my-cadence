@@ -96,7 +96,7 @@ void main() {
 
     await tester.tap(find.text('Reunião'));
     await settle(tester);
-    expect(find.text('Tarefa'), findsOneWidget); // hub
+    expect(find.byTooltip('Mudar status'), findsOneWidget); // detalhes
   });
 
   testWidgets('arrastar reagenda mantendo a duração; a borda muda o fim', (

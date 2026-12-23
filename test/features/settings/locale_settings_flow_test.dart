@@ -53,12 +53,11 @@ void main() {
       );
 
       // Volta para a tela inicial (também confirma Material em espanhol) e
-      // verifica tradução da barra e da aba Hoje.
+      // verifica tradução da barra e da lista.
       await tester.tap(find.byTooltip('Atrás'));
       await settle(tester);
-      expect(find.text('Hoy'), findsWidgets);
-      expect(find.text('Tareas'), findsOneWidget);
-      expect(find.text('Nada para hoy todavía.'), findsOneWidget);
+      expect(find.text('Tareas'), findsWidgets);
+      expect(find.text('Ninguna tarea creada.'), findsOneWidget);
     },
   );
 
@@ -72,8 +71,7 @@ void main() {
     );
 
     expect(_currentApp(tester).locale, const Locale('en'));
-    expect(find.text('Today'), findsWidgets);
-    expect(find.text('Tasks'), findsOneWidget);
-    expect(find.text('Nothing for today yet.'), findsOneWidget);
+    expect(find.text('Tasks'), findsWidgets);
+    expect(find.text('No tasks created yet.'), findsOneWidget);
   });
 }

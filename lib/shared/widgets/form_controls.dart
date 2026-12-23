@@ -104,6 +104,67 @@ class WeekdayRow extends StatelessWidget {
   }
 }
 
+/// Opções em colunas da mesma largura (filtros): o marcado fica cheio. Uma só
+/// ou várias, conforme [multiple].
+class ToggleGrid<T> extends StatelessWidget {
+  const ToggleGrid({
+    required this.options,
+    required this.selected,
+    required this.onToggle,
+    required this.columns,
+    this.multiple = true,
+    super.key,
+  });
+
+  /// `dot`: bolinha da cor da tag.
+  final List<({T value, String label, Color? dot})> options;
+  final Set<T> selected;
+  final ValueChanged<T> onToggle;
+  final int columns;
+  final bool multiple;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final gap = context.space.sm;
+    Widget cell(({T value, String label, Color? dot}) o) {
+      final on = selected.contains(o.value);
+      return Semantics(
+        inMutuallyExclusiveGroup: !multiple,
+        child: _Toggle(
+          label: o.label,
+          on: on,
+          height: 48,
+          dot: o.dot,
+          background: on ? colors.primary : colors.surfaceContainerHigh,
+          foreground: on ? colors.onPrimary : colors.onSurface,
+          onTap: () => onToggle(o.value),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        for (var row = 0; row < options.length; row += columns) ...[
+          if (row > 0) SizedBox(height: gap),
+          Row(
+            children: [
+              for (var i = row; i < row + columns; i++) ...[
+                if (i > row) SizedBox(width: gap),
+                Expanded(
+                  child: i < options.length
+                      ? cell(options[i])
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class _Toggle extends StatelessWidget {
   const _Toggle({
     required this.label,
@@ -112,9 +173,13 @@ class _Toggle extends StatelessWidget {
     required this.foreground,
     required this.onTap,
     this.background,
+    this.dot,
   });
 
   final String label;
+
+  /// Bolinha antes do nome, que então fica à esquerda.
+  final Color? dot;
   final bool on;
   final double height;
   final Color? background;
@@ -122,34 +187,69 @@ class _Toggle extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: on,
-    child: Material(
-      type: background == null
-          ? MaterialType.transparency
-          : MaterialType.canvas,
-      color: background,
-      borderRadius: context.radius.mdAll,
-      child: InkWell(
+  Widget build(BuildContext context) {
+    final name = Text(
+      label,
+      maxLines: 1,
+      overflow: dot == null ? null : TextOverflow.ellipsis,
+      style: context.text.titleSmall!.copyWith(color: foreground),
+    );
+    return Semantics(
+      button: true,
+      selected: on,
+      child: Material(
+        type: background == null
+            ? MaterialType.transparency
+            : MaterialType.canvas,
+        color: background,
         borderRadius: context.radius.mdAll,
-        onTap: onTap,
-        child: SizedBox(
-          height: height,
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                maxLines: 1,
-                style: context.text.titleSmall!.copyWith(color: foreground),
-              ),
-            ),
+        child: InkWell(
+          borderRadius: context.radius.mdAll,
+          onTap: onTap,
+          child: SizedBox(
+            height: height,
+            child: dot == null
+                ? Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: context.space.xs,
+                      ),
+                      child: FittedBox(fit: BoxFit.scaleDown, child: name),
+                    ),
+                  )
+                : Padding(
+                    padding: EdgeInsets.symmetric(horizontal: context.space.md),
+                    child: Row(
+                      children: [
+                        SizedBox.square(
+                          dimension: AppIconSize.meta,
+                          child: on
+                              ? Icon(
+                                  AppIcons.check,
+                                  size: AppIconSize.meta,
+                                  color: foreground,
+                                )
+                              : Center(
+                                  child: Container(
+                                    width: 10,
+                                    height: 10,
+                                    decoration: BoxDecoration(
+                                      color: dot,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                ),
+                        ),
+                        SizedBox(width: context.space.sm),
+                        Expanded(child: name),
+                      ],
+                    ),
+                  ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Linha de altura fixa com um traço embaixo; base das linhas daqui.

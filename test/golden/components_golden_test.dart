@@ -18,6 +18,7 @@ import 'package:my_cadence/shared/widgets/bar_chart.dart';
 import 'package:my_cadence/shared/widgets/form_controls.dart';
 import 'package:my_cadence/shared/widgets/insight_card.dart';
 import 'package:my_cadence/shared/widgets/metric_card.dart';
+import 'package:my_cadence/shared/widgets/occurrence_strip.dart';
 import 'package:my_cadence/shared/widgets/tag_chip.dart';
 
 import '../helpers/golden_fonts.dart';
@@ -177,60 +178,85 @@ void main() {
       await pumpComponent(
         tester,
         b,
-        ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            SegmentRow<int>(
-              options: const [
-                (0, 'Não repete'),
-                (1, 'Todo dia'),
-                (2, 'Alguns dias'),
-              ],
-              selected: 2,
-              onSelected: (_) {},
-            ),
-            const SizedBox(height: 12),
-            WeekdayRow(selected: const {1, 3, 5}, onToggle: (_) {}),
-            ChoiceRow(
-              label: '15 min antes',
-              detail: '14:45',
-              multiple: true,
-              selected: true,
-              onTap: () {},
-            ),
-            StepperRow(
-              label: 'Começa',
-              value: '15:00',
-              onDecrease: () {},
-              onIncrease: () {},
-            ),
-            SwitchRow(
-              label: 'Dia inteiro',
-              detail: 'Sem hora marcada',
-              value: true,
-              onChanged: (_) {},
-            ),
-            FieldValueRow(
-              icon: AppIcons.repeat,
-              label: 'Repetir',
-              value: 'Seg e sex',
-              active: true,
-              onTap: () {},
-            ),
-            const SizedBox(height: 20),
-            SimpleBarChart(
-              bars: const [
-                (value: 95, label: 'seg', semantics: ''),
-                (value: 125, label: 'ter', semantics: ''),
-                (value: 0, label: 'qua', semantics: ''),
-              ],
-              goal: 120,
-              selected: null,
-              onSelect: (_) {},
-            ),
-          ],
+        Builder(
+          builder: (context) => ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              SegmentRow<int>(
+                options: const [
+                  (0, 'Não repete'),
+                  (1, 'Todo dia'),
+                  (2, 'Alguns dias'),
+                ],
+                selected: 2,
+                onSelected: (_) {},
+              ),
+              const SizedBox(height: 12),
+              ToggleGrid<int>(
+                columns: 2,
+                options: [
+                  (
+                    value: 0,
+                    label: 'estudos',
+                    dot: context.palette.byName('violeta').strong,
+                  ),
+                  (
+                    value: 1,
+                    label: 'fitness',
+                    dot: context.palette.byName('rosa').strong,
+                  ),
+                  (
+                    value: 2,
+                    label: 'inglês',
+                    dot: context.palette.byName('lima').strong,
+                  ),
+                ],
+                selected: const {1},
+                onToggle: (_) {},
+              ),
+              const SizedBox(height: 12),
+              WeekdayRow(selected: const {1, 3, 5}, onToggle: (_) {}),
+              ChoiceRow(
+                label: '15 min antes',
+                detail: '14:45',
+                multiple: true,
+                selected: true,
+                onTap: () {},
+              ),
+              StepperRow(
+                label: 'Começa',
+                value: '15:00',
+                onDecrease: () {},
+                onIncrease: () {},
+              ),
+              SwitchRow(
+                label: 'Dia inteiro',
+                detail: 'Sem hora marcada',
+                value: true,
+                onChanged: (_) {},
+              ),
+              FieldValueRow(
+                icon: AppIcons.repeat,
+                label: 'Repetir',
+                value: 'Seg e sex',
+                active: true,
+                onTap: () {},
+              ),
+              const SizedBox(height: 20),
+              SimpleBarChart(
+                bars: const [
+                  (value: 95, label: 'seg', semantics: ''),
+                  (value: 125, label: 'ter', semantics: ''),
+                  (value: 0, label: 'qua', semantics: ''),
+                ],
+                goal: 120,
+                selected: null,
+                onSelect: (_) {},
+              ),
+            ],
+          ),
         ),
-        size: const Size(360, 640),
+        size: const Size(360, 760),
       );
       await expectLater(
         find.byType(Scaffold),
@@ -277,6 +303,34 @@ void main() {
       await expectLater(
         find.byType(Scaffold),
         matchesGoldenFile('goldens/rows_insight_${b.name}.png'),
+      );
+    });
+
+    testWidgets('dias da rotina (${b.name})', (tester) async {
+      await pumpComponent(
+        tester,
+        b,
+        Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              OccurrenceStrip(
+                days: [
+                  for (var d = 14; d <= 22; d++)
+                    (day: DateTime(2026, 11, d), done: d % 3 != 0),
+                ],
+              ),
+              const SizedBox(height: 16),
+              OccurrenceStrip(
+                days: [(day: DateTime(2026, 11, 22), done: true)],
+              ),
+            ],
+          ),
+        ),
+      );
+      await expectLater(
+        find.byType(Scaffold),
+        matchesGoldenFile('goldens/occurrence_strip_${b.name}.png'),
       );
     });
 

@@ -6,6 +6,7 @@ import '../../shared/widgets/bar_chart.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/insight_card.dart';
+import '../../shared/widgets/occurrence_strip.dart';
 import '../../shared/widgets/pressable.dart';
 import '../../shared/widgets/share_row.dart';
 import '../../shared/widgets/skeleton.dart';
@@ -69,12 +70,25 @@ class _ComponentsPageState extends State<ComponentsPage> {
             _Section('Campos da tarefa', child: _FormControlsDemo()),
             _Section('Linhas', child: _LinkRowsDemo()),
             _Section('Card que conversa', child: _InsightDemo()),
+            _Section('Dias da rotina', child: _OccurrenceStripDemo()),
             _Section('Barras', child: _BarChartDemo()),
           ],
         ),
       ),
     );
   }
+}
+
+class _OccurrenceStripDemo extends StatelessWidget {
+  const _OccurrenceStripDemo();
+
+  @override
+  Widget build(BuildContext context) => OccurrenceStrip(
+    days: [
+      for (var d = 16; d <= 22; d++)
+        (day: DateTime(2026, 11, d), done: d.isEven),
+    ],
+  );
 }
 
 class _InsightDemo extends StatelessWidget {
@@ -485,6 +499,17 @@ class _FormControlsDemo extends StatelessWidget {
         detail: 'Sem hora marcada',
         value: true,
         onChanged: (_) {},
+      ),
+      SizedBox(height: context.space.md),
+      ToggleGrid<int>(
+        columns: 3,
+        options: const [
+          (value: 0, label: 'Prazo', dot: null),
+          (value: 1, label: 'Título', dot: null),
+          (value: 2, label: 'Manual', dot: null),
+        ],
+        selected: const {1},
+        onToggle: (_) {},
       ),
       FieldValueRow(
         icon: AppIcons.repeat,
