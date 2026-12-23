@@ -972,7 +972,7 @@
       }
     }
   },
-  "statsRoutineLegend": "Cheio é feito, apagado é perdido, contorno é o que ainda vem.",
+  "statsRoutineLegend": "Cheio é feito, vermelho é perdido, contorno é o que ainda vem.",
   "statsNoRoutines": "Nenhuma rotina neste período.",
   "statsPlannedDone": "Previsto e realizado",
   "statsTook": "levou {done}, previsto {planned}",
@@ -1307,7 +1307,7 @@
       }
     }
   },
-  "insightTagDown": "{tag} caiu de {before} para {time}. Que tal 30 min hoje?",
+  "insightTagDown": "{tag} caiu de {before} para {time}.",
   "@insightTagDown": {
     "placeholders": {
       "tag": {
@@ -1321,7 +1321,7 @@
       }
     }
   },
-  "insightTagGone": "{tag} teve {before} {period} e nada até agora. Que tal 30 min hoje?",
+  "insightTagGone": "{tag} teve {before} {period} e nada até agora.",
   "@insightTagGone": {
     "placeholders": {
       "tag": {
@@ -1519,6 +1519,57 @@
       },
       "total": {
         "type": "int"
+      }
+    }
+  },
+  "insightBehindTitle": "O que ficou para trás",
+  "insightMissedTotal": "{missed, plural, =1{1 de {total} tarefas previstas até aqui ficou sem fazer.} other{{missed} de {total} tarefas previstas até aqui ficaram sem fazer.}}",
+  "@insightMissedTotal": {
+    "placeholders": {
+      "missed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "insightMissedTasks": "Passou do dia: {names}.",
+  "@insightMissedTasks": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "insightMissedTasksMore": "Passou do dia: {names} e mais {count}.",
+  "@insightMissedTasksMore": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsFocus": "Foco",
+  "statsDone": "Feitas",
+  "statsNotDone": "Não feitas",
+  "statsNoFocus": "Nenhum foco registrado no período.",
+  "manualTimeAlready": "já registrado, às {time}",
+  "@manualTimeAlready": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightMissedTags": "Você deixou de fazer tarefas de {tags}.",
+  "@insightMissedTags": {
+    "placeholders": {
+      "tags": {
+        "type": "String"
       }
     }
   }

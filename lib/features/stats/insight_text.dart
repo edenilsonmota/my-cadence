@@ -95,6 +95,20 @@ String insightText(
       });
     case FocusDayPart(:final part, :final percent):
       return l10n.insightDayPart(part.name, percent);
+    case MissedTotal(:final missed, :final total):
+      return l10n.insightMissedTotal(missed, total);
+    case MissedTags(:final tags):
+      return l10n.insightMissedTags(
+        [
+          for (final t in tags)
+            '${tagName(t.tagId)} (${l10n.statsRoutineOf(t.missed, t.total).replaceAll(' ', '\u00a0')})',
+        ].join(', '),
+      );
+    case MissedTasks(:final tasks):
+      final names = tasks.take(3).map((t) => t.title).join(', ');
+      return tasks.length > 3
+          ? l10n.insightMissedTasksMore(names, tasks.length - 3)
+          : l10n.insightMissedTasks(names);
     case LongOverdue(:final count):
       return l10n.insightOverdue(count);
   }

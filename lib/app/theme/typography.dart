@@ -134,17 +134,6 @@ class AppTypography extends ThemeExtension<AppTypography> {
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 
-  /// O número principal de uma tela (total de foco nas métricas).
-  TextStyle get hero => TextStyle(
-    fontFamily: AppFonts.ui,
-    fontSize: 52,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -2,
-    height: 1.05,
-    color: color,
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
-
   /// Tempo do pomodoro.
   TextStyle get timer => TextStyle(
     fontFamily: AppFonts.ui,

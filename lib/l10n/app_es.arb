@@ -566,7 +566,7 @@
       }
     }
   },
-  "statsRoutineLegend": "Lleno es hecho, apagado es perdido, contorno es lo que falta.",
+  "statsRoutineLegend": "Lleno es hecho, rojo es perdido, contorno es lo que falta.",
   "statsNoRoutines": "Ninguna rutina en este período.",
   "statsPlannedDone": "Previsto y realizado",
   "statsTook": "llevó {done}, previsto {planned}",
@@ -901,7 +901,7 @@
       }
     }
   },
-  "insightTagDown": "{tag} bajó de {before} a {time}. ¿Qué tal 30 min hoy?",
+  "insightTagDown": "{tag} bajó de {before} a {time}.",
   "@insightTagDown": {
     "placeholders": {
       "tag": {
@@ -915,7 +915,7 @@
       }
     }
   },
-  "insightTagGone": "{tag} tuvo {before} {period} y nada por ahora. ¿Qué tal 30 min hoy?",
+  "insightTagGone": "{tag} tuvo {before} {period} y nada por ahora.",
   "@insightTagGone": {
     "placeholders": {
       "tag": {
@@ -1067,5 +1067,56 @@
   "trayNoTasks": "Nada pendiente para hoy",
   "trayTasks": "{count, plural, =1{1 tarea abierta hoy} other{{count} tareas abiertas hoy}}",
   "hubFocusOf": "de {estimated} previstos",
-  "hubRoutineDone": "{done} de {total} hechas"
+  "hubRoutineDone": "{done} de {total} hechas",
+  "insightBehindTitle": "Lo que quedó atrás",
+  "insightMissedTotal": "{missed, plural, =1{1 de {total} tareas previstas hasta ahora quedó sin hacer.} other{{missed} de {total} tareas previstas hasta ahora quedaron sin hacer.}}",
+  "@insightMissedTotal": {
+    "placeholders": {
+      "missed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "insightMissedTasks": "Pasó su día: {names}.",
+  "@insightMissedTasks": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "insightMissedTasksMore": "Pasó su día: {names} y {count} más.",
+  "@insightMissedTasksMore": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsFocus": "Foco",
+  "statsDone": "Hechas",
+  "statsNotDone": "Sin hacer",
+  "statsNoFocus": "Ningún foco registrado en el período.",
+  "manualTimeAlready": "ya registrado, a las {time}",
+  "@manualTimeAlready": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightMissedTags": "Dejaste sin hacer tareas de {tags}.",
+  "@insightMissedTags": {
+    "placeholders": {
+      "tags": {
+        "type": "String"
+      }
+    }
+  }
 }

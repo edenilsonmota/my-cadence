@@ -136,4 +136,68 @@ void main() {
       expect(byDay[16], OccurrenceStatus.concluida);
     },
   );
+
+  testWidgets('registra o tempo de um dia que já passou e corrige', (
+    tester,
+  ) async {
+    late String id;
+    final db = await pumpApp(
+      tester,
+      seed: (db) async {
+        final repo = _repoOf(db);
+        id = await repo.createTask(
+          title: 'Inglês',
+          dueAt: DateTime(2026, 11, 23, 8),
+          hasTime: true,
+          recurrenceRule: 'FREQ=DAILY',
+        );
+        await repo.addCompletion(id, DateTime(2026, 11, 18, 8));
+        await repo.addCompletion(
+          id,
+          DateTime(2026, 11, 19, 8),
+          status: OccurrenceStatus.naoConcluida,
+        );
+      },
+    );
+    await tester.tap(find.text('Inglês'));
+    await settle(tester);
+    final history = find.text('1 de 2 feitas');
+    await tester.dragUntilVisible(
+      history,
+      find.byType(ListView).first,
+      const Offset(0, -200),
+    );
+    await settle(tester);
+    await tester.tap(history);
+    await settle(tester);
+
+    // Só o dia feito oferece o registro.
+    await tester.tap(find.text('Registrar tempo'));
+    await settle(tester);
+    await tester.tap(find.text('1 h'));
+    await settle(tester);
+    final save = find.widgetWithText(FilledButton, 'Registrar tempo');
+    await tester.ensureVisible(save);
+    await settle(tester);
+    await tester.tap(save);
+    await settle(tester);
+
+    final saved = (await tester.runAsync(
+      () => db.select(db.pomodoroSessions).get(),
+    ))!.single;
+    expect(saved.taskId, id);
+    expect(saved.manual, isTrue);
+    expect(saved.startedAt, DateTime(2026, 11, 18, 8)); // a hora da rotina
+    expect(find.text('Registrar tempo'), findsNothing);
+
+    // O tempo aparece no dia; tocar nele deixa apagar.
+    await tester.tap(find.widgetWithText(TextButton, '1 h'));
+    await settle(tester);
+    expect(find.text('já registrado, às 08:00'), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Excluir registro'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Excluir registro'));
+    await settle(tester);
+    expect(find.text('já registrado, às 08:00'), findsNothing);
+  });
 }

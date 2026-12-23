@@ -1655,7 +1655,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get statsRoutineLegend =>
-      'Lleno es hecho, apagado es perdido, contorno es lo que falta.';
+      'Lleno es hecho, rojo es perdido, contorno es lo que falta.';
 
   @override
   String get statsNoRoutines => 'Ninguna rutina en este período.';
@@ -1897,12 +1897,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String insightTagDown(String tag, String before, String time) {
-    return '$tag bajó de $before a $time. ¿Qué tal 30 min hoy?';
+    return '$tag bajó de $before a $time.';
   }
 
   @override
   String insightTagGone(String tag, String before, String period) {
-    return '$tag tuvo $before $period y nada por ahora. ¿Qué tal 30 min hoy?';
+    return '$tag tuvo $before $period y nada por ahora.';
   }
 
   @override
@@ -2058,5 +2058,52 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String hubRoutineDone(int done, int total) {
     return '$done de $total hechas';
+  }
+
+  @override
+  String get insightBehindTitle => 'Lo que quedó atrás';
+
+  @override
+  String insightMissedTotal(int missed, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other:
+          '$missed de $total tareas previstas hasta ahora quedaron sin hacer.',
+      one: '1 de $total tareas previstas hasta ahora quedó sin hacer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightMissedTasks(String names) {
+    return 'Pasó su día: $names.';
+  }
+
+  @override
+  String insightMissedTasksMore(String names, int count) {
+    return 'Pasó su día: $names y $count más.';
+  }
+
+  @override
+  String get statsFocus => 'Foco';
+
+  @override
+  String get statsDone => 'Hechas';
+
+  @override
+  String get statsNotDone => 'Sin hacer';
+
+  @override
+  String get statsNoFocus => 'Ningún foco registrado en el período.';
+
+  @override
+  String manualTimeAlready(String time) {
+    return 'ya registrado, a las $time';
+  }
+
+  @override
+  String insightMissedTags(String tags) {
+    return 'Dejaste sin hacer tareas de $tags.';
   }
 }

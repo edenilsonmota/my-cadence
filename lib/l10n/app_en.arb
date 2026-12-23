@@ -566,7 +566,7 @@
       }
     }
   },
-  "statsRoutineLegend": "Filled is done, faded is missed, outlined is still to come.",
+  "statsRoutineLegend": "Filled is done, red is missed, outlined is still to come.",
   "statsNoRoutines": "No routines in this period.",
   "statsPlannedDone": "Planned and actual",
   "statsTook": "took {done}, planned {planned}",
@@ -901,7 +901,7 @@
       }
     }
   },
-  "insightTagDown": "{tag} dropped from {before} to {time}. How about 30 min today?",
+  "insightTagDown": "{tag} dropped from {before} to {time}.",
   "@insightTagDown": {
     "placeholders": {
       "tag": {
@@ -915,7 +915,7 @@
       }
     }
   },
-  "insightTagGone": "{tag} had {before} {period} and nothing yet. How about 30 min today?",
+  "insightTagGone": "{tag} had {before} {period} and nothing yet.",
   "@insightTagGone": {
     "placeholders": {
       "tag": {
@@ -1067,5 +1067,56 @@
   "trayNoTasks": "Nothing left for today",
   "trayTasks": "{count, plural, =1{1 open task today} other{{count} open tasks today}}",
   "hubFocusOf": "of {estimated} planned",
-  "hubRoutineDone": "{done} of {total} done"
+  "hubRoutineDone": "{done} of {total} done",
+  "insightBehindTitle": "What fell behind",
+  "insightMissedTotal": "{missed, plural, =1{1 of {total} planned tasks so far was left undone.} other{{missed} of {total} planned tasks so far were left undone.}}",
+  "@insightMissedTotal": {
+    "placeholders": {
+      "missed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "insightMissedTasks": "Past their day: {names}.",
+  "@insightMissedTasks": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "insightMissedTasksMore": "Past their day: {names} and {count} more.",
+  "@insightMissedTasksMore": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsFocus": "Focus",
+  "statsDone": "Done",
+  "statsNotDone": "Not done",
+  "statsNoFocus": "No focus logged in this period.",
+  "manualTimeAlready": "already logged, at {time}",
+  "@manualTimeAlready": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightMissedTags": "You left tasks undone in {tags}.",
+  "@insightMissedTags": {
+    "placeholders": {
+      "tags": {
+        "type": "String"
+      }
+    }
+  }
 }

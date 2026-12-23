@@ -5,36 +5,46 @@ import '../../app/clock.dart';
 import '../../app/l10n/l10n.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/dates.dart';
+import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../shared/widgets/form_controls.dart';
+import '../tasks/hub/hub_providers.dart';
 import '../tasks/hub/hub_stats.dart' show formatDuration;
 
 /// Durações prontas (minutos) para registrar com um toque.
 const manualTimePresets = [15, 30, 60, 120];
 
-/// Início sugerido: hoje, terminando agora; em outro dia, às 9h.
+/// Início sugerido: hoje, terminando agora; em outro dia, às [at] (ou 9h).
 DateTime suggestedManualStart({
   required DateTime day,
   required Duration duration,
   required DateTime now,
+  DateTime? at,
 }) => isSameDay(day, now)
     ? now.subtract(duration)
-    : DateTime(day.year, day.month, day.day, 9);
+    : DateTime(day.year, day.month, day.day, at?.hour ?? 9, at?.minute ?? 0);
 
 /// Folha para registrar à mão um tempo de foco já feito na tarefa [taskId].
-Future<void> showManualTimeSheet(BuildContext context, {String? taskId}) =>
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _ManualTimeSheet(taskId: taskId),
-    );
+/// [day]: já abre nesse dia (nunca depois de hoje); [at]: a hora sugerida.
+Future<void> showManualTimeSheet(
+  BuildContext context, {
+  String? taskId,
+  DateTime? day,
+  DateTime? at,
+}) => showModalBottomSheet<void>(
+  context: context,
+  useRootNavigator: true,
+  isScrollControlled: true,
+  showDragHandle: true,
+  builder: (_) => _ManualTimeSheet(taskId: taskId, day: day, at: at),
+);
 
 class _ManualTimeSheet extends ConsumerStatefulWidget {
-  const _ManualTimeSheet({required this.taskId});
+  const _ManualTimeSheet({required this.taskId, this.day, this.at});
 
   final String? taskId;
+  final DateTime? day;
+  final DateTime? at;
 
   @override
   ConsumerState<_ManualTimeSheet> createState() => _ManualTimeSheetState();
@@ -43,7 +53,13 @@ class _ManualTimeSheet extends ConsumerStatefulWidget {
 class _ManualTimeSheetState extends ConsumerState<_ManualTimeSheet> {
   int _hours = 0;
   int _minutes = 30;
-  late DateTime _day = startOfDay(ref.read(clockProvider)());
+  late DateTime _day = _firstDay();
+
+  DateTime _firstDay() {
+    final today = startOfDay(ref.read(clockProvider)());
+    final day = startOfDay(widget.day ?? today);
+    return day.isAfter(today) ? today : day;
+  }
 
   /// `null` = início sugerido ([suggestedManualStart]).
   TimeOfDay? _start;
@@ -59,6 +75,7 @@ class _ManualTimeSheetState extends ConsumerState<_ManualTimeSheet> {
       day: _day,
       duration: _duration,
       now: ref.read(clockProvider)(),
+      at: widget.at,
     );
   }
 
@@ -112,6 +129,14 @@ class _ManualTimeSheetState extends ConsumerState<_ManualTimeSheet> {
     final space = context.space;
     final now = ref.watch(clockProvider)();
     final total = _hours * 60 + _minutes;
+    // O que já foi registrado à mão nesse dia, para corrigir aqui mesmo.
+    final logged = [
+      if (widget.taskId case final id?)
+        for (final s
+            in ref.watch(taskSessionsProvider(id)).value ??
+                const <PomodoroSession>[])
+          if (s.manual && s.taskId == id && isSameDay(s.startedAt, _day)) s,
+    ];
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -176,6 +201,18 @@ class _ManualTimeSheetState extends ConsumerState<_ManualTimeSheet> {
               active: true,
               onTap: _pickStart,
             ),
+            for (final s in logged)
+              LinkRow(
+                icon: AppIcons.check,
+                label: formatDuration(s.endedAt!.difference(s.startedAt)),
+                detail: l10n.manualTimeAlready(formatTime(s.startedAt)),
+                trailing: IconButton(
+                  tooltip: l10n.manualTimeDelete,
+                  icon: const Icon(AppIcons.delete, size: AppIconSize.standard),
+                  onPressed: () =>
+                      ref.read(pomodoroRepositoryProvider).deleteSession(s.id),
+                ),
+              ),
             SizedBox(height: space.lg),
             FilledButton(
               onPressed: total == 0 || _saving ? null : _save,

@@ -11,17 +11,16 @@ import '../../data/db/enums.dart';
 import '../pomodoro/pomodoro_logic.dart';
 import 'stats_logic.dart';
 
-/// O botão que acompanha uma observação.
-enum InsightAction { focus, reschedule }
-
 enum DayPart { morning, afternoon, night }
 
 /// Uma observação. Quanto maior [score], mais cedo aparece.
 sealed class Insight {
-  const Insight(this.score, {this.action});
+  const Insight(this.score);
 
   final int score;
-  final InsightAction? action;
+
+  /// Algo que ficou para trás: vai no card vermelho, separado do resto.
+  bool get behind => false;
 }
 
 /// Foco do período; [before] é `null` quando não há com o que comparar.
@@ -55,16 +54,16 @@ class LeadTag extends Insight {
 /// Uma tag que mudou bastante em relação ao período anterior.
 class TagChange extends Insight {
   TagChange({required this.tagId, required this.total, required this.before})
-    : super(
-        total > before ? 74 : 80,
-        action: total > before ? null : InsightAction.focus,
-      );
+    : super(74);
 
   final String tagId;
   final Duration total;
   final Duration before;
 
   bool get up => total > before;
+
+  @override
+  bool get behind => !up;
 }
 
 /// Onde o período termina se o ritmo continuar, e quanto deu o anterior.
@@ -77,11 +76,7 @@ class Projection extends Insight {
 
 /// Meta de foco de hoje; [left] zero = batida.
 class TodayGoal extends Insight {
-  TodayGoal(this.left)
-    : super(
-        left == Duration.zero ? 65 : 70,
-        action: left == Duration.zero ? null : InsightAction.focus,
-      );
+  TodayGoal(this.left) : super(left == Duration.zero ? 65 : 70);
 
   final Duration left;
 }
@@ -107,11 +102,14 @@ class RoutineMissed extends Insight {
     required this.task,
     required this.missed,
     required this.total,
-  }) : super(62);
+  }) : super(82);
 
   final Task task;
   final int missed;
   final int total;
+
+  @override
+  bool get behind => true;
 }
 
 /// O dia da semana em que a rotina mais falha (1 = segunda).
@@ -120,6 +118,9 @@ class RoutineWeekday extends Insight {
 
   final Task task;
   final int weekday;
+
+  @override
+  bool get behind => true;
 }
 
 class FocusDayPart extends Insight {
@@ -131,9 +132,43 @@ class FocusDayPart extends Insight {
 
 /// Tarefas com o prazo vencido há mais de uma semana.
 class LongOverdue extends Insight {
-  const LongOverdue(this.count) : super(69, action: InsightAction.reschedule);
+  const LongOverdue(this.count) : super(78);
 
   final int count;
+
+  @override
+  bool get behind => true;
+}
+
+/// Quanto do que estava marcado para o período passou sem fazer.
+class MissedTotal extends Insight {
+  const MissedTotal({required this.missed, required this.total}) : super(90);
+
+  final int missed;
+  final int total;
+
+  @override
+  bool get behind => true;
+}
+
+/// O mesmo por tag, da que mais faltou para a que menos faltou.
+class MissedTags extends Insight {
+  const MissedTags(this.tags) : super(84);
+
+  final List<({String tagId, int missed, int total})> tags;
+
+  @override
+  bool get behind => true;
+}
+
+/// Tarefas comuns do período que passaram do dia.
+class MissedTasks extends Insight {
+  const MissedTasks(this.tasks) : super(80);
+
+  final List<Task> tasks;
+
+  @override
+  bool get behind => true;
 }
 
 // ─── Limites: diferença pequena não vira notícia ─────────────────────────────
@@ -183,6 +218,7 @@ List<Insight> buildInsights({
     ?_estimates(tasks, sessions, range, tagsOf, tagIds, now),
     ..._routines(tasks, completions, range, today),
     ?_dayPart(sessions, range, now),
+    ..._missed(tasks, completions, range, today, tagsOf, tagIds),
     ?_overdue(tasks, today),
   ];
   // `sort` não garante a ordem dos empates: o índice desempata.
@@ -196,7 +232,6 @@ List<Insight> buildInsights({
 /// Divide as observações nas "falas" do card. A primeira abre com o resumo do
 /// período e traz até duas outras; as próximas, duas por vez. A segunda
 /// observação gira com o dia, para o card não repetir sempre a mesma coisa.
-/// Numa fala há no máximo um tipo de botão.
 List<List<Insight>> insightPages(List<Insight> insights, DateTime today) {
   if (insights.isEmpty) return const [];
   final rest = [...insights];
@@ -206,29 +241,16 @@ List<List<Insight>> insightPages(List<Insight> insights, DateTime today) {
         rest.firstWhere((x) => x is DonePace, orElse: () => rest.first),
   );
   rest.remove(head);
-  final pages = <List<Insight>>[
-    [head],
-  ];
   if (rest.length > 2) {
     final turn = DateTime.utc(today.year, today.month, today.day);
     final day = turn.millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
     final pick = 1 + day % (rest.length > 3 ? 3 : rest.length - 1);
     rest.insert(1, rest.removeAt(pick));
   }
-  var page = pages.first;
-  while (rest.isNotEmpty) {
-    final room = page.length + 2;
-    while (page.length < room) {
-      final action = page.map((x) => x.action).nonNulls.firstOrNull;
-      final next = rest.indexWhere(
-        (x) => action == null || x.action == null || x.action == action,
-      );
-      if (next == -1) break;
-      page.add(rest.removeAt(next));
-    }
-    if (rest.isNotEmpty) pages.add(page = []);
-  }
-  return pages;
+  return [
+    [head, ...rest.take(2)],
+    for (var i = 2; i < rest.length; i += 2) rest.skip(i).take(2).toList(),
+  ];
 }
 
 // ─── Regras ──────────────────────────────────────────────────────────────────
@@ -477,6 +499,51 @@ FocusDayPart? _dayPart(
   final top = totals.entries.reduce((a, b) => b.value > a.value ? b : a);
   final percent = (top.value * 100 / sum).round();
   return percent < 60 ? null : FocusDayPart(part: top.key, percent: percent);
+}
+
+/// No máximo três tags: mais que isso vira lista, não conversa.
+const _maxMissedTags = 3;
+
+Iterable<Insight> _missed(
+  List<Task> tasks,
+  List<TaskCompletion> completions,
+  StatsRange range,
+  DateTime today,
+  Map<String, Set<String>> tagsOf,
+  Set<String> tagIds,
+) sync* {
+  final rows = plannedRows(tasks, completions, range, today);
+  final missed = rows.fold(0, (a, r) => a + r.missed);
+  if (missed == 0) return;
+  final done = rows.fold(0, (a, r) => a + r.done);
+  yield MissedTotal(missed: missed, total: missed + done);
+
+  final parentOf = {for (final t in tasks) t.id: t.parentId};
+  final byTag = <String, (int missed, int total)>{};
+  for (final r in rows) {
+    for (final id in tagsWithAncestors(r.task.id, parentOf, tagsOf)) {
+      if (!tagIds.contains(id)) continue;
+      final (m, t) = byTag[id] ?? (0, 0);
+      byTag[id] = (m + r.missed, t + r.missed + r.done);
+    }
+  }
+  final worst = byTag.entries.where((e) => e.value.$1 > 0).toList()
+    ..sort((a, b) {
+      final byMissed = b.value.$1.compareTo(a.value.$1);
+      return byMissed != 0 ? byMissed : a.value.$2.compareTo(b.value.$2);
+    });
+  if (worst.isNotEmpty) {
+    yield MissedTags([
+      for (final e in worst.take(_maxMissedTags))
+        (tagId: e.key, missed: e.value.$1, total: e.value.$2),
+    ]);
+  }
+
+  final single = [
+    for (final r in rows)
+      if (r.task.recurrenceRule == null && r.missed > 0) r.task,
+  ]..sort((a, b) => b.dueAt!.compareTo(a.dueAt!));
+  if (single.isNotEmpty) yield MissedTasks(single);
 }
 
 LongOverdue? _overdue(List<Task> tasks, DateTime today) {

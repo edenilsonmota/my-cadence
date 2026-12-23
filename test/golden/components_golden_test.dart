@@ -18,6 +18,7 @@ import 'package:my_cadence/shared/widgets/bar_chart.dart';
 import 'package:my_cadence/shared/widgets/form_controls.dart';
 import 'package:my_cadence/shared/widgets/insight_card.dart';
 import 'package:my_cadence/shared/widgets/metric_card.dart';
+import 'package:my_cadence/shared/widgets/metric_tiles.dart';
 import 'package:my_cadence/shared/widgets/occurrence_strip.dart';
 import 'package:my_cadence/shared/widgets/tag_chip.dart';
 
@@ -278,10 +279,25 @@ void main() {
                     'passada até aqui.',
                 'Quem puxou foi Trabalho, com 3 h 50 min.',
               ],
-              actionLabel: 'Iniciar foco',
-              onAction: () {},
               onMore: () {},
             ),
+            const SizedBox(height: 8),
+            InsightCard(
+              behind: true,
+              title: 'O que ficou para trás',
+              lines: const [
+                '3 de 9 tarefas previstas até aqui ficaram sem fazer.',
+                'Você deixou de fazer tarefas de Trabalho (2 de 5).',
+              ],
+              actionLabel: 'Reagendar',
+              onAction: () {},
+            ),
+            const SizedBox(height: 8),
+            const MetricTiles([
+              (value: '6 h 20 min', label: 'Foco', color: null),
+              (value: '12', label: 'Feitas', color: null),
+              (value: '3', label: 'Não feitas', color: null),
+            ]),
             LinkRow(
               icon: AppIcons.pomodoro,
               label: 'Pomodoro',
@@ -298,7 +314,7 @@ void main() {
             ),
           ],
         ),
-        size: const Size(360, 440),
+        size: const Size(360, 600),
       );
       await expectLater(
         find.byType(Scaffold),

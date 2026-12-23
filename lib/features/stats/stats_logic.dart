@@ -233,3 +233,61 @@ List<RoutineRow> routineRows(
   }
   return rows;
 }
+
+// ─── Feito e não feito ───────────────────────────────────────────────────────
+
+/// Quanto do que estava marcado para o período foi feito e quanto passou do
+/// dia sem fazer. O que ainda vem não entra.
+typedef PlannedRow = ({Task task, int done, int missed});
+
+/// Rotinas (por ocorrência) e tarefas comuns com prazo em [range].
+List<PlannedRow> plannedRows(
+  Iterable<Task> tasks,
+  Iterable<TaskCompletion> completions,
+  StatsRange range,
+  DateTime today,
+) {
+  final day0 = startOfDay(today);
+  final rows = <PlannedRow>[
+    for (final r in routineRows(tasks, completions, range, today))
+      if (r.done + r.missed > 0) (task: r.task, done: r.done, missed: r.missed),
+  ];
+  for (final t in tasks) {
+    final due = t.dueAt;
+    if (t.recurrenceRule != null ||
+        due == null ||
+        due.isBefore(range.from) ||
+        !due.isBefore(range.to)) {
+      continue;
+    }
+    if (t.status == TaskStatus.feita) {
+      rows.add((task: t, done: 1, missed: 0));
+    } else if (t.status.isActive && due.isBefore(day0)) {
+      rows.add((task: t, done: 0, missed: 1));
+    }
+  }
+  return rows;
+}
+
+/// Tudo que foi concluído em [range]: ocorrências de rotina e tarefas comuns,
+/// com ou sem prazo.
+int doneCount(
+  Iterable<Task> tasks,
+  Iterable<TaskCompletion> completions,
+  StatsRange range,
+  DateTime today,
+) =>
+    routineRows(
+      tasks,
+      completions,
+      range,
+      today,
+    ).fold(0, (a, r) => a + r.done) +
+    tasks.where((t) {
+      final at = t.completedAt;
+      return t.recurrenceRule == null &&
+          t.status == TaskStatus.feita &&
+          at != null &&
+          !at.isBefore(range.from) &&
+          at.isBefore(range.to);
+    }).length;

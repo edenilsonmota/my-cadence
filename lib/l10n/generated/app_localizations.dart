@@ -2863,7 +2863,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsRoutineLegend.
   ///
   /// In pt, this message translates to:
-  /// **'Cheio é feito, apagado é perdido, contorno é o que ainda vem.'**
+  /// **'Cheio é feito, vermelho é perdido, contorno é o que ainda vem.'**
   String get statsRoutineLegend;
 
   /// No description provided for @statsNoRoutines.
@@ -3193,13 +3193,13 @@ abstract class AppLocalizations {
   /// No description provided for @insightTagDown.
   ///
   /// In pt, this message translates to:
-  /// **'{tag} caiu de {before} para {time}. Que tal 30 min hoje?'**
+  /// **'{tag} caiu de {before} para {time}.'**
   String insightTagDown(String tag, String before, String time);
 
   /// No description provided for @insightTagGone.
   ///
   /// In pt, this message translates to:
-  /// **'{tag} teve {before} {period} e nada até agora. Que tal 30 min hoje?'**
+  /// **'{tag} teve {before} {period} e nada até agora.'**
   String insightTagGone(String tag, String before, String period);
 
   /// No description provided for @insightProjection.
@@ -3398,6 +3398,66 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{done} de {total} feitas'**
   String hubRoutineDone(int done, int total);
+
+  /// No description provided for @insightBehindTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que ficou para trás'**
+  String get insightBehindTitle;
+
+  /// No description provided for @insightMissedTotal.
+  ///
+  /// In pt, this message translates to:
+  /// **'{missed, plural, =1{1 de {total} tarefas previstas até aqui ficou sem fazer.} other{{missed} de {total} tarefas previstas até aqui ficaram sem fazer.}}'**
+  String insightMissedTotal(int missed, int total);
+
+  /// No description provided for @insightMissedTasks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passou do dia: {names}.'**
+  String insightMissedTasks(String names);
+
+  /// No description provided for @insightMissedTasksMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passou do dia: {names} e mais {count}.'**
+  String insightMissedTasksMore(String names, int count);
+
+  /// No description provided for @statsFocus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foco'**
+  String get statsFocus;
+
+  /// No description provided for @statsDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Feitas'**
+  String get statsDone;
+
+  /// No description provided for @statsNotDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não feitas'**
+  String get statsNotDone;
+
+  /// No description provided for @statsNoFocus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum foco registrado no período.'**
+  String get statsNoFocus;
+
+  /// No description provided for @manualTimeAlready.
+  ///
+  /// In pt, this message translates to:
+  /// **'já registrado, às {time}'**
+  String manualTimeAlready(String time);
+
+  /// No description provided for @insightMissedTags.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você deixou de fazer tarefas de {tags}.'**
+  String insightMissedTags(String tags);
 }
 
 class _AppLocalizationsDelegate

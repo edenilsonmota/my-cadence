@@ -6,8 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/clock.dart';
 import '../../app/l10n/l10n.dart';
-import '../../app/nav_tabs.dart';
-import '../../app/nav_tabs_providers.dart';
 import '../../app/router.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/dates.dart';
@@ -15,6 +13,7 @@ import '../../data/db/database.dart';
 import '../../shared/widgets/bar_chart.dart';
 import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/insight_card.dart';
+import '../../shared/widgets/metric_tiles.dart';
 import '../../shared/widgets/tab_scaffold.dart';
 import '../tasks/hub/hub_stats.dart' show formatDuration;
 import '../tasks/task_providers.dart';
@@ -53,7 +52,9 @@ class StatsPage extends ConsumerWidget {
             selected: period,
             onSelected: ref.read(statsPeriodProvider.notifier).set,
           ),
-          SizedBox(height: space.xl),
+          SizedBox(height: space.md),
+          const _Numbers(),
+          SizedBox(height: space.sm),
           _Insights(period: period, key: ValueKey((period, 'insights'))),
           // Outro período = outras barras: a escolhida não vale mais.
           _Focus(period: period, key: ValueKey(period)),
@@ -76,12 +77,12 @@ class _Title extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: context.space.xxxl),
+    padding: EdgeInsets.only(top: context.space.lg),
     child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
+      constraints: const BoxConstraints(minHeight: 40),
       child: Row(
         children: [
-          Expanded(child: Text(text, style: context.text.titleLarge)),
+          Expanded(child: Text(text, style: context.text.titleSmall)),
           ?action,
         ],
       ),
@@ -96,19 +97,65 @@ class _Note extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: context.space.md),
+    padding: EdgeInsets.only(top: context.space.xs),
     child: Text(
       text,
-      style: context.text.bodyMedium!.copyWith(
+      style: context.text.bodySmall!.copyWith(
         color: context.colors.onSurfaceVariant,
       ),
     ),
   );
 }
 
+// ─── Números ────────────────────────────────────────────────────────────────
+
+class _Numbers extends ConsumerWidget {
+  const _Numbers();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final today = ref.watch(todayProvider);
+    final range = periodRange(ref.watch(statsPeriodProvider), today);
+    final tasks = ref.watch(allTasksProvider).value ?? const <Task>[];
+    final completions = ref.watch(statsCompletionsProvider).value ?? const [];
+    final missed = plannedRows(
+      tasks,
+      completions,
+      range,
+      today,
+    ).fold(0, (a, r) => a + r.missed);
+    return MetricTiles([
+      (
+        value: formatDuration(
+          focusBetween(
+            ref.watch(statsSessionsProvider).value ?? const [],
+            range.from,
+            range.to,
+            ref.watch(clockProvider)(),
+          ),
+        ),
+        label: l10n.statsFocus,
+        color: null,
+      ),
+      (
+        value: '${doneCount(tasks, completions, range, today)}',
+        label: l10n.statsDone,
+        color: null,
+      ),
+      (
+        value: '$missed',
+        label: l10n.statsNotDone,
+        color: missed == 0 ? null : context.palette.danger.strong,
+      ),
+    ]);
+  }
+}
+
 // ─── O que mudou ─────────────────────────────────────────────────────────────
 
-/// O card que comenta o período (regras de `insights.dart`, no aparelho).
+/// Os cards que comentam o período (regras de `insights.dart`, no aparelho): o
+/// que andou e, em vermelho, o que ficou para trás.
 class _Insights extends ConsumerStatefulWidget {
   const _Insights({required this.period, super.key});
 
@@ -120,6 +167,7 @@ class _Insights extends ConsumerStatefulWidget {
 
 class _InsightsState extends ConsumerState<_Insights> {
   int _page = 0;
+  int _behindPage = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -140,66 +188,66 @@ class _InsightsState extends ConsumerState<_Insights> {
     }
     final names = {for (final t in tags) t.id: t.name};
     final today = ref.watch(todayProvider);
-    final pages = insightPages(
-      buildInsights(
-        period: period,
-        today: today,
-        now: ref.watch(clockProvider)(),
-        tasks: tasks,
-        sessions: sessions,
-        completions: completions,
-        tagsOf: links,
-        tagIds: names.keys.toSet(),
-        goalMinutes: ref.watch(dailyGoalsProvider).value?.focusMinutes ?? 0,
-      ),
-      today,
+    final all = buildInsights(
+      period: period,
+      today: today,
+      now: ref.watch(clockProvider)(),
+      tasks: tasks,
+      sessions: sessions,
+      completions: completions,
+      tagsOf: links,
+      tagIds: names.keys.toSet(),
+      goalMinutes: ref.watch(dailyGoalsProvider).value?.focusMinutes ?? 0,
     );
-    final page = pages.isEmpty
+    final pages = insightPages(all.where((x) => !x.behind).toList(), today);
+    final behind = insightPages(all.where((x) => x.behind).toList(), today);
+    List<String> say(List<Insight> page) => [
+      for (final x in page)
+        insightText(
+          x,
+          l10n: l10n,
+          lang: context.lang,
+          period: period,
+          today: today,
+          tagName: (id) => names[id]!,
+        ),
+    ];
+    final late = behind.isEmpty
         ? const <Insight>[]
-        : pages[_page % pages.length];
-    // Com um foco em andamento, não há o que iniciar.
-    final running = sessions.any((s) => s.endedAt == null);
-    final action = page
-        .map((x) => x.action)
-        .nonNulls
-        .where((a) => a != InsightAction.focus || !running)
-        .firstOrNull;
-    return Padding(
-      padding: EdgeInsets.only(bottom: context.space.xl),
-      child: InsightCard(
-        title: switch (period) {
-          StatsPeriod.semana => l10n.insightTitleWeek,
-          StatsPeriod.mes => l10n.insightTitleMonth,
-          StatsPeriod.semestre => l10n.insightTitleHalfYear,
-        },
-        lines: page.isEmpty
-            ? [l10n.insightEmpty]
-            : [
-                for (final x in page)
-                  insightText(
-                    x,
-                    l10n: l10n,
-                    lang: context.lang,
-                    period: period,
-                    today: today,
-                    tagName: (id) => names[id]!,
-                  ),
-              ],
-        actionLabel: switch (action) {
-          InsightAction.focus => l10n.statsStartFocus,
-          InsightAction.reschedule => l10n.rescheduleAction,
-          null => null,
-        },
-        onAction: () => switch (action!) {
-          InsightAction.focus => openNavTab(
-            context,
-            ref.read(navTabsProvider),
-            NavTab.pomodoro,
+        : behind[_behindPage % behind.length];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Só faltas no período: o card de cima não teria o que dizer.
+        if (pages.isNotEmpty || behind.isEmpty)
+          InsightCard(
+            title: switch (period) {
+              StatsPeriod.semana => l10n.insightTitleWeek,
+              StatsPeriod.mes => l10n.insightTitleMonth,
+              StatsPeriod.semestre => l10n.insightTitleHalfYear,
+            },
+            lines: pages.isEmpty
+                ? [l10n.insightEmpty]
+                : say(pages[_page % pages.length]),
+            onMore: pages.length < 2 ? null : () => setState(() => _page++),
           ),
-          InsightAction.reschedule => context.push(Routes.weekReview),
-        },
-        onMore: pages.length < 2 ? null : () => setState(() => _page++),
-      ),
+        if (late.isNotEmpty) ...[
+          if (pages.isNotEmpty) SizedBox(height: context.space.sm),
+          InsightCard(
+            behind: true,
+            title: l10n.insightBehindTitle,
+            lines: say(late),
+            // As que ainda dá para remarcar.
+            actionLabel: late.any((x) => x is LongOverdue || x is MissedTasks)
+                ? l10n.rescheduleAction
+                : null,
+            onAction: () => context.push(Routes.weekReview),
+            onMore: behind.length < 2
+                ? null
+                : () => setState(() => _behindPage++),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -216,15 +264,13 @@ class _Focus extends ConsumerStatefulWidget {
 }
 
 class _FocusState extends ConsumerState<_Focus> {
-  /// Barra tocada: o número grande passa a ser o dela.
+  /// Barra tocada: o título passa a ser o dela, com o tempo.
   int? _selected;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final lang = context.lang;
-    final space = context.space;
-    final colors = context.colors;
     final period = widget.period;
     final sessions = ref.watch(statsSessionsProvider).value ?? const [];
     final today = ref.watch(todayProvider);
@@ -262,7 +308,7 @@ class _FocusState extends ConsumerState<_Focus> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
+        _Title(
           selected != null
               ? barName(bars[selected])
               : switch (period) {
@@ -270,32 +316,15 @@ class _FocusState extends ConsumerState<_Focus> {
                   StatsPeriod.mes => l10n.statsFocusMonth,
                   StatsPeriod.semestre => l10n.statsFocusHalfYear,
                 },
-          style: context.text.bodyLarge!.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
+          action: selected == null
+              ? null
+              : Text(
+                  formatDuration(totals[selected]),
+                  style: context.text.titleSmall!.tabular,
+                ),
         ),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            formatDuration(selected != null ? totals[selected] : total),
-            style: context.type.hero,
-          ),
-        ),
-        SizedBox(height: space.xl),
         if (total.inMinutes == 0)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton.tonalIcon(
-              icon: const Icon(AppIcons.play),
-              label: Text(l10n.statsStartFocus),
-              onPressed: () => openNavTab(
-                context,
-                ref.read(navTabsProvider),
-                NavTab.pomodoro,
-              ),
-            ),
-          )
+          _Note(l10n.statsNoFocus)
         else ...[
           SimpleBarChart(
             bars: [
@@ -307,6 +336,7 @@ class _FocusState extends ConsumerState<_Focus> {
                 ),
             ],
             goal: goal?.toDouble(),
+            height: 96,
             selected: selected,
             onSelect: (i) =>
                 setState(() => _selected = _selected == i ? null : i),
@@ -405,6 +435,11 @@ class _WhereTime extends ConsumerWidget {
         _Title(
           l10n.statsWhereTime,
           action: TextButton(
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              // Alinha à margem.
+              padding: EdgeInsets.zero,
+            ),
             onPressed: () => ref
                 .read(focusGroupProvider.notifier)
                 .set(
@@ -431,10 +466,10 @@ class _WhereTime extends ConsumerWidget {
                       r.total.inSeconds * 1000 ~/ sum.inSeconds,
                     ),
                     child: Container(
-                      height: 20,
+                      height: 12,
                       decoration: BoxDecoration(
                         color: r.color,
-                        borderRadius: context.radius.smAll,
+                        borderRadius: context.radius.xsAll,
                       ),
                     ),
                   ),
@@ -445,12 +480,12 @@ class _WhereTime extends ConsumerWidget {
           SizedBox(height: space.sm),
           for (final r in rows)
             ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
+              constraints: const BoxConstraints(minHeight: 30),
               child: Row(
                 children: [
                   Container(
-                    width: 12,
-                    height: 12,
+                    width: 10,
+                    height: 10,
                     decoration: BoxDecoration(
                       color: r.color,
                       borderRadius: context.radius.xsAll,
@@ -462,19 +497,19 @@ class _WhereTime extends ConsumerWidget {
                       r.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: context.text.bodyLarge,
+                      style: context.text.bodyMedium,
                     ),
                   ),
                   Text(
                     '${(r.total.inSeconds * 100 / sum.inSeconds).round()}%',
-                    style: context.text.bodyLarge!.tabular.copyWith(
+                    style: context.text.bodyMedium!.tabular.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
                   ),
                   SizedBox(width: space.lg),
                   Text(
                     formatDuration(r.total),
-                    style: context.text.titleMedium!.tabular,
+                    style: context.text.titleSmall!.tabular,
                   ),
                 ],
               ),
@@ -493,7 +528,6 @@ class _Routines extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final space = context.space;
     final today = ref.watch(todayProvider);
     final period = ref.watch(statsPeriodProvider);
     final range = periodRange(period, today);
@@ -509,49 +543,104 @@ class _Routines extends ConsumerWidget {
       children: [
         _Title(l10n.statsRoutines),
         if (rows.isEmpty) _Note(l10n.statsNoRoutines),
-        for (final row in rows) ...[
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  row.task.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.bodyLarge,
-                ),
-              ),
-              SizedBox(width: space.md),
-              if (row.done + row.missed > 0)
-                Text(
-                  l10n.statsRoutineOf(row.done, row.done + row.missed),
-                  style: context.text.titleMedium!.tabular,
-                ),
-            ],
-          ),
-          SizedBox(height: space.sm),
-          if (week)
-            Row(
-              children: [
-                for (var i = 0; i < 7; i++) ...[
-                  if (i > 0) SizedBox(width: space.xs),
-                  Expanded(
-                    child: _RoutineCell(row.days[addDays(range.from, i)]),
-                  ),
-                ],
+        if (rows.isNotEmpty && week)
+          ExcludeSemantics(
+            child: _RoutineLine(
+              middle: [
+                for (final day in weekdaysShortFor(context.lang))
+                  Text(day[0].toUpperCase(), style: context.type.micro),
               ],
-            )
-          else
-            LinearProgressIndicator(
-              value: row.done + row.missed == 0
-                  ? 0
-                  : row.done / (row.done + row.missed),
-              minHeight: 14,
-              borderRadius: context.radius.xsAll,
-              backgroundColor: context.colors.surfaceContainerHigh,
             ),
-          SizedBox(height: space.lg),
-        ],
+          ),
+        for (final row in rows)
+          InkWell(
+            // Para corrigir um dia ou registrar o tempo dele.
+            onTap: () => context.push(Routes.taskHistory(row.task.id)),
+            borderRadius: context.radius.smAll,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 36),
+              child: _RoutineLine(
+                title: row.task.title,
+                count: row.done + row.missed == 0
+                    ? ''
+                    : l10n.statsRoutineOf(row.done, row.done + row.missed),
+                middle: week
+                    ? [
+                        for (var i = 0; i < 7; i++)
+                          _RoutineCell(row.days[addDays(range.from, i)]),
+                      ]
+                    : null,
+                progress: row.done + row.missed == 0
+                    ? 0
+                    : row.done / (row.done + row.missed),
+              ),
+            ),
+          ),
         if (rows.isNotEmpty && week) _Note(l10n.statsRoutineLegend),
+      ],
+    );
+  }
+}
+
+/// Nome, os sete dias (ou, nos períodos longos, uma barra) e a conta, sempre
+/// nas mesmas colunas.
+class _RoutineLine extends StatelessWidget {
+  const _RoutineLine({
+    this.title = '',
+    this.count = '',
+    this.middle,
+    this.progress = 0,
+  });
+
+  static const double _cell = 16;
+
+  final String title;
+  final String count;
+  final List<Widget>? middle;
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final space = context.space;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.text.bodyMedium,
+          ),
+        ),
+        SizedBox(width: space.sm),
+        SizedBox(
+          width: _cell * 7 + space.xs * 6,
+          child: middle == null
+              ? LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 8,
+                  borderRadius: context.radius.xsAll,
+                  backgroundColor: context.colors.surfaceContainerHigh,
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (final w in middle!)
+                      SizedBox(
+                        width: _cell,
+                        child: Center(child: w),
+                      ),
+                  ],
+                ),
+        ),
+        SizedBox(
+          width: 56,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(count, style: context.text.titleSmall!.tabular),
+          ),
+        ),
       ],
     );
   }
@@ -566,11 +655,11 @@ class _RoutineCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Container(
-      height: 14,
+      height: 16,
       decoration: BoxDecoration(
         color: switch (state) {
           RoutineDay.feita => colors.primary,
-          RoutineDay.perdida => colors.surfaceContainerHigh,
+          RoutineDay.perdida => context.palette.danger.strong,
           _ => null,
         },
         border: state == RoutineDay.porVir
@@ -612,7 +701,7 @@ class _Planned extends ConsumerWidget {
       for (final r in estimatedVsDone(tasks, sessions, now))
         if (active.contains(r.task.id)) r,
     ].take(8).toList();
-    final muted = context.text.bodyMedium!.tabular.copyWith(
+    final muted = context.text.bodySmall!.tabular.copyWith(
       color: colors.onSurfaceVariant,
     );
 
@@ -626,19 +715,19 @@ class _Planned extends ConsumerWidget {
             r.task.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: context.text.bodyLarge,
+            style: context.text.bodyMedium,
           ),
           Text(
             l10n.statsTook(formatDuration(r.done), formatDuration(r.estimated)),
             style: muted.copyWith(color: r.done > r.estimated ? late : null),
           ),
-          SizedBox(height: space.sm),
+          SizedBox(height: space.xs),
           _PlannedBar(
             done: r.done,
             planned: r.estimated,
             color: r.done > r.estimated ? late : colors.primary,
           ),
-          SizedBox(height: space.lg),
+          SizedBox(height: space.md),
         ],
         if (rows.isNotEmpty) _Note(l10n.statsPlannedLegend),
       ],
@@ -663,19 +752,19 @@ class _PlannedBar extends StatelessWidget {
     final scale = math.max(done.inSeconds, planned.inSeconds) * 1.05;
     return LayoutBuilder(
       builder: (context, box) => SizedBox(
-        height: 22,
+        height: 14,
         child: Stack(
           alignment: Alignment.centerLeft,
           children: [
             Container(
-              height: 14,
+              height: 8,
               decoration: BoxDecoration(
                 color: context.colors.surfaceContainer,
                 borderRadius: context.radius.xsAll,
               ),
             ),
             Container(
-              height: 14,
+              height: 8,
               width: box.maxWidth * done.inSeconds / scale,
               decoration: BoxDecoration(
                 color: color,

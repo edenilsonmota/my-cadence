@@ -61,7 +61,9 @@ void main() {
 
     // Semana (começa hoje, segunda): só os 50 min de hoje.
     expect(find.text('Foco nesta semana'), findsOneWidget);
-    expect(find.text('50 min'), findsOneWidget);
+    expect(find.text('Não feitas'), findsOneWidget);
+    // Nos números do topo e em "Onde foi o tempo".
+    expect(find.text('50 min'), findsWidgets);
     expect(find.text('Você focou 50\u00a0min até aqui.'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Faculdade'),
@@ -70,7 +72,7 @@ void main() {
     );
     expect(find.text('100%'), findsOneWidget);
 
-    // Tocar numa barra troca o número grande pelo dela.
+    // Tocar numa barra troca o título pelo dia dela.
     final bar = find.bySemanticsLabel('seg, 23 nov: 50 min');
     await tester.scrollUntilVisible(bar, -200, scrollable: list);
     await tester.ensureVisible(bar);
@@ -146,9 +148,8 @@ void main() {
     expect(find.textContaining('na semana passada até aqui.'), findsOneWidget);
     expect(find.textContaining('Trabalho passou Estudo'), findsOneWidget);
 
-    // Botão diferente do "Iniciar foco" da 1ª fala: vem na seguinte.
-    await tester.tap(find.text('Conte mais'));
-    await settle(tester);
+    // O que ficou para trás tem o próprio card.
+    expect(find.text('O que ficou para trás'), findsOneWidget);
     expect(
       find.text('1 tarefa passou do prazo há mais de uma semana.'),
       findsOneWidget,
@@ -165,8 +166,10 @@ void main() {
     await settle(tester);
     expect(find.text('0 min'), findsOneWidget);
     expect(find.textContaining('Ainda tenho pouco'), findsOneWidget);
-    expect(find.text('Iniciar foco'), findsOneWidget); // no lugar do gráfico
+    expect(find.text('Iniciar foco'), findsNothing);
+    expect(find.text('O que ficou para trás'), findsNothing);
     for (final text in [
+      'Nenhum foco registrado no período.',
       'Nenhum foco no período.',
       'Nenhuma rotina neste período.',
       'Nenhuma tarefa com tempo previsto teve foco neste período.',

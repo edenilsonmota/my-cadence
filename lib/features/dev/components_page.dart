@@ -6,6 +6,7 @@ import '../../shared/widgets/bar_chart.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/insight_card.dart';
+import '../../shared/widgets/metric_tiles.dart';
 import '../../shared/widgets/occurrence_strip.dart';
 import '../../shared/widgets/pressable.dart';
 import '../../shared/widgets/share_row.dart';
@@ -95,15 +96,33 @@ class _InsightDemo extends StatelessWidget {
   const _InsightDemo();
 
   @override
-  Widget build(BuildContext context) => InsightCard(
-    title: 'Sua semana até aqui',
-    lines: const [
-      'Você focou 6 h 20 min, 1 h 10 min a mais que na semana passada.',
-      'Quem puxou foi Trabalho, com 3 h 50 min.',
+  Widget build(BuildContext context) => Column(
+    spacing: context.space.sm,
+    children: [
+      MetricTiles([
+        (value: '6 h 20 min', label: 'Foco', color: null),
+        (value: '12', label: 'Feitas', color: null),
+        (value: '3', label: 'Não feitas', color: context.palette.danger.strong),
+      ]),
+      InsightCard(
+        title: 'Sua semana até aqui',
+        lines: const [
+          'Você focou 6 h 20 min, 1 h 10 min a mais que na semana passada.',
+          'Quem puxou foi Trabalho, com 3 h 50 min.',
+        ],
+        onMore: () {},
+      ),
+      InsightCard(
+        behind: true,
+        title: 'O que ficou para trás',
+        lines: const [
+          '3 de 9 tarefas previstas até aqui ficaram sem fazer.',
+          'Você deixou de fazer tarefas de Trabalho (2 de 5).',
+        ],
+        actionLabel: 'Reagendar',
+        onAction: () {},
+      ),
     ],
-    actionLabel: 'Iniciar foco',
-    onAction: () {},
-    onMore: () {},
   );
 }
 

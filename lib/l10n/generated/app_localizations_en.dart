@@ -1653,7 +1653,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statsRoutineLegend =>
-      'Filled is done, faded is missed, outlined is still to come.';
+      'Filled is done, red is missed, outlined is still to come.';
 
   @override
   String get statsNoRoutines => 'No routines in this period.';
@@ -1895,12 +1895,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String insightTagDown(String tag, String before, String time) {
-    return '$tag dropped from $before to $time. How about 30 min today?';
+    return '$tag dropped from $before to $time.';
   }
 
   @override
   String insightTagGone(String tag, String before, String period) {
-    return '$tag had $before $period and nothing yet. How about 30 min today?';
+    return '$tag had $before $period and nothing yet.';
   }
 
   @override
@@ -2057,5 +2057,51 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String hubRoutineDone(int done, int total) {
     return '$done of $total done';
+  }
+
+  @override
+  String get insightBehindTitle => 'What fell behind';
+
+  @override
+  String insightMissedTotal(int missed, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: '$missed of $total planned tasks so far were left undone.',
+      one: '1 of $total planned tasks so far was left undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightMissedTasks(String names) {
+    return 'Past their day: $names.';
+  }
+
+  @override
+  String insightMissedTasksMore(String names, int count) {
+    return 'Past their day: $names and $count more.';
+  }
+
+  @override
+  String get statsFocus => 'Focus';
+
+  @override
+  String get statsDone => 'Done';
+
+  @override
+  String get statsNotDone => 'Not done';
+
+  @override
+  String get statsNoFocus => 'No focus logged in this period.';
+
+  @override
+  String manualTimeAlready(String time) {
+    return 'already logged, at $time';
+  }
+
+  @override
+  String insightMissedTags(String tags) {
+    return 'You left tasks undone in $tags.';
   }
 }

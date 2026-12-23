@@ -190,7 +190,8 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 - Tempo registrado à mão (esquema v7, `PomodoroSessions.manual`): `PomodoroRepository.logManualFocus` grava uma
   sessão de foco já encerrada (`completed` e `manual`). Conta no foco e nas métricas, **não** como pomodoro
   concluído (estimado × realizado, `summarizeFocus`) nem no ciclo de pausas. Folha `showManualTimeSheet`
-  (`features/pomodoro/manual_time_sheet.dart`), aberta pelo hub ("Registrar tempo").
+  (`features/pomodoro/manual_time_sheet.dart`), aberta pelo hub ("Registrar tempo") e por cada dia do
+  histórico da rotina, já no dia e na hora da ocorrência; ela lista e apaga o que já foi registrado à mão naquele dia.
 - Ajustes do pomodoro ficam em `AppSettings` com prefixo `pomodoro.` (`PomodoroSettings`).
 - Riverpod 3: provider só lido com `ref.read(x.future)`, sem ninguém escutando, fica pausado e não
   completa. Quem precisa ler assim deve manter um `ref.listen` no provider.
@@ -222,8 +223,11 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   (`tagsWithAncestors`).
 - Card que conversa (`InsightCard`): **regras, sem IA e sem rede**. `insights.dart` (puro, testado) devolve as
   observações por importância e as divide em "falas" (`insightPages`: a 1ª abre com o resumo do período; a 3ª frase gira
-  com o dia; no máximo um tipo de botão por fala); os textos ficam em `insight_text.dart`. Diferença pequena ou base fraca
-  não vira frase. Observação nova = classe `Insight` + regra + frase nos 3 idiomas + teste.
+  com o dia); os textos ficam em `insight_text.dart`. Diferença pequena ou base fraca
+  não vira frase. São dois cards: o que andou e, em vermelho (`Insight.behind`), o que ficou para trás (`plannedRows`:
+  total, por tag, tarefas que passaram do dia, rotinas que falham). Observação nova = classe `Insight` + regra + frase nos 3 idiomas + teste.
+- Tela **compacta** e só de leitura: números no topo (`MetricTiles`), textos e gráficos menores que no resto do app.
+  **Nada de botão de iniciar foco aqui** (é do Pomodoro). Tocar numa rotina abre o histórico dela.
 - Gráfico próprio (`SimpleBarChart`, `shared/widgets/bar_chart.dart`), sem pacote. A meta diária é a linha tracejada
   da semana.
 

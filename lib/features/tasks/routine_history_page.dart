@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/clock.dart';
 import '../../app/l10n/l10n.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/dates.dart';
@@ -11,6 +12,10 @@ import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/skeleton.dart';
 import '../../shared/widgets/tab_scaffold.dart';
+import '../pomodoro/manual_time_sheet.dart';
+import '../pomodoro/pomodoro_logic.dart';
+import 'hub/hub_providers.dart';
+import 'hub/hub_stats.dart' show formatDuration;
 import 'routine_history_logic.dart';
 import 'task_providers.dart';
 
@@ -67,6 +72,16 @@ class _RoutineHistoryPageState extends ConsumerState<RoutineHistoryPage> {
     final colors = context.colors;
     final today = ref.watch(todayProvider);
     final task = ref.watch(taskProvider(widget.taskId)).value;
+    final now = ref.watch(clockProvider)();
+    // Foco da rotina em cada dia (pomodoros e tempo registrado à mão).
+    final focus = <DateTime, Duration>{};
+    for (final s
+        in ref.watch(taskSessionsProvider(widget.taskId)).value ??
+            const <PomodoroSession>[]) {
+      if (s.kind != PomodoroKind.foco) continue;
+      final day = startOfDay(s.startedAt);
+      focus[day] = (focus[day] ?? Duration.zero) + elapsed(s, now);
+    }
     final completionsAsync = ref.watch(completionsProvider(widget.taskId));
 
     return Scaffold(
@@ -221,7 +236,18 @@ class _RoutineHistoryPageState extends ConsumerState<RoutineHistoryPage> {
                             completion: item,
                             today: today,
                             lang: lang,
+                            focus:
+                                focus[startOfDay(item.occurrence)] ??
+                                Duration.zero,
                             onToggle: () => _toggleStatus(item),
+                            onLogTime: () => showManualTimeSheet(
+                              context,
+                              taskId: widget.taskId,
+                              day: item.occurrence,
+                              at: task != null && task.hasTime
+                                  ? task.startAt ?? item.occurrence
+                                  : null,
+                            ),
                           );
                         },
                       ),
@@ -239,13 +265,19 @@ class _HistoryRow extends StatelessWidget {
     required this.completion,
     required this.today,
     required this.lang,
+    required this.focus,
     required this.onToggle,
+    required this.onLogTime,
   });
 
   final TaskCompletion completion;
   final DateTime today;
   final String lang;
+
+  /// Tempo de foco no dia da ocorrência.
+  final Duration focus;
   final VoidCallback onToggle;
+  final VoidCallback onLogTime;
 
   @override
   Widget build(BuildContext context) {
@@ -262,6 +294,7 @@ class _HistoryRow extends StatelessWidget {
     final actionHint = done ? l10n.routineMarkAsMissed : l10n.routineMarkAsDone;
 
     return ListTile(
+      contentPadding: EdgeInsets.symmetric(horizontal: context.space.page),
       onTap: onToggle,
       leading: Container(
         width: 36,
@@ -277,9 +310,30 @@ class _HistoryRow extends StatelessWidget {
         ),
       ),
       title: Text(dayLabel),
-      subtitle: Text(
-        done ? l10n.routineStatusDone : l10n.routineStatusMissed,
-        style: context.text.bodySmall?.copyWith(color: tones.strong),
+      subtitle: Wrap(
+        spacing: context.space.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            done ? l10n.routineStatusDone : l10n.routineStatusMissed,
+            style: context.text.bodySmall?.copyWith(color: tones.strong),
+          ),
+          if (done || focus > Duration.zero)
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(horizontal: context.space.xs),
+                visualDensity: VisualDensity.compact,
+                textStyle: context.text.labelMedium,
+              ),
+              icon: const Icon(AppIcons.time, size: AppIconSize.meta),
+              label: Text(
+                focus.inMinutes > 0
+                    ? formatDuration(focus)
+                    : l10n.manualTimeLog,
+              ),
+              onPressed: onLogTime,
+            ),
+        ],
       ),
       trailing: Tooltip(
         message: actionHint,

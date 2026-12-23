@@ -119,7 +119,7 @@ void main() {
     expect((lead.tagId, lead.overtaken), ('trabalho', 'estudo'));
     final change = only<TagChange>(all)!;
     expect((change.tagId, change.up), ('estudo', false));
-    expect(change.action, InsightAction.focus);
+    expect(change.behind, isTrue);
 
     final deleted = build(
       sessions: sessions,
@@ -152,7 +152,7 @@ void main() {
       const Duration(minutes: 10),
     );
     final done = only<TodayGoal>(build(sessions: sessions, goal: 45))!;
-    expect((done.left, done.action), (Duration.zero, null));
+    expect(done.left, Duration.zero);
     expect(
       only<TodayGoal>(
         build(sessions: sessions, goal: 60, period: StatsPeriod.mes),
@@ -251,6 +251,56 @@ void main() {
     expect(only<LongOverdue>(overdue)!.count, 1);
   });
 
+  test('o que ficou para trás: total, por tag e as tarefas do período', () {
+    final all = build(
+      tasks: [
+        makeTask('a', dueAt: d(27), recurrenceRule: 'FREQ=DAILY'),
+        makeTask('b', dueAt: d(24)),
+        makeTask('sub', parentId: 'b', dueAt: d(25)),
+        makeTask('hoje', dueAt: d(26)), // ainda dá tempo
+        makeTask('p', dueAt: d(24), status: TaskStatus.pausada),
+        finished('ok', d(25)).copyWith(dueAt: Value(d(24))),
+      ],
+      completions: [
+        for (final (day, done) in [(23, true), (24, false), (25, true)])
+          occurrence(d(day), done: done).copyWith(taskId: 'a'),
+      ],
+    );
+    final total = only<MissedTotal>(all)!;
+    expect((total.missed, total.total), (3, 6));
+    // Subtarefa conta na tag da mãe; a tag com mais faltas vem antes.
+    expect(only<MissedTags>(all)!.tags, [
+      (tagId: 'estudo', missed: 2, total: 2),
+      (tagId: 'trabalho', missed: 1, total: 3),
+    ]);
+    expect(only<MissedTasks>(all)!.tasks.map((t) => t.id), ['sub', 'b']);
+
+    final behind = insightPages(all.where((x) => x.behind).toList(), d(26));
+    expect(behind.first.take(2), [total, isA<MissedTags>()]);
+
+    // Tudo em dia: nada em vermelho.
+    final clean = build(
+      tasks: [finished('ok', d(25)).copyWith(dueAt: Value(d(24)))],
+    );
+    expect(clean.where((x) => x.behind), isEmpty);
+  });
+
+  test('feitas do período: ocorrências e tarefas, com ou sem prazo', () {
+    expect(
+      doneCount(
+        [
+          makeTask('r', dueAt: d(27), recurrenceRule: 'FREQ=DAILY'),
+          finished('x', d(25)),
+          finished('antiga', d(10)),
+        ],
+        [occurrence(d(24), done: true), occurrence(d(25), done: false)],
+        periodRange(StatsPeriod.semana, d(26)),
+        d(26),
+      ),
+      2,
+    );
+  });
+
   group('falas', () {
     final all = <Insight>[
       const LeadTag(tagId: 'trabalho', total: Duration(hours: 2)),
@@ -261,18 +311,12 @@ void main() {
       const FocusDayPart(part: DayPart.night, percent: 70),
     ];
 
-    test('abre com o resumo, nada se perde e nenhuma mistura botões', () {
+    test('abre com o resumo, e nada se perde', () {
       for (var day = 1; day <= 6; day++) {
         final pages = insightPages(all, d(day));
         expect(pages.first.first, isA<DonePace>());
         expect(pages.first, hasLength(3));
         expect(pages.expand((p) => p).toSet(), all.toSet());
-        for (final page in pages) {
-          expect(
-            page.map((x) => x.action).nonNulls.toSet().length,
-            lessThanOrEqualTo(1),
-          );
-        }
       }
     });
 
@@ -281,14 +325,6 @@ void main() {
         for (var day = 1; day <= 3; day++) insightPages(all, d(day)).first[2],
       };
       expect(second.length, greaterThan(1));
-    });
-
-    test('ações diferentes ficam em falas separadas', () {
-      final pages = insightPages([
-        const LongOverdue(2),
-        TodayGoal(const Duration(minutes: 10)),
-      ], d(1));
-      expect(pages, hasLength(2));
     });
   });
 
@@ -320,6 +356,11 @@ void main() {
       RoutineWeekday(task: task, weekday: 5),
       const FocusDayPart(part: DayPart.morning, percent: 70),
       const LongOverdue(1),
+      const MissedTotal(missed: 1, total: 4),
+      const MissedTotal(missed: 3, total: 4),
+      const MissedTags([(tagId: 't', missed: 2, total: 5)]),
+      MissedTasks([task]),
+      MissedTasks([task, task, task, task]),
     ];
     String say(Insight x, String lang, int day) => insightText(
       x,

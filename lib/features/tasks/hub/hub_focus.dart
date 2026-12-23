@@ -44,7 +44,13 @@ class HubFocus extends ConsumerWidget {
         LinkRow(
           icon: AppIcons.time,
           label: l10n.manualTimeLog,
-          onTap: () => showManualTimeSheet(context, taskId: task.id),
+          onTap: () => showManualTimeSheet(
+            context,
+            taskId: task.id,
+            // Já concluída: o tempo foi, em geral, no dia em que terminou.
+            day: task.completedAt,
+            at: task.hasTime ? task.startAt : null,
+          ),
         ),
         if (manual.isNotEmpty) ...[
           ListPageTitle(l10n.manualTimeEntries),
