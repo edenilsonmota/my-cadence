@@ -133,6 +133,9 @@ jobs:
         run: |
           if [ -z "$DESKTOP_ID" ]; then
             echo "::warning::Sem GOOGLE_DESKTOP_CLIENT_ID: o login com Google sai desligado neste pacote."
+          elif [[ "$DESKTOP_ID" != *.apps.googleusercontent.com || -z "$DESKTOP_SECRET" ]]; then
+            echo "::error::GOOGLE_DESKTOP_CLIENT_ID ou GOOGLE_DESKTOP_CLIENT_SECRET com valor trocado ou vazio."
+            exit 1
           fi
           jq -n '{GOOGLE_DESKTOP_CLIENT_ID: env.DESKTOP_ID, GOOGLE_DESKTOP_CLIENT_SECRET: env.DESKTOP_SECRET}' \
             > config/google.json
@@ -237,6 +240,9 @@ jobs:
         run: |
           if [ -z "$DESKTOP_ID" ]; then
             echo "::warning::Sem GOOGLE_DESKTOP_CLIENT_ID: o login com Google sai desligado neste pacote."
+          elif [[ "$DESKTOP_ID" != *.apps.googleusercontent.com || -z "$DESKTOP_SECRET" ]]; then
+            echo "::error::GOOGLE_DESKTOP_CLIENT_ID ou GOOGLE_DESKTOP_CLIENT_SECRET com valor trocado ou vazio."
+            exit 1
           fi
           jq -n '{GOOGLE_DESKTOP_CLIENT_ID: env.DESKTOP_ID, GOOGLE_DESKTOP_CLIENT_SECRET: env.DESKTOP_SECRET}' \
             > config/google.json
