@@ -1,18 +1,25 @@
 #!/usr/bin/env bash
 # Gera todos os ícones do app a partir de branding/glyph.svg.
-# Requer rsvg-convert (librsvg). Uso: tool/gen_icons.sh
+# Requer rsvg-convert (librsvg) e magick (ImageMagick, para o .ico). Uso: tool/gen_icons.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-BG='#00796B' # mesma semente do tema (lib/app/theme.dart)
+BG='#0F1512' # igual a ic_launcher_background (colors.xml)
 GLYPH=$(sed -n '/<g /,/<\/svg>/p' branding/glyph.svg | sed '$d')
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-# Ícone cheio (iOS e asset do app): fundo sem cantos, o sistema arredonda.
+# Ícone cheio (iOS): fundo sem cantos, o sistema arredonda.
 cat > "$TMP/full.svg" <<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 12 84 84">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72">
   <rect x="0" y="0" width="108" height="108" fill="$BG"/>
+$GLYPH
+</svg>
+SVG
+# Computador e asset do app: cantos arredondados, porque lá o sistema não recorta.
+cat > "$TMP/rounded.svg" <<SVG
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72">
+  <rect x="18" y="18" width="72" height="72" rx="16" fill="$BG"/>
 $GLYPH
 </svg>
 SVG
@@ -24,7 +31,8 @@ $GLYPH
 </svg>
 SVG
 # Notificação: só o símbolo, ocupando o quadro.
-sed 's/viewBox="0 0 108 108"/viewBox="22 22 64 64"/' branding/glyph.svg > "$TMP/notif.svg"
+sed -e 's/viewBox="0 0 108 108"/viewBox="27 27 54 54"/' -e 's/#5ADBB5/#FFFFFF/' \
+  branding/glyph.svg > "$TMP/notif.svg"
 
 png() { rsvg-convert -w "$2" -h "$2" "$1" -o "$3"; }
 RES=android/app/src/main/res
@@ -47,5 +55,12 @@ for f in "$IOS"/Icon-App-*.png; do
 done
 
 mkdir -p assets/branding
-png "$TMP/full.svg" 256 assets/branding/logo.png
+png "$TMP/rounded.svg" 256 assets/branding/logo.png
+
+ICO=()
+for s in 256 64 48 32 24 16; do
+  png "$TMP/rounded.svg" "$s" "$TMP/$s.png"
+  ICO+=("$TMP/$s.png")
+done
+magick "${ICO[@]}" windows/runner/resources/app_icon.ico
 echo "Ícones gerados."

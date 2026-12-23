@@ -1,8 +1,8 @@
-<!-- Símbolo do My Cadence (branco, fundo transparente), em grade de 108 (ícone adaptativo do Android). -->
+<!-- Símbolo do My Cadence (fundo transparente), em grade de 108 (ícone adaptativo do Android):
+     o C de Cadence e, na abertura, a próxima batida. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
-  <g fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M74.78 42 A24 24 0 1 1 58.17 30.36"/>
-    <path d="M43 55 L51 63 L66 46"/>
+  <g fill="none" stroke="#5ADBB5" stroke-width="11.2" stroke-linecap="round">
+    <path d="M66.21 39.45 A19 19 0 1 0 66.21 68.55"/>
   </g>
-  <circle cx="67.77" cy="34.34" r="4" fill="#FFFFFF"/>
+  <circle cx="73" cy="54" r="5.6" fill="#FFFFFF"/>
 </svg>
