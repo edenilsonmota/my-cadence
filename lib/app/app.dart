@@ -4,11 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/providers.dart';
 import '../features/pomodoro/pomodoro_controller.dart';
-import '../features/tasks/alarms.dart';
-import '../features/tasks/daily_reminders_providers.dart';
 import '../features/tasks/routine_rollover.dart';
-import '../features/widgets/home_widget_sync.dart';
 import 'l10n/l10n.dart';
+import 'platform/app_platform.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_providers.dart';
@@ -30,14 +28,10 @@ class _CadenceAppState extends ConsumerState<CadenceApp> {
   }
 
   /// Ao voltar para o app: uma ação de notificação pode ter gravado no banco
-  /// por outra conexão (outra engine). Força as consultas a reler e
-  /// reconcilia os lembretes com o que está agendado no sistema.
+  /// por outra conexão (outra engine). Força as consultas a reler.
   void _onResume() {
-    ref.read(alarmSyncProvider).reset();
-    ref.read(dailyReminderSyncProvider).reset();
-    ref.read(homeWidgetSyncProvider).reset();
+    ref.read(appPlatformProvider).onResume(ref);
     ref.read(routineRolloverProvider).run();
-    ref.invalidate(alarmDiagnosticsProvider);
     // O ciclo pode ter acabado com o app em segundo plano.
     ref.read(pomodoroControllerProvider.notifier).checkDue();
     final db = ref.read(databaseProvider);

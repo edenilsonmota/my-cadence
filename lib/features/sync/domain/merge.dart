@@ -35,6 +35,9 @@ class MergeCounts {
   int updated = 0;
   int deleted = 0;
 
+  /// Linhas que existiam **neste aparelho** e a nuvem manda excluir.
+  int removedHere = 0;
+
   /// Mesmo `updated_at` com conteúdo diferente (resolvido pelo desempate).
   int conflicts = 0;
 
@@ -153,6 +156,7 @@ MergeResult merge(
           winner['deleted_at'] == null ? counts.inserted++ : counts.deleted++;
         } else if (mine['deleted_at'] == null && winner['deleted_at'] != null) {
           counts.deleted++;
+          counts.removedHere++;
         } else {
           counts.updated++;
         }

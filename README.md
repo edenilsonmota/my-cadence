@@ -29,6 +29,19 @@ os alarmes não atrasarem.
 
 [Política de privacidade](docs/PRIVACIDADE.md)
 
+### No computador (Linux, em teste)
+
+A mesma base do celular, com menu lateral, atalhos de teclado e um ícone na barra do sistema com o Pomodoro e as
+tarefas do dia. Funciona sem login; com a mesma conta do Google, recebe as tarefas do celular.
+
+```bash
+tool/install_linux.sh            # compila e instala só para o seu usuário
+tool/install_linux.sh --remover  # tira o programa (os dados ficam)
+```
+
+Precisa do Flutter, do GTK 3 e da biblioteca do ícone da barra (`libayatana-appindicator`; no Ubuntu,
+`libayatana-appindicator3-dev`). Para o login com Google, veja `docs/google-cloud.md`.
+
 ## Desenvolvimento
 
 Flutter 3.47+ (Dart 3.13) e Android SDK com a plataforma 37.

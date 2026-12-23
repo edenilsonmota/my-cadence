@@ -135,7 +135,12 @@ class PomodoroController extends Notifier<PomodoroState> {
       final end = endTime(session);
       await ref
           .read(pomodoroRepositoryProvider)
-          .finishSession(session.id, endedAt: end, completed: true);
+          .finishSession(
+            session.id,
+            endedAt: end,
+            completed: true,
+            automatic: true,
+          );
       final finished = session.copyWith(endedAt: Value(end), completed: true);
       final next = await _suggestNext(finished);
       state = state.copyWith(
@@ -148,15 +153,25 @@ class PomodoroController extends Notifier<PomodoroState> {
       // por mais tempo, começar uma pausa agora seria aleatório (achado no
       // aparelho): fica só o aviso com a sugestão.
       final onTime = _now().difference(end) <= autoStartGrace;
+      // O mesmo foco aparece nos outros aparelhos pela sincronização: só quem
+      // o iniciou emenda a pausa (senão nasceriam duas).
       if (session.kind == PomodoroKind.foco &&
           settings.autoStartBreaks &&
-          onTime) {
+          onTime &&
+          await _startedHere(session)) {
         await start(next, taskId: session.taskId, keepFinished: true);
       }
     } finally {
       _finishing = false;
     }
   }
+
+  /// Última sessão iniciada neste aparelho (não sincroniza).
+  static const _ownKey = 'device.pomodoroSession';
+
+  Future<bool> _startedHere(PomodoroSession session) async =>
+      await ref.read(settingsRepositoryProvider).getString(_ownKey) ==
+      session.id;
 
   Future<PomodoroKind> _suggestNext(PomodoroSession finished) async {
     final settings = await _settings();
@@ -188,6 +203,7 @@ class PomodoroController extends Notifier<PomodoroState> {
       startedAt: now,
       taskId: taskId,
     );
+    await ref.read(settingsRepositoryProvider).setString(_ownKey, id);
     if (!keepFinished) state = state.copyWith(finished: () => null);
     final session = (await repo.getRunning())!;
     assert(session.id == id);

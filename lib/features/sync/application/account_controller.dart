@@ -13,6 +13,9 @@ import '../data/google_account.dart';
 abstract final class SyncKeys {
   static const account = 'sync.account';
   static const auto = 'sync.auto';
+
+  /// "Enviar alterações deste aparelho" (só onde começa recebendo).
+  static const send = 'sync.send';
   static const fileId = 'sync.fileId';
   static const remoteVersion = 'sync.remoteVersion';
   static const lastSyncAt = 'sync.lastSyncAt';
@@ -77,6 +80,8 @@ final accountProvider = AsyncNotifierProvider<AccountController, AccountState>(
 );
 
 class AccountController extends AsyncNotifier<AccountState> {
+  int _attempts = 0;
+
   GoogleAccountApi get _api => ref.read(googleAccountApiProvider);
 
   @override
@@ -97,7 +102,11 @@ class AccountController extends AsyncNotifier<AccountState> {
   }
 
   /// Login interativo. Devolve a conta ou lança [AccountAuthException].
+  ///
+  /// Chamar de novo enquanto espera (navegador fechado sem terminar) começa
+  /// outra tentativa, e a anterior termina cancelada.
   Future<AccountInfo> connect() async {
+    final attempt = ++_attempts;
     final current = await future;
     state = AsyncData(current.copyWith(busy: true));
     try {
@@ -106,14 +115,22 @@ class AccountController extends AsyncNotifier<AccountState> {
       return account;
     } finally {
       final s = state.value;
-      if (s != null) state = AsyncData(s.copyWith(busy: false));
+      if (s != null && attempt == _attempts) {
+        state = AsyncData(s.copyWith(busy: false));
+      }
     }
   }
 
   /// Sai da conta atual e entra noutra.
   Future<AccountInfo> switchAccount() async {
     await _api.signOut();
-    return connect();
+    final account = await connect();
+    // O arquivo e a versão conhecidos eram da conta anterior.
+    final settings = ref.read(settingsRepositoryProvider);
+    for (final key in [SyncKeys.fileId, SyncKeys.remoteVersion]) {
+      await settings.setString(key, '');
+    }
+    return account;
   }
 
   /// Para de sincronizar: os dados ficam no aparelho; esquece a conta, o

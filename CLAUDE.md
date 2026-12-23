@@ -27,6 +27,11 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 
 ## Arquitetura
 
+- **Celular, computador e comum separados.** `lib/mobile/` e `lib/desktop/` guardam só o que é de cada um; todo o
+  resto é comum e **não importa nenhuma das duas** (só `lib/main.dart` importa ambas; garantido por
+  `test/app/platform_boundaries_test.dart`). O comum pergunta por recurso (`PlatformFeature`), nunca "é celular?".
+  O que muda de forma fica em `AppPlatform` (`lib/app/platform/`): moldura, largura das telas, rotas e ajustes próprios.
+- **Função nova é pensada para os dois**: regra e tela comuns, e em cada pasta só a parte que o aparelho exige.
 - Fluxo de dados: **UI → provider (Riverpod) → repository → DAO (drift)**. Widgets só leem providers; a UI
   nunca fala com o DAO.
 - Pastas (feature-first): `app/` (MaterialApp, tema, rotas, shell), `core/` (utilitários puros),
@@ -60,6 +65,9 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   `delete()` direto.
 - **Nunca exclusão física**: sempre `deletedAt`. Cascatas: tarefa → subtarefas, tag → vínculos.
   Excluir tarefa é direto, com desfazer.
+- **O que o app grava sozinho** (virada de rotina, fim do Pomodoro) usa `insertAutomatic`/`updateAutomatic`, nunca
+  `updateSynced`: com `updatedAt = agora` venceria na mesclagem uma edição da pessoa ainda não recebida. Linha
+  deduzida pelos dois aparelhos usa `stableId`.
 - Toda leitura filtra `deletedAt.isNull()`.
 - Tabelas de vínculo (`TaskTags`) e `AppSettings` têm chave única: re-vincular **revive** a
   linha excluída em vez de inserir outra.
@@ -110,6 +118,17 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   (`legacyKindFixes`, também no upgrader do snapshot). No hub, o Pomodoro é atalho até ter
   foco ou estimativa; depois vira seção.
 - Seletor único `showAppearancePicker` (`shared/widgets/appearance_picker.dart`); `AppearanceBadge` e `TagChip`.
+
+## Computador (`lib/desktop/`)
+
+- `runDesktop`: banco em `~/.local/share/com.nextinfor.mycadence` (Debug: `.debug`), `DesktopWindow` (fechar esconde, se
+  houver ícone na barra), `TrayController` e `BrowserAccountApi`. O fluxo de login e os limites: `docs/SINCRONIZACAO.md`.
+- Ícone da barra: o conteúdo é `tray_model.dart` (puro, testado); o desenho é um arquivo novo a cada mudança, porque a
+  barra guarda a imagem pelo nome. O menu só é refeito quando muda (refazer fecha o que está aberto).
+- O Linux não agenda notificações: `DesktopScheduler` espera a hora com o app aberto e confere pelo relógio a cada 15 s.
+- `window_manager` 0.5 e `tray_manager` 0.5 de propósito: as versões seguintes trocaram a base nativa.
+- Testes: `pumpApp(platform: const DesktopPlatform(), size: Size(1180, 780))`, como em `test/desktop/desktop_app_test.dart`.
+- Instalar e testar: `tool/install_linux.sh`.
 
 ## Regras de domínio que não podem escorregar
 

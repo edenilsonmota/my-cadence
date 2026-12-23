@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/l10n/l10n.dart';
 import '../../app/router.dart';
-import '../../app/shell.dart';
+import '../../app/shell_scope.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/dates.dart';
 import '../../data/db/database.dart';
@@ -63,7 +63,7 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     final today = ref.watch(todayProvider);
     // Com busca ou filtro ativo, tudo aberto para mostrar onde estão os achados.
     final expandAll = filter.query.trim().isNotEmpty || filter.activeCount > 0;
-    final isTab = AppShell.isTab(context);
+    final isTab = ShellScope.isTab(context);
 
     final view = ref.watch(taskViewProvider);
     final done = ref.watch(doneTasksProvider);

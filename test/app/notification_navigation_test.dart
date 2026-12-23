@@ -10,6 +10,7 @@ import 'package:my_cadence/app/l10n/locale_settings.dart';
 import 'package:my_cadence/app/nav_tabs.dart';
 import 'package:my_cadence/app/nav_tabs_providers.dart';
 import 'package:my_cadence/app/notification_navigation.dart';
+import 'package:my_cadence/app/platform/app_platform.dart';
 import 'package:my_cadence/app/router.dart';
 import 'package:my_cadence/core/notifications.dart';
 import 'package:my_cadence/data/db/database.dart';
@@ -18,7 +19,8 @@ import 'package:my_cadence/data/repositories/settings_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/features/tasks/alarms.dart';
 import 'package:my_cadence/features/tasks/task_providers.dart';
-import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
+import 'package:my_cadence/mobile/cadence_navigation_bar.dart';
+import 'package:my_cadence/mobile/mobile_platform.dart';
 
 import '../helpers/fake_scheduler.dart';
 import '../helpers/pump_app.dart';
@@ -48,6 +50,7 @@ void main() {
     );
     final container = ProviderContainer(
       overrides: [
+        appPlatformProvider.overrideWithValue(const MobilePlatform()),
         databaseProvider.overrideWithValue(db),
         initialLocaleProvider.overrideWithValue(AppLocale.pt),
         alarmSchedulerProvider.overrideWithValue(FakeScheduler()),
@@ -109,6 +112,7 @@ void main() {
       }))!;
       final container = ProviderContainer(
         overrides: [
+          appPlatformProvider.overrideWithValue(const MobilePlatform()),
           databaseProvider.overrideWithValue(db),
           initialNavTabsProvider.overrideWithValue(tabs),
           initialLocaleProvider.overrideWithValue(AppLocale.pt),

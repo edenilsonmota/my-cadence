@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/clock.dart';
+import '../../../app/platform/app_platform.dart';
 import '../../../data/providers.dart';
 import '../data/drive_transport.dart';
 import '../data/google_account.dart';
@@ -34,6 +35,25 @@ final syncTransportProvider = Provider<SyncTransport>((ref) {
   );
 });
 
+/// De quanto em quanto tempo olhar a nuvem com o app aberto (`null`: só ao
+/// abrir e voltar). No computador o app fica aberto o dia todo.
+final syncPollIntervalProvider = Provider<Duration?>((ref) => null);
+
+/// Este aparelho pode gravar na nuvem?
+Future<bool> readCanSend(Ref ref) async {
+  final value = await ref
+      .read(settingsRepositoryProvider)
+      .getString(SyncKeys.send);
+  return switch (value) {
+    'true' => true,
+    'false' => false,
+    _ => !ref.read(appPlatformProvider).has(PlatformFeature.receiveFirst),
+  };
+}
+
+/// A partir de quantas exclusões vindas da nuvem guarda uma cópia antes.
+const removalsBeforeCopy = 5;
+
 final syncEngineProvider = Provider<SyncEngine>((ref) {
   final settings = ref.watch(settingsRepositoryProvider);
   return SyncEngine(
@@ -42,6 +62,16 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
     loadVersion: () => settings.getString(SyncKeys.remoteVersion),
     saveVersion: (v) => settings.setString(SyncKeys.remoteVersion, v),
     clock: ref.watch(clockProvider),
+    canSend: () => readCanSend(ref),
+    // Rede de segurança: a cópia vem antes; se não der para guardá-la, a
+    // mesclagem não acontece.
+    beforeApply: (local, counts, {required first}) async {
+      final hasData = local.rows('tasks').isNotEmpty;
+      if ((first && hasData) || counts.removedHere >= removalsBeforeCopy) {
+        final store = await ref.read(backupStoreProvider);
+        await store.save(local, ref.read(clockProvider)());
+      }
+    },
   );
 });
 
@@ -52,10 +82,16 @@ final awaitingFirstChoiceProvider = NotifierProvider<_FlagNotifier, bool>(
 );
 
 class _FlagNotifier extends Notifier<bool> {
+  /// Tentativas de login em andamento (a nova cancela a anterior).
+  int _open = 0;
+
   @override
   bool build() => false;
 
-  void set(bool v) => state = v;
+  void set(bool v) {
+    _open += v ? 1 : -1;
+    state = _open > 0;
+  }
 }
 
 /// Uma execução registrada no log de sync.
@@ -130,6 +166,7 @@ class SyncService extends Notifier<SyncStatus> {
 
   Timer? _debounceTimer;
   Timer? _retryTimer;
+  Timer? _pollTimer;
   StreamSubscription<Object?>? _changes;
   AppLifecycleListener? _lifecycle;
   bool _running = false;
@@ -152,7 +189,7 @@ class SyncService extends Notifier<SyncStatus> {
   void _start() {
     // Alteração local: sincroniza 30 s depois da última (debounce).
     _changes = ref.read(databaseProvider).tableUpdates().listen((_) {
-      if (_running || !state.autoSync) return;
+      if (_running || !state.autoSync || !state.sends) return;
       _debounceTimer?.cancel();
       _debounceTimer = Timer(debounce, () async {
         // Só alterações que sobem (o próprio log e os ajustes do aparelho
@@ -162,6 +199,17 @@ class SyncService extends Notifier<SyncStatus> {
         }
       });
     });
+    if (ref.read(syncPollIntervalProvider) case final every?) {
+      _pollTimer = Timer.periodic(every, (_) {
+        // Com erro que precisa da pessoa, espera por ela.
+        if (state.autoSync &&
+            !state.needsSignIn &&
+            !state.needsReplace &&
+            !ref.read(awaitingFirstChoiceProvider)) {
+          sync();
+        }
+      });
+    }
     _lifecycle = AppLifecycleListener(
       onResume: () {
         final last = state.lastSyncAt;
@@ -181,6 +229,7 @@ class SyncService extends Notifier<SyncStatus> {
   void _stop() {
     _debounceTimer?.cancel();
     _retryTimer?.cancel();
+    _pollTimer?.cancel();
     _changes?.cancel();
     _lifecycle?.dispose();
   }
@@ -189,8 +238,13 @@ class SyncService extends Notifier<SyncStatus> {
     final settings = ref.read(settingsRepositoryProvider);
     final auto = await settings.getString(SyncKeys.auto) != 'false';
     final last = parseSyncDate(await settings.getString(SyncKeys.lastSyncAt));
+    final sends = await readCanSend(ref);
     if (!ref.mounted) return;
-    state = state.copyWith(autoSync: auto, lastSyncAt: last?.toLocal());
+    state = state.copyWith(
+      autoSync: auto,
+      sends: sends,
+      lastSyncAt: last?.toLocal(),
+    );
     // Ao abrir o app (a não ser durante a escolha da primeira conexão).
     if (auto && !ref.read(awaitingFirstChoiceProvider)) await sync();
   }
@@ -199,6 +253,16 @@ class SyncService extends Notifier<SyncStatus> {
   Future<void> setAutoSync(bool on) async {
     await ref.read(settingsRepositoryProvider).setString(SyncKeys.auto, '$on');
     state = state.copyWith(autoSync: on);
+    if (on) await sync();
+  }
+
+  /// Liga ou desliga o envio do que é feito neste aparelho.
+  Future<void> setSends(bool on) async {
+    final settings = ref.read(settingsRepositoryProvider);
+    await settings.setString(SyncKeys.send, '$on');
+    // Primeiro envio: esquece a versão conhecida, para comparar tudo de novo.
+    if (on) await settings.setString(SyncKeys.remoteVersion, '');
+    state = state.copyWith(sends: on);
     if (on) await sync();
   }
 
@@ -223,7 +287,8 @@ class SyncService extends Notifier<SyncStatus> {
       await ref
           .read(settingsRepositoryProvider)
           .setString(SyncKeys.lastSyncAt, formatSyncDate(now));
-      final pending = await ref.read(snapshotRepositoryProvider).hasDirty();
+      final pending =
+          state.sends && await ref.read(snapshotRepositoryProvider).hasDirty();
       if (!ref.mounted) return;
       state = state.copyWith(
         phase: pending ? SyncPhase.pending : SyncPhase.idle,

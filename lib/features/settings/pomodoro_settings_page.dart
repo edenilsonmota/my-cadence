@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/l10n/l10n.dart';
+import '../../app/platform/app_platform.dart';
 import '../../data/providers.dart';
 import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/tab_scaffold.dart';
@@ -86,17 +87,19 @@ class PomodoroSettingsPage extends ConsumerWidget {
           value: s.sound,
           onChanged: (v) => save(PomodoroSettings.keySound, v),
         ),
-        SwitchRow(
-          label: l10n.settingsVibrateOnEnd,
-          value: s.vibrate,
-          onChanged: (v) => save(PomodoroSettings.keyVibrate, v),
-        ),
-        SwitchRow(
-          label: l10n.settingsKeepScreenOn,
-          detail: l10n.settingsKeepScreenOnHint,
-          value: s.keepScreenOn,
-          onChanged: (v) => save(PomodoroSettings.keyScreenOn, v),
-        ),
+        if (ref.watch(appPlatformProvider).has(PlatformFeature.handheld)) ...[
+          SwitchRow(
+            label: l10n.settingsVibrateOnEnd,
+            value: s.vibrate,
+            onChanged: (v) => save(PomodoroSettings.keyVibrate, v),
+          ),
+          SwitchRow(
+            label: l10n.settingsKeepScreenOn,
+            detail: l10n.settingsKeepScreenOnHint,
+            value: s.keepScreenOn,
+            onChanged: (v) => save(PomodoroSettings.keyScreenOn, v),
+          ),
+        ],
       ],
     );
   }

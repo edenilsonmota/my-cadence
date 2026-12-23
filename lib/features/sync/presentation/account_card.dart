@@ -94,6 +94,9 @@ String syncStatusLine(AppLocalizations l10n, SyncStatus status, DateTime now) {
     SyncPhase.offline => l10n.syncStatusOffline,
     SyncPhase.pending => l10n.syncStatusPending,
     SyncPhase.error => status.message ?? l10n.syncStatusError,
+    _ when last != null && !status.sends => l10n.syncStatusReceivedAgo(
+      _ago(l10n, last, now),
+    ),
     _ when last != null => l10n.syncStatusSyncedAgo(_ago(l10n, last, now)),
     _ => l10n.syncStatusNever,
   };

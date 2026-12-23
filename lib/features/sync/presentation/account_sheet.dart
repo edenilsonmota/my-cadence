@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/clock.dart';
 import '../../../app/l10n/l10n.dart';
+import '../../../app/platform/app_platform.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/dates.dart';
 import '../../../shared/widgets/form_controls.dart';
@@ -126,7 +127,10 @@ class _AccountSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (info == null)
-              _Disconnected(configured: account?.configured ?? false)
+              _Disconnected(
+                configured: account?.configured ?? false,
+                waiting: account?.busy ?? false,
+              )
             else
               _Connected(info: info),
             _SheetTitle(l10n.settingsBackup),
@@ -188,9 +192,12 @@ class _Panel extends StatelessWidget {
 }
 
 class _Disconnected extends ConsumerWidget {
-  const _Disconnected({required this.configured});
+  const _Disconnected({required this.configured, required this.waiting});
 
   final bool configured;
+
+  /// Login em andamento.
+  final bool waiting;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -199,6 +206,8 @@ class _Disconnected extends ConsumerWidget {
     final muted = context.text.bodyMedium!.copyWith(
       color: context.colors.onSurfaceVariant,
     );
+    final inBrowser =
+        waiting && ref.watch(googleAccountApiProvider).usesBrowser;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -227,9 +236,15 @@ class _Disconnected extends ConsumerWidget {
             SizedBox(height: space.lg),
             FilledButton.icon(
               icon: const Icon(AppIcons.account),
-              label: Text(l10n.syncConnectGoogle),
+              label: Text(
+                inBrowser ? l10n.syncOpenBrowserAgain : l10n.syncConnectGoogle,
+              ),
               onPressed: configured ? () => connectFlow(context, ref) : null,
             ),
+            if (inBrowser) ...[
+              SizedBox(height: space.sm),
+              Text(l10n.syncFinishInBrowser, style: muted),
+            ],
             if (!configured) ...[
               SizedBox(height: space.sm),
               Text(l10n.syncNotConfigured, style: muted),
@@ -340,6 +355,13 @@ class _Connected extends ConsumerWidget {
           value: status.autoSync,
           onChanged: service.setAutoSync,
         ),
+        if (ref.watch(appPlatformProvider).has(PlatformFeature.receiveFirst))
+          SwitchRow(
+            label: l10n.syncSend,
+            detail: l10n.syncSendHint,
+            value: status.sends,
+            onChanged: service.setSends,
+          ),
         LinkRow(
           icon: AppIcons.switchAccount,
           label: l10n.syncSwitchAccount,

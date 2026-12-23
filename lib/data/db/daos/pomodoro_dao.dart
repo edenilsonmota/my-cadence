@@ -17,6 +17,11 @@ class PomodoroDao extends DatabaseAccessor<AppDatabase>
   Future<void> updateSession(String id, PomodoroSessionsCompanion patch) =>
       updateSynced(pomodoroSessions, id, patch);
 
+  Future<void> updateSessionAutomatically(
+    String id,
+    PomodoroSessionsCompanion patch,
+  ) => updateAutomatic(pomodoroSessions, id, patch);
+
   Future<void> softDeleteSession(String id) =>
       softDeleteSynced(pomodoroSessions, id);
 

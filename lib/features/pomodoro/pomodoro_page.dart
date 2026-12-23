@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/clock.dart';
 import '../../app/l10n/l10n.dart';
 import '../../app/nav_tabs.dart';
-import '../../app/shell.dart';
+import '../../app/shell_scope.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/dates.dart';
 import '../../data/db/database.dart';
@@ -83,7 +83,7 @@ class _PomodoroPageState extends ConsumerState<PomodoroPage> {
 
     // A cada segundo: redesenha e confere se o tempo acabou (só enquanto esta
     // tela está visível: como aba ativa ou aberta por cima do shell).
-    final activeTab = AppShell.activeTabOf(context);
+    final activeTab = ShellScope.activeTabOf(context);
     final visible = activeTab == null || activeTab == NavTab.pomodoro;
     if (visible) {
       ref.listen(tickerProvider, (_, _) => controller.checkDue());

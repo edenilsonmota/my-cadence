@@ -71,6 +71,9 @@ abstract interface class GoogleAccountApi {
   /// O app tem os IDs do cliente OAuth neste build.
   bool get configured;
 
+  /// O login acontece no navegador, fora do app (a tela explica a espera).
+  bool get usesBrowser;
+
   /// Login interativo e autorização do Drive (pede o consentimento).
   Future<AccountInfo> signIn();
 
@@ -95,6 +98,9 @@ class GoogleSignInAccountApi implements GoogleAccountApi {
 
   @override
   bool get configured => GoogleConfig.configured;
+
+  @override
+  bool get usesBrowser => false;
 
   Future<void> _init() => _initialized ??= _signIn.initialize(
     serverClientId: GoogleConfig.serverClientId,

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/l10n/l10n.dart';
 import '../../app/nav_tabs_providers.dart';
+import '../../app/platform/app_platform.dart';
 import '../../app/router.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/theme/theme_providers.dart';
@@ -80,6 +81,7 @@ class SettingsPage extends ConsumerWidget {
     final diagnostics =
         ref.watch(alarmDiagnosticsProvider).value ?? AlarmDiagnostics.allGood;
 
+    final platform = ref.watch(appPlatformProvider);
     return ListPage(
       title: l10n.navSettings,
       children: [
@@ -92,15 +94,16 @@ class SettingsPage extends ConsumerWidget {
               '${theme.mode.labelFor(l10n)} · ${theme.accent.labelFor(l10n)}',
           onTap: () => context.push(Routes.appearanceSettings),
         ),
-        LinkRow(
-          icon: AppIcons.navBar,
-          label: l10n.settingsNavBar,
-          detail: ref
-              .watch(navTabsProvider)
-              .map((t) => t.labelFor(l10n))
-              .join(' · '),
-          onTap: () => context.push(Routes.navBarSettings),
-        ),
+        if (platform.has(PlatformFeature.navBar))
+          LinkRow(
+            icon: AppIcons.navBar,
+            label: l10n.settingsNavBar,
+            detail: ref
+                .watch(navTabsProvider)
+                .map((t) => t.labelFor(l10n))
+                .join(' · '),
+            onTap: () => context.push(Routes.navBarSettings),
+          ),
         LinkRow(
           icon: AppIcons.language,
           label: l10n.settingsLanguage,
@@ -128,17 +131,19 @@ class SettingsPage extends ConsumerWidget {
           ),
           onTap: () => context.push(Routes.reminderSettings),
         ),
-        LinkRow(
-          icon: AppIcons.diagnostics,
-          iconColor: diagnostics.hasAnyIssue
-              ? context.palette.warning.strong
-              : null,
-          label: l10n.settingsAlarmDiagnostics,
-          detail: diagnostics.hasAnyIssue
-              ? l10n.settingsAlarmDiagnosticsIssues(diagnostics.issueCount)
-              : l10n.settingsAlarmDiagnosticsOk,
-          onTap: () => context.push(Routes.alarmDiagnostics),
-        ),
+        if (platform.has(PlatformFeature.alarmDiagnostics))
+          LinkRow(
+            icon: AppIcons.diagnostics,
+            iconColor: diagnostics.hasAnyIssue
+                ? context.palette.warning.strong
+                : null,
+            label: l10n.settingsAlarmDiagnostics,
+            detail: diagnostics.hasAnyIssue
+                ? l10n.settingsAlarmDiagnosticsIssues(diagnostics.issueCount)
+                : l10n.settingsAlarmDiagnosticsOk,
+            onTap: () => context.push(Routes.alarmDiagnostics),
+          ),
+        ...platform.settingsRows(context),
         ListPageTitle(l10n.settingsBackup),
         LinkRow(
           icon: AppIcons.export,
@@ -152,8 +157,10 @@ class SettingsPage extends ConsumerWidget {
           detail: l10n.settingsImportJsonHint,
           onTap: () => importJsonFlow(context, ref),
         ),
-        ListPageTitle(l10n.settingsUpdates),
-        const UpdateTiles(),
+        if (platform.has(PlatformFeature.updates)) ...[
+          ListPageTitle(l10n.settingsUpdates),
+          const UpdateTiles(),
+        ],
       ],
     );
   }

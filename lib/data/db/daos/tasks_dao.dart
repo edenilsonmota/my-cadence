@@ -215,6 +215,19 @@ class TasksDao extends DatabaseAccessor<AppDatabase> with _$TasksDaoMixin {
   Future<void> insertCompletion(TaskCompletionsCompanion row) =>
       insertSynced(taskCompletions, row);
 
+  Future<TaskCompletion?> getCompletionEvenDeleted(String id) => (select(
+    taskCompletions,
+  )..where((c) => c.id.equals(id))).getSingleOrNull();
+
+  Future<void> insertMissedCompletion(
+    TaskCompletionsCompanion row, {
+    required DateTime at,
+  }) => insertAutomatic(taskCompletions, row, at: at);
+
+  /// Mudança feita pelo app, que perde para qualquer edição da pessoa.
+  Future<void> updateTaskAutomatically(String id, TasksCompanion patch) =>
+      updateAutomatic(tasks, id, patch);
+
   Future<void> updateCompletion(String id, TaskCompletionsCompanion patch) =>
       updateSynced(taskCompletions, id, patch);
 

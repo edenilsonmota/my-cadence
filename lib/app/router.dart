@@ -8,14 +8,10 @@ import '../features/calendar/agenda_page.dart';
 import '../features/dev/components_page.dart';
 import '../features/pomodoro/pomodoro_page.dart';
 import '../features/search/search_page.dart';
-import '../features/settings/alarm_diagnostics_page.dart';
 import '../features/settings/appearance_settings_page.dart';
-import '../features/settings/nav_bar_settings_page.dart';
 import '../features/settings/pomodoro_settings_page.dart';
 import '../features/settings/reminder_settings_page.dart';
 import '../features/settings/settings_page.dart';
-import '../features/share/share_payload.dart';
-import '../features/share/share_receive_page.dart';
 import '../features/stats/stats_page.dart';
 import '../features/tasks/routine_history_page.dart';
 import '../features/tasks/tags_page.dart';
@@ -28,7 +24,7 @@ import '../features/trash/trash_page.dart';
 import '../features/week/week_review_page.dart';
 import 'nav_tabs.dart';
 import 'nav_tabs_providers.dart';
-import 'shell.dart';
+import 'platform/app_platform.dart';
 
 /// Caminhos das rotas, para não espalhar strings pelo app.
 abstract final class Routes {
@@ -84,7 +80,10 @@ abstract final class Routes {
 
 final routerProvider = Provider<GoRouter>((ref) {
   final initialTabs = ref.read(initialNavTabsProvider);
-  final router = buildRouter(initialLocation: initialTabs.first.tabRoute);
+  final router = buildRouter(
+    ref.read(appPlatformProvider),
+    initialLocation: initialTabs.first.tabRoute,
+  );
   ref.onDispose(router.dispose);
   return router;
 });
@@ -97,144 +96,146 @@ Widget _pageForTab(NavTab tab) => switch (tab) {
   NavTab.stats => const StatsPage(),
 };
 
-GoRouter buildRouter({String initialLocation = Routes.today}) {
+GoRouter buildRouter(
+  AppPlatform platform, {
+  String initialLocation = Routes.today,
+}) {
   final rootKey = GlobalKey<NavigatorState>();
+  final frame = platform.frame;
+  // Onde as telas empilham: por cima de tudo ou, com moldura fixa, dentro
+  // dela (o menu lateral do computador continua à vista).
+  final overlay = frame == null ? rootKey : GlobalKey<NavigatorState>();
+  Widget page(Widget child, {bool wide = false}) =>
+      platform.page(child, wide: wide);
+  Widget tabPage(NavTab tab) =>
+      page(_pageForTab(tab), wide: tab == NavTab.agenda);
 
   StatefulShellBranch branch(NavTab tab) => StatefulShellBranch(
-    routes: [GoRoute(path: tab.tabRoute, builder: (_, _) => _pageForTab(tab))],
+    routes: [GoRoute(path: tab.tabRoute, builder: (_, _) => tabPage(tab))],
   );
+
+  final routes = <RouteBase>[
+    StatefulShellRoute.indexedStack(
+      parentNavigatorKey: overlay,
+      builder: (_, _, shell) => platform.tabShell(shell),
+      branches: [for (final tab in NavTab.values) branch(tab)],
+    ),
+    // Telas que ficaram fora da barra abrem por cima do shell pelo menu
+    // lateral (ou via deep link/hub, no caso do Pomodoro com tarefa).
+    for (final tab in NavTab.values)
+      if (tab != NavTab.pomodoro)
+        GoRoute(
+          path: tab.overlayRoute,
+          parentNavigatorKey: overlay,
+          builder: (_, _) => tabPage(tab),
+        ),
+    GoRoute(
+      path: Routes.settings,
+      parentNavigatorKey: overlay,
+      builder: (_, _) => page(const SettingsPage()),
+    ),
+    GoRoute(
+      path: Routes.appearanceSettings,
+      parentNavigatorKey: overlay,
+      builder: (_, _) => page(const AppearanceSettingsPage()),
+    ),
+    GoRoute(
+      path: Routes.pomodoroSettings,
+      parentNavigatorKey: overlay,
+      builder: (_, _) => page(const PomodoroSettingsPage()),
+    ),
+    GoRoute(
+      path: Routes.reminderSettings,
+      parentNavigatorKey: overlay,
+      builder: (_, _) => page(const ReminderSettingsPage()),
+    ),
+    if (kDebugMode)
+      GoRoute(
+        path: Routes.devComponents,
+        parentNavigatorKey: overlay,
+        builder: (_, _) => page(const ComponentsPage()),
+      ),
+    GoRoute(
+      path: Routes.weekReview,
+      parentNavigatorKey: overlay,
+      builder: (_, _) => page(const WeekReviewPage()),
+    ),
+    GoRoute(
+      path: Routes.tags,
+      parentNavigatorKey: overlay,
+      builder: (_, _) => page(const TagsPage()),
+    ),
+    GoRoute(
+      path: Routes.trash,
+      parentNavigatorKey: overlay,
+      builder: (_, _) => page(const TrashPage()),
+    ),
+    GoRoute(
+      path: Routes.search,
+      parentNavigatorKey: overlay,
+      builder: (_, _) => page(const SearchPage()),
+    ),
+    GoRoute(
+      path: '/pomodoro',
+      parentNavigatorKey: overlay,
+      builder: (_, state) =>
+          page(PomodoroPage(taskId: state.uri.queryParameters['tarefa'])),
+    ),
+    // Tarefas abrem por cima das abas. `nova` vem antes de
+    // `:id` para não ser lida como id.
+    GoRoute(
+      path: '/tarefa/nova',
+      parentNavigatorKey: overlay,
+      pageBuilder: (_, state) => TaskSheetPage(
+        key: state.pageKey,
+        child: TaskSheet(
+          parentId: state.uri.queryParameters['pai'],
+          dueToday: state.uri.queryParameters['prazo'] == 'hoje',
+          date: DateTime.tryParse(state.uri.queryParameters['data'] ?? ''),
+          startAt: DateTime.tryParse(state.uri.queryParameters['inicio'] ?? ''),
+          initialTitle: state.uri.queryParameters['titulo'],
+          initialDraft: state.extra is TaskDraft
+              ? state.extra! as TaskDraft
+              : null,
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/tarefa/:id',
+      parentNavigatorKey: overlay,
+      builder: (_, state) =>
+          page(TaskPage(taskId: state.pathParameters['id']!)),
+      routes: [
+        GoRoute(
+          path: 'editar',
+          parentNavigatorKey: overlay,
+          pageBuilder: (_, state) => TaskSheetPage(
+            key: state.pageKey,
+            child: TaskSheet(taskId: state.pathParameters['id']),
+          ),
+        ),
+        GoRoute(
+          path: 'historico',
+          parentNavigatorKey: overlay,
+          builder: (_, state) =>
+              page(RoutineHistoryPage(taskId: state.pathParameters['id']!)),
+        ),
+      ],
+    ),
+    ...platform.routes(overlay),
+  ];
 
   return GoRouter(
     navigatorKey: rootKey,
     initialLocation: initialLocation,
-    routes: [
-      StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => AppShell(navigationShell: shell),
-        branches: [for (final tab in NavTab.values) branch(tab)],
-      ),
-      // Telas que ficaram fora da barra abrem por cima do shell pelo menu
-      // lateral (ou via deep link/hub, no caso do Pomodoro com tarefa).
-      for (final tab in NavTab.values)
-        if (tab != NavTab.pomodoro)
-          GoRoute(
-            path: tab.overlayRoute,
-            parentNavigatorKey: rootKey,
-            builder: (_, _) => _pageForTab(tab),
-          ),
-      GoRoute(
-        path: Routes.settings,
-        parentNavigatorKey: rootKey,
-        builder: (_, _) => const SettingsPage(),
-      ),
-      GoRoute(
-        path: Routes.appearanceSettings,
-        parentNavigatorKey: rootKey,
-        builder: (_, _) => const AppearanceSettingsPage(),
-      ),
-      GoRoute(
-        path: Routes.pomodoroSettings,
-        parentNavigatorKey: rootKey,
-        builder: (_, _) => const PomodoroSettingsPage(),
-      ),
-      GoRoute(
-        path: Routes.reminderSettings,
-        parentNavigatorKey: rootKey,
-        builder: (_, _) => const ReminderSettingsPage(),
-      ),
-      GoRoute(
-        path: Routes.navBarSettings,
-        parentNavigatorKey: rootKey,
-        builder: (_, _) => const NavBarSettingsPage(),
-      ),
-      GoRoute(
-        path: Routes.alarmDiagnostics,
-        parentNavigatorKey: rootKey,
-        builder: (_, _) => const AlarmDiagnosticsPage(),
-      ),
-      if (kDebugMode)
-        GoRoute(
-          path: Routes.devComponents,
-          parentNavigatorKey: rootKey,
-          builder: (_, _) => const ComponentsPage(),
-        ),
-      GoRoute(
-        path: Routes.weekReview,
-        parentNavigatorKey: rootKey,
-        builder: (_, _) => const WeekReviewPage(),
-      ),
-      GoRoute(
-        path: Routes.tags,
-        parentNavigatorKey: rootKey,
-        builder: (_, _) => const TagsPage(),
-      ),
-      GoRoute(
-        path: Routes.trash,
-        parentNavigatorKey: rootKey,
-        builder: (_, _) => const TrashPage(),
-      ),
-      GoRoute(
-        path: Routes.search,
-        parentNavigatorKey: rootKey,
-        builder: (_, _) => const SearchPage(),
-      ),
-      GoRoute(
-        path: Routes.share,
-        parentNavigatorKey: rootKey,
-        builder: (_, state) {
-          final payload = state.extra is SharedTextPayload
-              ? state.extra! as SharedTextPayload
-              : const SharedTextPayload(text: '');
-          return ShareReceivePage(payload: payload);
-        },
-      ),
-      GoRoute(
-        path: '/pomodoro',
-        parentNavigatorKey: rootKey,
-        builder: (_, state) =>
-            PomodoroPage(taskId: state.uri.queryParameters['tarefa']),
-      ),
-      // Tarefas abrem por cima das abas. `nova` vem antes de
-      // `:id` para não ser lida como id.
-      GoRoute(
-        path: '/tarefa/nova',
-        parentNavigatorKey: rootKey,
-        pageBuilder: (_, state) => TaskSheetPage(
-          key: state.pageKey,
-          child: TaskSheet(
-            parentId: state.uri.queryParameters['pai'],
-            dueToday: state.uri.queryParameters['prazo'] == 'hoje',
-            date: DateTime.tryParse(state.uri.queryParameters['data'] ?? ''),
-            startAt: DateTime.tryParse(
-              state.uri.queryParameters['inicio'] ?? '',
+    routes: frame == null
+        ? routes
+        : [
+            ShellRoute(
+              navigatorKey: overlay,
+              builder: (_, state, child) => frame(state.uri.path, child),
+              routes: routes,
             ),
-            initialTitle: state.uri.queryParameters['titulo'],
-            initialDraft: state.extra is TaskDraft
-                ? state.extra! as TaskDraft
-                : null,
-          ),
-        ),
-      ),
-      GoRoute(
-        path: '/tarefa/:id',
-        parentNavigatorKey: rootKey,
-        builder: (_, state) => TaskPage(taskId: state.pathParameters['id']!),
-        routes: [
-          GoRoute(
-            path: 'editar',
-            parentNavigatorKey: rootKey,
-            pageBuilder: (_, state) => TaskSheetPage(
-              key: state.pageKey,
-              child: TaskSheet(taskId: state.pathParameters['id']),
-            ),
-          ),
-          GoRoute(
-            path: 'historico',
-            parentNavigatorKey: rootKey,
-            builder: (_, state) =>
-                RoutineHistoryPage(taskId: state.pathParameters['id']!),
-          ),
-        ],
-      ),
-    ],
+          ],
   );
 }

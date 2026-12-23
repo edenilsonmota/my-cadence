@@ -1,4 +1,4 @@
-import 'package:my_cadence/features/widgets/home_widget_bridge.dart';
+import 'package:my_cadence/mobile/home_widgets/home_widget_bridge.dart';
 
 /// Implementação em memória da ponte de widgets para testes.
 class FakeHomeWidgetBridge implements HomeWidgetBridge {

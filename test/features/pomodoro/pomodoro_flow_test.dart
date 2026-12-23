@@ -6,7 +6,7 @@ import 'package:my_cadence/data/repositories/pomodoro_repository.dart';
 import 'package:my_cadence/data/repositories/settings_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/features/pomodoro/pomodoro_logic.dart';
-import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
+import 'package:my_cadence/mobile/cadence_navigation_bar.dart';
 import 'package:my_cadence/shared/widgets/form_controls.dart';
 
 import '../../helpers/pump_app.dart';

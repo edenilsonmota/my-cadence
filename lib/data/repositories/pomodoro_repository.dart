@@ -67,18 +67,23 @@ class PomodoroRepository {
   }
 
   /// Encerra a sessão. [completed] = chegou ao fim (e não foi interrompida).
+  /// [automatic]: o tempo acabou sozinho; uma pausa feita noutro aparelho e
+  /// ainda não recebida aqui vence.
   Future<void> finishSession(
     String id, {
     required DateTime endedAt,
     required bool completed,
-  }) => _dao.updateSession(
-    id,
-    PomodoroSessionsCompanion(
+    bool automatic = false,
+  }) {
+    final patch = PomodoroSessionsCompanion(
       endedAt: Value(endedAt),
       completed: Value(completed),
       pausedAt: const Value(null),
-    ),
-  );
+    );
+    return automatic
+        ? _dao.updateSessionAutomatically(id, patch)
+        : _dao.updateSession(id, patch);
+  }
 
   /// Pausa: grava o momento da pausa.
   Future<void> pauseSession(String id, {required DateTime at}) =>

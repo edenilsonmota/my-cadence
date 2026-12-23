@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/l10n/l10n.dart';
 import '../../app/router.dart';
-import '../../app/shell.dart';
+import '../../app/shell_scope.dart';
 import '../../app/theme/app_theme.dart';
 import '../../features/sync/presentation/account_avatar.dart';
 import 'section_header.dart';
@@ -39,7 +39,9 @@ class TabAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isTab = AppShell.isTab(context);
+    final scope = ShellScope.maybeOf(context);
+    final isTab = scope != null;
+    final openMenu = scope?.openMenu;
     final space = context.space;
     return IconButtonTheme(
       // Botões mais juntos: o título é grande e divide a linha com eles.
@@ -50,17 +52,19 @@ class TabAppBar extends StatelessWidget implements PreferredSizeWidget {
         toolbarHeight: 72,
         automaticallyImplyLeading: !isTab,
         leading: leading,
-        titleSpacing: leading == null && isTab ? space.xl : 0,
+        titleSpacing: leading == null && (isTab || !Navigator.canPop(context))
+            ? space.xl
+            : 0,
         actionsPadding: EdgeInsets.only(right: space.sm),
         title: titleWidget ?? _title(context),
         actions: [
           ...actions,
-          if (isTab && titleWidget == null) ...[
+          if (openMenu != null && titleWidget == null) ...[
             const AccountAvatar(),
             IconButton(
               tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
               icon: const Icon(AppIcons.menu),
-              onPressed: () => AppShell.openDrawer(context),
+              onPressed: openMenu,
             ),
           ],
         ],
@@ -127,7 +131,7 @@ class TabScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isTab = AppShell.isTab(context);
+    final isTab = ShellScope.isTab(context);
     return Scaffold(
       appBar: TabAppBar(
         title: title,

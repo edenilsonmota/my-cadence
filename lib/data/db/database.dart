@@ -1,3 +1,5 @@
+import 'dart:io' show Directory;
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
@@ -38,12 +40,18 @@ class AppDatabase extends _$AppDatabase {
   /// Compartilhado entre isolates (as ações das notificações rodam em outro):
   /// quando os dois estão na mesma engine, as consultas observadas se
   /// atualizam dos dois lados.
-  factory AppDatabase.open() => AppDatabase(
-    driftDatabase(
-      name: 'my_cadence',
-      native: const DriftNativeOptions(shareAcrossIsolates: true),
-    ),
-  );
+  /// [directory]: pasta do arquivo (padrão: a de documentos do app, que no
+  /// computador seria a pasta Documentos da pessoa).
+  factory AppDatabase.open({Future<Directory> Function()? directory}) =>
+      AppDatabase(
+        driftDatabase(
+          name: 'my_cadence',
+          native: DriftNativeOptions(
+            shareAcrossIsolates: true,
+            databaseDirectory: directory,
+          ),
+        ),
+      );
 
   // Ao mudar o esquema: incrementar a versão, rodar
   // `dart run drift_dev make-migrations` e escrever o passo em `onUpgrade`.

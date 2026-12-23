@@ -6,7 +6,7 @@ import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/features/tasks/alarm_diagnostics.dart';
 import 'package:my_cadence/features/tasks/daily_reminders.dart';
 import 'package:my_cadence/features/tasks/reminder_offsets.dart';
-import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
+import 'package:my_cadence/mobile/cadence_navigation_bar.dart';
 
 import '../../helpers/fake_scheduler.dart';
 import '../../helpers/pump_app.dart';

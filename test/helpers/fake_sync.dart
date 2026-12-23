@@ -5,10 +5,17 @@ import 'package:my_cadence/features/sync/domain/sync_transport.dart';
 
 /// Conta Google falsa: sem rede, sem plugin.
 class FakeAccountApi implements GoogleAccountApi {
-  FakeAccountApi({this.configured = false, this.account});
+  FakeAccountApi({
+    this.configured = false,
+    this.account,
+    this.usesBrowser = false,
+  });
 
   @override
   final bool configured;
+
+  @override
+  final bool usesBrowser;
 
   /// Quem "entra" no login.
   AccountInfo? account;

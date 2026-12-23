@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_cadence/app/platform/app_platform.dart';
 import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/providers.dart';
 import 'package:my_cadence/data/repositories/settings_repository.dart';
@@ -14,6 +15,7 @@ import 'package:my_cadence/features/sync/data/google_account.dart';
 import 'package:my_cadence/features/sync/data/snapshot_repository.dart';
 import 'package:my_cadence/features/sync/domain/snapshot.dart';
 import 'package:my_cadence/features/sync/domain/sync_transport.dart';
+import 'package:my_cadence/mobile/mobile_platform.dart';
 
 import '../../data/test_db.dart';
 import '../../helpers/fake_sync.dart';
@@ -41,6 +43,7 @@ Future<ProviderContainer> containerFor(
   addTearDown(() => dir.delete(recursive: true));
   final container = ProviderContainer(
     overrides: [
+      appPlatformProvider.overrideWithValue(const MobilePlatform()),
       databaseProvider.overrideWithValue(db),
       googleAccountApiProvider.overrideWithValue(
         FakeAccountApi(configured: true, account: me),
@@ -205,7 +208,7 @@ void main() {
     await settle(tester);
     expect(find.text('Já existem dados na nuvem'), findsOneWidget);
     await tester.tap(find.text('Juntar'));
-    await settle(tester);
+    await settleSync(tester);
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 200)),
     );

@@ -144,10 +144,8 @@ void main() {
         importFilesPickerProvider.overrideWithValue(
           () async => [(name: 'b.json', bytes: incoming)],
         ),
-        backupStoreProvider.overrideWithValue(
-          Future.value(LocalBackupStore(dir)),
-        ),
       ],
+      backups: dir,
     );
     await tester.tap(find.byTooltip('Abrir menu de navegação'));
     await settle(tester);

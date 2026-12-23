@@ -221,7 +221,18 @@ class TasksRepository {
     DateTime occurrence, {
     OccurrenceStatus status = OccurrenceStatus.concluida,
   }) async {
-    final id = newId();
+    final id = _completionId(taskId, occurrence);
+    if (await _tasks.getCompletionEvenDeleted(id) != null) {
+      // Falta que virou conclusão, ou conclusão desfeita e refeita.
+      await _tasks.updateCompletion(
+        id,
+        TaskCompletionsCompanion(
+          status: Value(status),
+          deletedAt: const Value(null),
+        ),
+      );
+      return id;
+    }
     await _tasks.insertCompletion(
       TaskCompletionsCompanion.insert(
         id: Value(id),
@@ -231,6 +242,28 @@ class TasksRepository {
       ),
     );
     return id;
+  }
+
+  /// A mesma ocorrência tem o mesmo id em todos os aparelhos: a falta que um
+  /// deduziu e a conclusão feita no outro são uma linha só, e a pessoa vence.
+  static String _completionId(String taskId, DateTime occurrence) => stableId(
+    'completion:$taskId:${occurrence.millisecondsSinceEpoch ~/ 1000}',
+  );
+
+  /// Registra a falta, se a ocorrência ainda não tiver história nenhuma.
+  Future<bool> _addMissed(String taskId, DateTime occurrence) async {
+    final id = _completionId(taskId, occurrence);
+    if (await _tasks.getCompletionEvenDeleted(id) != null) return false;
+    await _tasks.insertMissedCompletion(
+      TaskCompletionsCompanion.insert(
+        id: Value(id),
+        taskId: taskId,
+        occurrence: occurrence,
+        status: const Value(OccurrenceStatus.naoConcluida),
+      ),
+      at: occurrence,
+    );
+    return true;
   }
 
   /// Altera o status de uma ocorrência já registrada no histórico (ex.: marcar
@@ -265,18 +298,14 @@ class TasksRepository {
             for (final c in existing) startOfDay(c.occurrence),
           };
           for (final missed in rollover.missedOccurrences) {
-            if (existingDays.add(startOfDay(missed))) {
-              await addCompletion(
-                task.id,
-                missed,
-                status: OccurrenceStatus.naoConcluida,
-              );
+            if (existingDays.add(startOfDay(missed)) &&
+                await _addMissed(task.id, missed)) {
               recordedCount++;
             }
           }
 
           if (rollover.finished) {
-            await _tasks.updateTask(
+            await _tasks.updateTaskAutomatically(
               task.id,
               const TasksCompanion(
                 status: Value(TaskStatus.feita),
@@ -284,7 +313,7 @@ class TasksRepository {
               ),
             );
           } else {
-            await _tasks.updateTask(
+            await _tasks.updateTaskAutomatically(
               task.id,
               TasksCompanion(
                 dueAt: Value(rollover.nextDue),
@@ -294,7 +323,15 @@ class TasksRepository {
               ),
             );
             for (final subId in (await _tasks.taskTreeIds(task.id)).skip(1)) {
-              await setStatus(subId, TaskStatus.aFazer);
+              final sub = await _tasks.getTask(subId);
+              if (sub == null || sub.status == TaskStatus.aFazer) continue;
+              await _tasks.updateTaskAutomatically(
+                subId,
+                const TasksCompanion(
+                  status: Value(TaskStatus.aFazer),
+                  completedAt: Value(null),
+                ),
+              );
             }
           }
         }

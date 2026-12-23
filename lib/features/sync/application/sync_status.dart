@@ -25,6 +25,7 @@ class SyncStatus {
     this.needsSignIn = false,
     this.needsReplace = false,
     this.autoSync = true,
+    this.sends = true,
   });
 
   final SyncPhase phase;
@@ -42,6 +43,9 @@ class SyncStatus {
   /// Sincronização automática ligada.
   final bool autoSync;
 
+  /// O que é feito neste aparelho sobe para a nuvem (`false`: só recebe).
+  final bool sends;
+
   SyncStatus copyWith({
     SyncPhase? phase,
     DateTime? lastSyncAt,
@@ -50,6 +54,7 @@ class SyncStatus {
     bool? needsSignIn,
     bool? needsReplace,
     bool? autoSync,
+    bool? sends,
   }) => SyncStatus(
     phase: phase ?? this.phase,
     lastSyncAt: lastSyncAt ?? this.lastSyncAt,
@@ -57,6 +62,7 @@ class SyncStatus {
     needsSignIn: needsSignIn ?? this.needsSignIn,
     needsReplace: needsReplace ?? this.needsReplace,
     autoSync: autoSync ?? this.autoSync,
+    sends: sends ?? this.sends,
   );
 }
 

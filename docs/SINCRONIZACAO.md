@@ -193,6 +193,22 @@ Regras:
 
 ---
 
+### Celular e computador
+
+- **O computador começa só recebendo** (`PlatformFeature.receiveFirst`, ajuste `sync.send`): baixa, mescla e aplica,
+  mas não grava na nuvem. O que foi feito nele fica pendente até a pessoa ligar "Enviar alterações deste computador".
+  Ao ligar, compara tudo de novo com a nuvem.
+- **Escrita automática nunca vence a da pessoa.** Virada de rotina e fim do Pomodoro usam `updateAutomatic`, que anda
+  `updated_at` só 1 segundo. Assim, uma conclusão feita no celular e ainda não recebida no computador ganha da falta
+  que ele deduziu sozinho.
+- **Cada ocorrência de rotina tem um id fixo** (`stableId`: tarefa + data). A falta de um aparelho e a conclusão do
+  outro são a mesma linha, e não duas.
+- **Cópia antes de mesclar**: na primeira conexão com dados locais e quando a nuvem manda excluir 5 linhas ou mais
+  daqui (`removalsBeforeCopy`). Fica em "Restaurar cópia". Sem conseguir guardar a cópia, não mescla.
+- No computador, a nuvem é conferida a cada 5 minutos (`syncPollIntervalProvider`), além dos gatilhos de sempre.
+- Login do computador: navegador + endereço local (`BrowserAccountApi`). O acesso fica num arquivo 0600 fora do banco.
+  Sair **não revoga** a autorização no Google, porque ela é do projeto e derrubaria também o celular.
+
 ## 7. Interface
 
 Usar os tokens, `AppIcons` e componentes do `EVOLUCAO-VISUAL.md`.

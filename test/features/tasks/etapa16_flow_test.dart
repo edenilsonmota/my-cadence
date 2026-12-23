@@ -9,7 +9,7 @@ import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/db/enums.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/data/repositories/templates_repository.dart';
-import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
+import 'package:my_cadence/mobile/cadence_navigation_bar.dart';
 
 import '../../helpers/pump_app.dart';
 

@@ -27,6 +27,8 @@ class SyncRun {
 /// 3. envia o resultado só se a versão remota ainda for a lida (senão
 ///    repete, até 3 vezes);
 /// 4. limpa `dirty` do que foi enviado e guarda a nova versão.
+///
+/// Só recebendo ([canSend]), para depois do passo 2.
 class SyncEngine {
   SyncEngine({
     required this.repo,
@@ -34,7 +36,11 @@ class SyncEngine {
     required this.loadVersion,
     required this.saveVersion,
     required this.clock,
+    this.canSend = _always,
+    this.beforeApply,
   });
+
+  static Future<bool> _always() async => true;
 
   static const maxAttempts = 3;
 
@@ -46,9 +52,24 @@ class SyncEngine {
   final Future<void> Function(String version) saveVersion;
   final DateTime Function() clock;
 
+  /// `false`: só recebe. Baixa, mescla e aplica aqui, mas não grava nada na
+  /// nuvem; o que foi feito neste aparelho continua pendente até ligar.
+  final Future<bool> Function() canSend;
+
+  /// Chamado com os dados de antes de aplicar uma mesclagem que muda algo
+  /// aqui (guardar uma cópia). [first]: ainda não conhecia esta nuvem.
+  final Future<void> Function(
+    Snapshot local,
+    MergeCounts counts, {
+    required bool first,
+  })?
+  beforeApply;
+
   Future<SyncRun> run() async {
     final known = await loadVersion();
-    if (known != null && known.isNotEmpty && !await repo.hasDirty()) {
+    final first = known == null || known.isEmpty;
+    final send = await canSend();
+    if (!first && (!send || !await repo.hasDirty())) {
       if (await transport.version() == known) {
         return const SyncRun(skipped: true);
       }
@@ -65,6 +86,7 @@ class SyncEngine {
       var warnings = const <String>[];
       final remoteSnapshot = remote.snapshot;
       if (remoteSnapshot == null) {
+        if (!send) return const SyncRun(skipped: true);
         toSend = local.copyWith(
           devices: {
             local.deviceId: DeviceInfo(name: local.deviceName, lastSyncAt: now),
@@ -73,6 +95,9 @@ class SyncEngine {
         changed = true;
       } else {
         final result = merge(local, remoteSnapshot, now: now);
+        if (result.localChanged) {
+          await beforeApply?.call(local, result.counts, first: first);
+        }
         await repo.apply(result);
         toSend = result.merged;
         changed = result.remoteChanged;
@@ -81,6 +106,10 @@ class SyncEngine {
       }
 
       var version = remote.version;
+      if (!send) {
+        await saveVersion(version!);
+        return SyncRun(skipped: false, counts: counts, warnings: warnings);
+      }
       if (changed) {
         try {
           version = await transport.push(
@@ -113,6 +142,10 @@ class SyncEngine {
     if (snapshot == null) return;
     final upgraded = upgradeSnapshot(snapshot);
     await repo.replaceAll(upgraded, markDirty: false);
+    if (!await canSend()) {
+      await saveVersion(remote.version!);
+      return;
+    }
     // Registra este aparelho como em dia (senão continuaria "inativo").
     final now = clock();
     final id = await repo.deviceId();

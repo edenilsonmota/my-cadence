@@ -3374,6 +3374,108 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Resumo diário'**
   String get settingsSummarySection;
+
+  /// No description provided for @syncStatusReceivedAgo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recebido {ago} · só recebendo'**
+  String syncStatusReceivedAgo(String ago);
+
+  /// No description provided for @syncSend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar alterações deste computador'**
+  String get syncSend;
+
+  /// No description provided for @syncSendHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desligado, este computador só recebe: nada na nuvem muda por aqui'**
+  String get syncSendHint;
+
+  /// No description provided for @syncOpenBrowserAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir o navegador de novo'**
+  String get syncOpenBrowserAgain;
+
+  /// No description provided for @syncFinishInBrowser.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termine o login no navegador e volte para cá.'**
+  String get syncFinishInBrowser;
+
+  /// No description provided for @desktopSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Neste computador'**
+  String get desktopSection;
+
+  /// No description provided for @desktopKeepInTray.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar na barra ao fechar'**
+  String get desktopKeepInTray;
+
+  /// No description provided for @desktopKeepInTrayHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar a janela só esconde: o Pomodoro e os lembretes continuam'**
+  String get desktopKeepInTrayHint;
+
+  /// No description provided for @desktopReminders.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembretes de tarefas'**
+  String get desktopReminders;
+
+  /// No description provided for @desktopRemindersHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desligue se o celular já avisa'**
+  String get desktopRemindersHint;
+
+  /// No description provided for @desktopOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir o Cadence'**
+  String get desktopOpen;
+
+  /// No description provided for @desktopQuit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair'**
+  String get desktopQuit;
+
+  /// No description provided for @desktopSnooze10.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adiar 10 min'**
+  String get desktopSnooze10;
+
+  /// No description provided for @trayRunning.
+  ///
+  /// In pt, this message translates to:
+  /// **'{kind} · faltam {minutes} min'**
+  String trayRunning(String kind, int minutes);
+
+  /// No description provided for @trayStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Iniciar {kind}'**
+  String trayStart(String kind);
+
+  /// No description provided for @trayNoTasks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada em aberto para hoje'**
+  String get trayNoTasks;
+
+  /// No description provided for @trayTasks.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 tarefa aberta hoje} other{{count} tarefas abertas hoje}}'**
+  String trayTasks(int count);
 }
 
 class _AppLocalizationsDelegate

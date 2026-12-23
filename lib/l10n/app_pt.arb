@@ -1503,5 +1503,53 @@
       }
     }
   },
-  "settingsSummarySection": "Resumo diário"
+  "settingsSummarySection": "Resumo diário",
+  "syncStatusReceivedAgo": "Recebido {ago} · só recebendo",
+  "@syncStatusReceivedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "syncSend": "Enviar alterações deste computador",
+  "syncSendHint": "Desligado, este computador só recebe: nada na nuvem muda por aqui",
+  "syncOpenBrowserAgain": "Abrir o navegador de novo",
+  "syncFinishInBrowser": "Termine o login no navegador e volte para cá.",
+  "desktopSection": "Neste computador",
+  "desktopKeepInTray": "Continuar na barra ao fechar",
+  "desktopKeepInTrayHint": "Fechar a janela só esconde: o Pomodoro e os lembretes continuam",
+  "desktopReminders": "Lembretes de tarefas",
+  "desktopRemindersHint": "Desligue se o celular já avisa",
+  "desktopOpen": "Abrir o Cadence",
+  "desktopQuit": "Sair",
+  "desktopSnooze10": "Adiar 10 min",
+  "trayRunning": "{kind} · faltam {minutes} min",
+  "@trayRunning": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "trayStart": "Iniciar {kind}",
+  "@trayStart": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "trayNoTasks": "Nada em aberto para hoje",
+  "trayTasks": "{count, plural, =1{1 tarefa aberta hoje} other{{count} tarefas abertas hoje}}",
+  "@trayTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

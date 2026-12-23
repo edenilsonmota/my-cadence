@@ -12,6 +12,7 @@ import 'package:my_cadence/app/l10n/locale_providers.dart';
 import 'package:my_cadence/app/l10n/locale_settings.dart';
 import 'package:my_cadence/app/nav_tabs.dart';
 import 'package:my_cadence/app/nav_tabs_providers.dart';
+import 'package:my_cadence/app/platform/app_platform.dart';
 import 'package:my_cadence/app/theme/theme_providers.dart';
 import 'package:my_cadence/app/theme/theme_settings.dart';
 import 'package:my_cadence/data/db/database.dart';
@@ -20,12 +21,15 @@ import 'package:my_cadence/data/repositories/settings_repository.dart';
 import 'package:my_cadence/features/pomodoro/pomodoro_controller.dart';
 import 'package:my_cadence/features/sync/application/account_controller.dart';
 import 'package:my_cadence/features/sync/application/sync_service.dart';
+import 'package:my_cadence/features/sync/data/file_transport.dart';
 import 'package:my_cadence/features/sync/data/google_account.dart';
 import 'package:my_cadence/features/sync/domain/sync_transport.dart';
+import 'package:my_cadence/features/sync/sync_providers.dart';
 import 'package:my_cadence/features/tasks/alarms.dart';
 import 'package:my_cadence/features/tasks/task_providers.dart';
 import 'package:my_cadence/features/update/update_providers.dart';
-import 'package:my_cadence/features/widgets/home_widget_sync.dart';
+import 'package:my_cadence/mobile/home_widgets/home_widget_sync.dart';
+import 'package:my_cadence/mobile/mobile_platform.dart';
 
 import 'fake_home_widget.dart';
 import 'fake_scheduler.dart';
@@ -55,7 +59,14 @@ Future<AppDatabase> pumpApp(
   SyncTransport? syncTransport,
   ReleaseFetcher? releaseFetcher,
   List<String>? openedUrls,
+  Directory? backups,
+  AppPlatform platform = const MobilePlatform(),
+  Size size = const Size(360, 720),
 }) async {
+  final copies = backups ?? Directory.systemTemp.createTempSync('copias');
+  if (backups == null) {
+    addTearDown(() => copies.deleteSync(recursive: true));
+  }
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final db = AppDatabase(
     DatabaseConnection(
@@ -97,7 +108,7 @@ Future<AppDatabase> pumpApp(
       ? AppLocale.pt
       : parseAppLocale(rawLocale);
 
-  tester.view.physicalSize = const Size(360, 720);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
@@ -105,6 +116,7 @@ Future<AppDatabase> pumpApp(
     ProviderScope(
       overrides: [
         ...overrides,
+        appPlatformProvider.overrideWithValue(platform),
         databaseProvider.overrideWithValue(db),
         initialNavTabsProvider.overrideWithValue(initialTabs),
         initialThemeSettingsProvider.overrideWithValue(initialTheme),
@@ -115,6 +127,9 @@ Future<AppDatabase> pumpApp(
         ),
         syncTransportProvider.overrideWithValue(
           syncTransport ?? FakeSyncTransport(),
+        ),
+        backupStoreProvider.overrideWithValue(
+          Future.value(LocalBackupStore(copies)),
         ),
         photoFileProvider.overrideWithValue(
           Future.value(File('${Directory.systemTemp.path}/cadence_test_photo')),
@@ -172,6 +187,18 @@ Future<void> settle(WidgetTester tester) async {
     );
   }
   await tester.pumpAndSettle();
+}
+
+/// Espera uma sincronização que guarda cópia em disco: muitas idas ao sistema,
+/// com o indicador girando enquanto isso (por isso não é o [settle]).
+Future<void> settleSync(WidgetTester tester) async {
+  for (var i = 0; i < 40; i++) {
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 5)),
+    );
+  }
+  await settle(tester);
 }
 
 /// Na folha da tarefa: abre o painel de [field] ("Quando", "Tags"...), faz

@@ -2035,4 +2035,72 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsSummarySection => 'Resumo diário';
+
+  @override
+  String syncStatusReceivedAgo(String ago) {
+    return 'Recebido $ago · só recebendo';
+  }
+
+  @override
+  String get syncSend => 'Enviar alterações deste computador';
+
+  @override
+  String get syncSendHint =>
+      'Desligado, este computador só recebe: nada na nuvem muda por aqui';
+
+  @override
+  String get syncOpenBrowserAgain => 'Abrir o navegador de novo';
+
+  @override
+  String get syncFinishInBrowser =>
+      'Termine o login no navegador e volte para cá.';
+
+  @override
+  String get desktopSection => 'Neste computador';
+
+  @override
+  String get desktopKeepInTray => 'Continuar na barra ao fechar';
+
+  @override
+  String get desktopKeepInTrayHint =>
+      'Fechar a janela só esconde: o Pomodoro e os lembretes continuam';
+
+  @override
+  String get desktopReminders => 'Lembretes de tarefas';
+
+  @override
+  String get desktopRemindersHint => 'Desligue se o celular já avisa';
+
+  @override
+  String get desktopOpen => 'Abrir o Cadence';
+
+  @override
+  String get desktopQuit => 'Sair';
+
+  @override
+  String get desktopSnooze10 => 'Adiar 10 min';
+
+  @override
+  String trayRunning(String kind, int minutes) {
+    return '$kind · faltam $minutes min';
+  }
+
+  @override
+  String trayStart(String kind) {
+    return 'Iniciar $kind';
+  }
+
+  @override
+  String get trayNoTasks => 'Nada em aberto para hoje';
+
+  @override
+  String trayTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tarefas abertas hoje',
+      one: '1 tarefa aberta hoje',
+    );
+    return '$_temp0';
+  }
 }

@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/clock.dart';
 import '../../app/l10n/l10n.dart';
 import '../../app/router.dart';
-import '../../app/shell.dart';
+import '../../app/shell_scope.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/calendar_layout.dart';
 import '../../core/dates.dart';
@@ -66,123 +66,134 @@ class AgendaPage extends ConsumerWidget {
     final title = thisYear
         ? monthNamesFor(lang)[day.month - 1]
         : '${monthsShortFor(lang)[day.month - 1]} ${day.year}';
-    final isTab = AppShell.isTab(context);
-    return Scaffold(
-      appBar: TabAppBar(
-        title: title[0].toUpperCase() + title.substring(1),
-        onTitleTap: () async {
-          final picked = await showDatePicker(
-            context: context,
-            initialDate: day,
-            firstDate: DateTime(2000),
-            lastDate: DateTime(2100),
-            helpText: l10n.agendaGoToDate,
-          );
-          if (picked != null) {
-            ref.read(calendarDayProvider.notifier).show(picked);
-          }
-        },
-        actions: [
-          IconButton(
-            tooltip: l10n.actionSearch,
-            icon: const Icon(AppIcons.search),
-            onPressed: () async {
-              final found = await showSearch<DateTime?>(
-                context: context,
-                delegate: _TaskSearch(searchFieldLabel: l10n.agendaSearchTask),
-              );
-              if (found != null) openDay(found);
-            },
-          ),
-          // Só quando se saiu de hoje, para o título ter espaço.
-          if (!isSameDay(day, ref.watch(todayProvider)))
-            IconButton(
-              tooltip: l10n.agendaGoToday,
-              icon: const Icon(AppIcons.goToday),
-              onPressed: () => ref
-                  .read(calendarDayProvider.notifier)
-                  .show(ref.read(todayProvider)),
-            ),
-          PopupMenuButton<String>(
-            tooltip: l10n.agendaView,
-            icon: Icon(switch (mode) {
-              CalendarMode.dia => AppIcons.viewDay,
-              CalendarMode.semana => AppIcons.viewWeek,
-              CalendarMode.mes => AppIcons.viewMonth,
-            }),
-            onSelected: (v) {
-              if (v == 'pomodoros') {
-                ref
-                    .read(settingsRepositoryProvider)
-                    .setString(
-                      CalendarSettings.pomodorosKey,
-                      '${!settings.showPomodoros}',
-                    );
-              } else {
-                setMode(CalendarMode.values.byName(v));
-              }
-            },
-            itemBuilder: (_) => [
-              for (final (m, label) in [
-                (CalendarMode.dia, l10n.agendaDay),
-                (
-                  CalendarMode.semana,
-                  wide ? l10n.agendaWeek : l10n.agenda3Days,
-                ),
-                (CalendarMode.mes, l10n.agendaMonth),
-              ])
-                CheckedPopupMenuItem(
-                  value: m.name,
-                  checked: mode == m,
-                  child: Text(label),
-                ),
-              const PopupMenuDivider(),
-              CheckedPopupMenuItem(
-                value: 'pomodoros',
-                checked: settings.showPomodoros,
-                child: Text(l10n.agendaCompletedPomodoros),
-              ),
-            ],
-          ),
-        ],
+    final isTab = ShellScope.isTab(context);
+    final theme = Theme.of(context);
+    return Theme(
+      // A faixa de baixo usa a largura toda (o padrão para em 640).
+      data: theme.copyWith(
+        bottomSheetTheme: theme.bottomSheetTheme.copyWith(
+          constraints: const BoxConstraints(),
+        ),
       ),
-      // Na aba, criar fica no meio da barra.
-      floatingActionButton: isTab
-          ? null
-          : FloatingActionButton(
-              heroTag: null,
-              tooltip: l10n.tasksNew,
-              onPressed: () => context.push(Routes.newTask(date: day)),
-              child: const Icon(AppIcons.add),
-            ),
-      bottomSheet: mode == CalendarMode.mes ? null : const _NextTaskSheet(),
-      body: GestureDetector(
-        // Deslizar para os lados troca de período.
-        onHorizontalDragEnd: (d) {
-          final v = d.primaryVelocity ?? 0;
-          if (v.abs() > 300) step(v < 0 ? 1 : -1);
-        },
-        child: mode == CalendarMode.mes
-            ? Padding(
-                // A grade do mês não rola: fica acima da área do sistema.
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.paddingOf(context).bottom,
-                ),
-                child: MonthView(month: day, onOpenDay: openDay),
-              )
-            : Column(
-                children: [
-                  if (mode == CalendarMode.dia)
-                    _WeekStrip(
-                      selected: day,
-                      today: ref.watch(todayProvider),
-                      onSelect: ref.read(calendarDayProvider.notifier).show,
-                    ),
-                  Expanded(
-                    child: TimelineView(days: days, onOpenDay: openDay),
+      child: Scaffold(
+        appBar: TabAppBar(
+          title: title[0].toUpperCase() + title.substring(1),
+          onTitleTap: () async {
+            final picked = await showDatePicker(
+              context: context,
+              initialDate: day,
+              firstDate: DateTime(2000),
+              lastDate: DateTime(2100),
+              helpText: l10n.agendaGoToDate,
+            );
+            if (picked != null) {
+              ref.read(calendarDayProvider.notifier).show(picked);
+            }
+          },
+          actions: [
+            IconButton(
+              tooltip: l10n.actionSearch,
+              icon: const Icon(AppIcons.search),
+              onPressed: () async {
+                final found = await showSearch<DateTime?>(
+                  context: context,
+                  delegate: _TaskSearch(
+                    searchFieldLabel: l10n.agendaSearchTask,
                   ),
-                ],
+                );
+                if (found != null) openDay(found);
+              },
+            ),
+            // Só quando se saiu de hoje, para o título ter espaço.
+            if (!isSameDay(day, ref.watch(todayProvider)))
+              IconButton(
+                tooltip: l10n.agendaGoToday,
+                icon: const Icon(AppIcons.goToday),
+                onPressed: () => ref
+                    .read(calendarDayProvider.notifier)
+                    .show(ref.read(todayProvider)),
               ),
+            PopupMenuButton<String>(
+              tooltip: l10n.agendaView,
+              icon: Icon(switch (mode) {
+                CalendarMode.dia => AppIcons.viewDay,
+                CalendarMode.semana => AppIcons.viewWeek,
+                CalendarMode.mes => AppIcons.viewMonth,
+              }),
+              onSelected: (v) {
+                if (v == 'pomodoros') {
+                  ref
+                      .read(settingsRepositoryProvider)
+                      .setString(
+                        CalendarSettings.pomodorosKey,
+                        '${!settings.showPomodoros}',
+                      );
+                } else {
+                  setMode(CalendarMode.values.byName(v));
+                }
+              },
+              itemBuilder: (_) => [
+                for (final (m, label) in [
+                  (CalendarMode.dia, l10n.agendaDay),
+                  (
+                    CalendarMode.semana,
+                    wide ? l10n.agendaWeek : l10n.agenda3Days,
+                  ),
+                  (CalendarMode.mes, l10n.agendaMonth),
+                ])
+                  CheckedPopupMenuItem(
+                    value: m.name,
+                    checked: mode == m,
+                    child: Text(label),
+                  ),
+                const PopupMenuDivider(),
+                CheckedPopupMenuItem(
+                  value: 'pomodoros',
+                  checked: settings.showPomodoros,
+                  child: Text(l10n.agendaCompletedPomodoros),
+                ),
+              ],
+            ),
+          ],
+        ),
+        // Na aba, criar fica no meio da barra.
+        floatingActionButton: isTab
+            ? null
+            : FloatingActionButton(
+                heroTag: null,
+                tooltip: l10n.tasksNew,
+                onPressed: () => context.push(Routes.newTask(date: day)),
+                child: const Icon(AppIcons.add),
+              ),
+        bottomSheet: mode == CalendarMode.mes ? null : const _NextTaskSheet(),
+        body: GestureDetector(
+          // Deslizar para os lados troca de período.
+          onHorizontalDragEnd: (d) {
+            final v = d.primaryVelocity ?? 0;
+            if (v.abs() > 300) step(v < 0 ? 1 : -1);
+          },
+          child: mode == CalendarMode.mes
+              ? Padding(
+                  // A grade do mês não rola: fica acima da área do sistema.
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.paddingOf(context).bottom,
+                  ),
+                  child: MonthView(month: day, onOpenDay: openDay),
+                )
+              : Column(
+                  children: [
+                    if (mode == CalendarMode.dia)
+                      _WeekStrip(
+                        selected: day,
+                        today: ref.watch(todayProvider),
+                        onSelect: ref.read(calendarDayProvider.notifier).show,
+                      ),
+                    Expanded(
+                      child: TimelineView(days: days, onOpenDay: openDay),
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }

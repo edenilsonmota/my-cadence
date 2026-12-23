@@ -1063,5 +1063,22 @@
       }
     }
   },
-  "settingsSummarySection": "Daily summary"
+  "settingsSummarySection": "Daily summary",
+  "syncStatusReceivedAgo": "Received {ago} · receiving only",
+  "syncSend": "Send changes from this computer",
+  "syncSendHint": "When off, this computer only receives: nothing in the cloud changes from here",
+  "syncOpenBrowserAgain": "Open the browser again",
+  "syncFinishInBrowser": "Finish signing in on the browser, then come back here.",
+  "desktopSection": "On this computer",
+  "desktopKeepInTray": "Keep in the system tray when closed",
+  "desktopKeepInTrayHint": "Closing the window only hides it: Pomodoro and reminders keep going",
+  "desktopReminders": "Task reminders",
+  "desktopRemindersHint": "Turn off if your phone already reminds you",
+  "desktopOpen": "Open Cadence",
+  "desktopQuit": "Quit",
+  "desktopSnooze10": "Snooze 10 min",
+  "trayRunning": "{kind} · {minutes} min left",
+  "trayStart": "Start {kind}",
+  "trayNoTasks": "Nothing left for today",
+  "trayTasks": "{count, plural, =1{1 open task today} other{{count} open tasks today}}"
 }

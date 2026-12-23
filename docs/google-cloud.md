@@ -45,6 +45,15 @@ Em **APIs e serviços → Tela de consentimento OAuth** (ou "Google Auth Platfor
   Os APKs do GitHub Actions são assinados com ela.
 - O ID deste cliente não vai para o app: o Google só confere pacote + SHA-1.
 
+### Computador (Linux e Windows)
+- Tipo: **App para computador**, nome "My Cadence (computador)".
+- Crie **no mesmo projeto** dos outros: a pasta privada do Drive é do projeto. Em outro projeto, o computador
+  veria uma pasta vazia.
+- Copie o **ID do cliente** e a **chave secreta** para `GOOGLE_DESKTOP_CLIENT_ID` e `GOOGLE_DESKTOP_CLIENT_SECRET`.
+  Em programas de computador o Google não trata essa chave como segredo de verdade (ela vai dentro do programa),
+  mas ela fica fora do repositório do mesmo jeito.
+- Se a tela de consentimento estiver "Em teste", o login do computador vence a cada 7 dias: publique (passo 2).
+
 ### iOS (quando houver build iOS)
 - Tipo: **iOS**, bundle **`com.nextinfor.mycadence`**. Guarde o ID do cliente iOS e o "iOS URL scheme"
   (ID invertido) para o `Info.plist`, seguindo o README do `google_sign_in_ios`.
@@ -56,6 +65,7 @@ cp config/google.example.json config/google.json
 # edite config/google.json:
 #   GOOGLE_SERVER_CLIENT_ID = ID do cliente Web
 #   GOOGLE_IOS_CLIENT_ID    = ID do cliente iOS (pode ficar vazio no Android)
+#   GOOGLE_DESKTOP_CLIENT_ID e GOOGLE_DESKTOP_CLIENT_SECRET = cliente "App para computador"
 flutter run --dart-define-from-file=config/google.json
 flutter build apk --dart-define-from-file=config/google.json
 ```

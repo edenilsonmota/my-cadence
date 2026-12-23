@@ -174,3 +174,27 @@ extension TabularFigures on TextStyle {
   TextStyle get tabular =>
       copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 }
+
+/// Algarismos do ícone na barra do sistema (fora da árvore de widgets, sem
+/// tema).
+TextStyle trayDigits({required double size, required Color color}) => TextStyle(
+  fontFamily: AppFonts.ui,
+  fontSize: size,
+  fontWeight: FontWeight.w700,
+  letterSpacing: -1,
+  height: 1,
+  color: color,
+);
+
+/// Símbolo do `AppIcons` no ícone da barra do sistema.
+TextStyle trayGlyph(
+  IconData icon, {
+  required double size,
+  required Color color,
+}) => TextStyle(
+  fontFamily: icon.fontFamily,
+  package: icon.fontPackage,
+  fontSize: size,
+  height: 1,
+  color: color,
+);

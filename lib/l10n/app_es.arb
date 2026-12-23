@@ -1063,5 +1063,22 @@
       }
     }
   },
-  "settingsSummarySection": "Resumen diario"
+  "settingsSummarySection": "Resumen diario",
+  "syncStatusReceivedAgo": "Recibido {ago} · solo recibiendo",
+  "syncSend": "Enviar cambios de este equipo",
+  "syncSendHint": "Desactivado, este equipo solo recibe: nada cambia en la nube desde aquí",
+  "syncOpenBrowserAgain": "Abrir el navegador de nuevo",
+  "syncFinishInBrowser": "Termina de iniciar sesión en el navegador y vuelve aquí.",
+  "desktopSection": "En este equipo",
+  "desktopKeepInTray": "Seguir en la barra al cerrar",
+  "desktopKeepInTrayHint": "Cerrar la ventana solo la oculta: el Pomodoro y los recordatorios siguen",
+  "desktopReminders": "Recordatorios de tareas",
+  "desktopRemindersHint": "Desactívalos si el teléfono ya avisa",
+  "desktopOpen": "Abrir Cadence",
+  "desktopQuit": "Salir",
+  "desktopSnooze10": "Posponer 10 min",
+  "trayRunning": "{kind} · faltan {minutes} min",
+  "trayStart": "Iniciar {kind}",
+  "trayNoTasks": "Nada pendiente para hoy",
+  "trayTasks": "{count, plural, =1{1 tarea abierta hoy} other{{count} tareas abiertas hoy}}"
 }

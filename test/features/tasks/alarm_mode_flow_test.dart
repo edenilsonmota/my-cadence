@@ -4,7 +4,7 @@ import 'package:my_cadence/core/notifications.dart';
 import 'package:my_cadence/data/db/enums.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/features/tasks/alarms.dart';
-import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
+import 'package:my_cadence/mobile/cadence_navigation_bar.dart';
 
 import '../../helpers/fake_scheduler.dart';
 import '../../helpers/pump_app.dart';
