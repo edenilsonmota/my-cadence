@@ -9,7 +9,10 @@ import '../features/dev/components_page.dart';
 import '../features/pomodoro/pomodoro_page.dart';
 import '../features/search/search_page.dart';
 import '../features/settings/alarm_diagnostics_page.dart';
+import '../features/settings/appearance_settings_page.dart';
 import '../features/settings/nav_bar_settings_page.dart';
+import '../features/settings/pomodoro_settings_page.dart';
+import '../features/settings/reminder_settings_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/share/share_payload.dart';
 import '../features/share/share_receive_page.dart';
@@ -34,6 +37,9 @@ abstract final class Routes {
   static const agenda = '/agenda';
   static const stats = '/metricas';
   static const settings = '/ajustes';
+  static const appearanceSettings = '/ajustes/aparencia';
+  static const pomodoroSettings = '/ajustes/pomodoro';
+  static const reminderSettings = '/ajustes/lembretes';
   static const navBarSettings = '/ajustes/barra';
   static const alarmDiagnostics = '/ajustes/alarmes';
 
@@ -119,6 +125,21 @@ GoRouter buildRouter({String initialLocation = Routes.today}) {
         path: Routes.settings,
         parentNavigatorKey: rootKey,
         builder: (_, _) => const SettingsPage(),
+      ),
+      GoRoute(
+        path: Routes.appearanceSettings,
+        parentNavigatorKey: rootKey,
+        builder: (_, _) => const AppearanceSettingsPage(),
+      ),
+      GoRoute(
+        path: Routes.pomodoroSettings,
+        parentNavigatorKey: rootKey,
+        builder: (_, _) => const PomodoroSettingsPage(),
+      ),
+      GoRoute(
+        path: Routes.reminderSettings,
+        parentNavigatorKey: rootKey,
+        builder: (_, _) => const ReminderSettingsPage(),
       ),
       GoRoute(
         path: Routes.navBarSettings,

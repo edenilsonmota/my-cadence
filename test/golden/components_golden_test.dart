@@ -16,6 +16,7 @@ import 'package:my_cadence/features/tasks/widgets/task_tile.dart';
 import 'package:my_cadence/shared/widgets/appearance_picker.dart';
 import 'package:my_cadence/shared/widgets/bar_chart.dart';
 import 'package:my_cadence/shared/widgets/form_controls.dart';
+import 'package:my_cadence/shared/widgets/insight_card.dart';
 import 'package:my_cadence/shared/widgets/metric_card.dart';
 import 'package:my_cadence/shared/widgets/tag_chip.dart';
 
@@ -234,6 +235,48 @@ void main() {
       await expectLater(
         find.byType(Scaffold),
         matchesGoldenFile('goldens/form_controls_${b.name}.png'),
+      );
+    });
+
+    testWidgets('linhas e card que conversa (${b.name})', (tester) async {
+      await pumpComponent(
+        tester,
+        b,
+        ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            InsightCard(
+              title: 'Sua semana até aqui',
+              lines: const [
+                'Você focou 6 h 20 min, 1 h 10 min a mais que na semana '
+                    'passada até aqui.',
+                'Quem puxou foi Trabalho, com 3 h 50 min.',
+              ],
+              actionLabel: 'Iniciar foco',
+              onAction: () {},
+              onMore: () {},
+            ),
+            LinkRow(
+              icon: AppIcons.pomodoro,
+              label: 'Pomodoro',
+              detail: '25 min de foco, 5 de pausa',
+              onTap: () {},
+            ),
+            LinkRow(
+              icon: AppIcons.task,
+              label: 'Tarefa apagada',
+              trailing: TextButton(
+                onPressed: () {},
+                child: const Text('Restaurar'),
+              ),
+            ),
+          ],
+        ),
+        size: const Size(360, 440),
+      );
+      await expectLater(
+        find.byType(Scaffold),
+        matchesGoldenFile('goldens/rows_insight_${b.name}.png'),
       );
     });
 

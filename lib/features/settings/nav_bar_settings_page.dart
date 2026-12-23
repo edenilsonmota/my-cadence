@@ -7,10 +7,11 @@ import '../../app/nav_tabs_providers.dart';
 import '../../app/theme/app_theme.dart';
 import '../../data/providers.dart';
 import '../../shared/widgets/cadence_navigation_bar.dart';
+import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/nav_tab_icon.dart';
-import '../../shared/widgets/section_header.dart';
+import '../../shared/widgets/tab_scaffold.dart';
 
-/// Ajustes → Barra de navegação: escolhe quais telas ficam na barra (3 a 6),
+/// Ajustes → Barra de navegação: escolhe quais telas ficam na barra (3 ou 4),
 /// em qual ordem, com prévia ao vivo e opção de restaurar o padrão.
 class NavBarSettingsPage extends ConsumerStatefulWidget {
   const NavBarSettingsPage({super.key});
@@ -57,130 +58,117 @@ class _NavBarSettingsPageState extends ConsumerState<NavBarSettingsPage> {
     final colors = context.colors;
     final l10n = context.l10n;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsNavBar)),
-      body: ListView(
-        padding: EdgeInsets.only(bottom: space.xxl),
+    Widget row(NavTab tab, {int? index}) => RowFrame(
+      key: ValueKey(tab),
+      child: Row(
         children: [
-          SectionHeader(
-            l10n.navBarPreview,
-            detail: l10n.navBarPreviewDetail(tabs.length, maxNavTabs),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: space.page),
-            child: Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerLow,
-                borderRadius: context.radius.lgAll,
-                border: Border.all(color: colors.outlineVariant),
-              ),
-              child: CadenceNavigationBar(
-                tabs: tabs,
-                selectedIndex: previewSelected,
-                onDestinationSelected: (i) => setState(() => _previewIndex = i),
-                onCreate: () {},
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              space.page,
-              space.sm,
-              space.page,
-              space.xs,
-            ),
-            child: Text(
-              l10n.navBarHelper,
-              style: context.text.bodySmall!.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-          ),
-          SectionHeader(l10n.navBarInBar, detail: l10n.navBarDragToOrder),
-          ReorderableListView(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            buildDefaultDragHandles: false,
-            onReorderItem: (from, to) => _reorder(tabs, from, to),
-            children: [
-              for (final (index, tab) in tabs.indexed)
-                ListTile(
-                  key: ValueKey(tab),
-                  leading: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ReorderableDragStartListener(
-                        index: index,
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            vertical: space.sm,
-                            horizontal: space.xs,
-                          ),
-                          child: Icon(
-                            AppIcons.dragHandle,
-                            color: colors.onSurfaceVariant,
-                            semanticLabel: l10n.navBarDragSemantics(
-                              tab.labelFor(l10n),
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: space.xs),
-                      NavTabIcon(tab),
-                    ],
-                  ),
-                  title: Text(tab.labelFor(l10n)),
-                  subtitle: _activeSubtitle(
-                    l10n: l10n,
-                    index: index,
-                    atMin: atMin,
-                  ),
-                  trailing: Switch(
-                    value: true,
-                    onChanged: atMin ? null : (_) => _toggle(tabs, tab),
-                  ),
+          if (index != null) ...[
+            ReorderableDragStartListener(
+              index: index,
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: space.md),
+                child: Icon(
+                  AppIcons.dragHandle,
+                  size: AppIconSize.standard,
+                  color: colors.onSurfaceVariant,
+                  semanticLabel: l10n.navBarDragSemantics(tab.labelFor(l10n)),
                 ),
-            ],
+              ),
+            ),
+            SizedBox(width: space.md),
+          ],
+          NavTabIcon(tab),
+          SizedBox(width: space.md),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(tab.labelFor(l10n), style: context.text.bodyLarge),
+                if (index == null
+                        ? l10n.navBarDrawerHint
+                        : _activeSubtitle(l10n, index: index, atMin: atMin)
+                    case final hint?)
+                  Text(
+                    hint,
+                    style: context.text.bodySmall!.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
           ),
-          if (extraTabs.isNotEmpty) SectionHeader(l10n.navBarInDrawer),
-          for (final tab in extraTabs)
-            ListTile(
-              key: ValueKey(tab),
-              leading: NavTabIcon(tab),
-              title: Text(tab.labelFor(l10n)),
-              subtitle: Text(l10n.navBarDrawerHint),
-              trailing: Switch(
-                value: false,
-                onChanged: (_) => _toggle(tabs, tab),
-              ),
-            ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(space.page, space.lg, space.page, 0),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: isDefault ? null : () => _save(defaultNavTabs),
-                icon: const Icon(AppIcons.undo),
-                label: Text(l10n.navBarRestoreDefault),
-              ),
-            ),
+          SizedBox(width: space.sm),
+          Switch(
+            value: index != null,
+            onChanged: canToggleNavTab(tabs, tab)
+                ? (_) => _toggle(tabs, tab)
+                : null,
           ),
         ],
       ),
     );
+
+    return ListPage(
+      title: l10n.settingsNavBar,
+      children: [
+        Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: context.radius.lgAll,
+            border: Border.all(color: colors.outlineVariant),
+          ),
+          child: CadenceNavigationBar(
+            tabs: tabs,
+            selectedIndex: previewSelected,
+            onDestinationSelected: (i) => setState(() => _previewIndex = i),
+            onCreate: () {},
+          ),
+        ),
+        SizedBox(height: space.sm),
+        Text(
+          l10n.navBarHelper,
+          style: context.text.bodyMedium!.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+        ListPageTitle(
+          l10n.navBarInBar,
+          detail: l10n.navBarPreviewDetail(tabs.length, maxNavTabs),
+        ),
+        ReorderableListView(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          buildDefaultDragHandles: false,
+          onReorderItem: (from, to) => _reorder(tabs, from, to),
+          children: [
+            for (final (index, tab) in tabs.indexed) row(tab, index: index),
+          ],
+        ),
+        if (extraTabs.isNotEmpty) ListPageTitle(l10n.navBarInDrawer),
+        for (final tab in extraTabs) row(tab),
+        SizedBox(height: space.lg),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: isDefault ? null : () => _save(defaultNavTabs),
+            icon: const Icon(AppIcons.undo),
+            label: Text(l10n.navBarRestoreDefault),
+          ),
+        ),
+      ],
+    );
   }
 
-  Widget? _activeSubtitle({
-    required AppLocalizations l10n,
+  String? _activeSubtitle(
+    AppLocalizations l10n, {
     required int index,
     required bool atMin,
   }) {
-    if (index == 0 && atMin) {
-      return Text(l10n.navBarInitialTabMin(minNavTabs));
-    }
-    if (index == 0) return Text(l10n.navBarInitialTab);
-    if (atMin) return Text(l10n.navBarMinLimit(minNavTabs));
+    if (index == 0 && atMin) return l10n.navBarInitialTabMin(minNavTabs);
+    if (index == 0) return l10n.navBarInitialTab;
+    if (atMin) return l10n.navBarMinLimit(minNavTabs);
     return null;
   }
 }

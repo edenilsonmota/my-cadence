@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_cadence/shared/widgets/app_drawer.dart';
 import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
 
 import '../helpers/pump_app.dart';
@@ -61,6 +62,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(appBarTitle('Segunda'), findsOneWidget);
     }
+  });
+
+  testWidgets('menu lateral cobre a barra e fecha com o voltar', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip('Abrir menu de navegação'));
+    await tester.pumpAndSettle();
+    final drawer = find.byType(AppDrawer);
+    expect(tester.getSize(drawer).height, 720);
+    expect(find.text('Conectar conta'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(drawer, findsNothing);
+    expect(appBarTitle('Segunda'), findsOneWidget);
   });
 
   testWidgets('usa pt_BR e tem tema claro e escuro', (tester) async {

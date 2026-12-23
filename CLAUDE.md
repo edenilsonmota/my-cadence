@@ -197,6 +197,10 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   em aberto (em aberto antes de hoje = perdida).
 - Foco por tag: cada tag da tarefa recebe o tempo inteiro, e subtarefa herda as tags das tarefas acima
   (`tagsWithAncestors`).
+- Card que conversa (`InsightCard`): **regras, sem IA e sem rede**. `insights.dart` (puro, testado) devolve as
+  observações por importância e as divide em "falas" (`insightPages`: a 1ª abre com o resumo do período; a 3ª frase gira
+  com o dia; no máximo um tipo de botão por fala); os textos ficam em `insight_text.dart`. Diferença pequena ou base fraca
+  não vira frase. Observação nova = classe `Insight` + regra + frase nos 3 idiomas + teste.
 - Gráfico próprio (`SimpleBarChart`, `shared/widgets/bar_chart.dart`), sem pacote. A meta diária é a linha tracejada
   da semana.
 
@@ -213,6 +217,11 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   texto (senão o foco volta ao campo ao fechar e o teclado sobe).
 - Nas abas, criar é o "+" do meio da barra (`CadenceNavigationBar`); o FAB só existe com a tela aberta fora da barra,
   com `heroTag: null`. Topo das abas: `TabAppBar` (título grande, ações, conta e menu à direita).
+- Tela empilhada simples: `ListPage` + `ListPageTitle` (`tab_scaffold.dart`) com `LinkRow`, `SwitchRow`,
+  `StepperRow.number` e `SegmentRow` (`form_controls.dart`); nada de `ListTile`, `ChoiceChip` ou `SegmentedButton` nelas.
+  Ajustes é um índice com o valor atual de cada item; cada assunto tem a própria tela (`features/settings/`).
+- O menu lateral (`AppDrawer`) é do `AppShell`, não da aba, para cobrir a barra: abrir com `AppShell.openDrawer(context)`.
+  No topo dele e de Ajustes fica o `AccountCard`, que abre a folha da conta.
 - Listas puras em `task_lists.dart`: Hoje por partes do dia (`groupByDayPart`), Tarefas em Abertas (`groupByDue`),
   Rotinas e Feitas. `TaskTile` tem uma linha de detalhes em texto e a hora à esquerda só no Hoje.
 - Testes da folha da tarefa: `editTaskField(tester, 'Tags', ...)` (`pump_app.dart`). A fonte dos testes é larga: estouro
@@ -228,7 +237,7 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 ## Estilo
 
 - Internacionalização via `flutter gen-l10n` (`l10n.yaml`, `lib/l10n/app_{pt,en,es}.arb` → `lib/l10n/generated/`):
-  suporte a **Português (Brasil)**, **English** e **Español**, com seleção em Ajustes → Aparência → Idioma
+  suporte a **Português (Brasil)**, **English** e **Español**, com seleção em Ajustes → Idioma
   (`device.locale`, local do aparelho, pré-carregado em `main.dart` e `pumpApp`; padrão `pt_BR` nos testes).
   Telas usam `context.l10n` e `context.lang` (`lib/app/l10n/l10n.dart`); formatadores puros recebem `lang:`.
 - Sistema de design em `lib/app/theme/` (ver `docs/EVOLUCAO-VISUAL.md`): tokens `context.space`,
@@ -245,7 +254,7 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   `test/app/theme/visual_debt_test.dart` é uma catraca por arquivo (só pode baixar; arquivo novo começa em 0).
 - Tema claro, escuro neutro (`#121214`) e escuro "Lights out" (`#000000` e alto contraste) com cor de destaque
   escolhida pelo usuário (`AppAccentColor`: Azul, Amarelo, Rosa, Violeta, Laranja, Verde) em
-  `lib/app/theme/app_theme.dart` e `palette.dart`; escolha em Ajustes → Aparência (`device.themeMode`,
+  `lib/app/theme/app_theme.dart` e `palette.dart`; escolha em Ajustes → Tema e cor (`device.themeMode`,
   `device.accentColor`, `device.lightsOut`, locais do aparelho, pré-carregados em `main.dart` e `pumpApp`).
   Testar em 360 dp de largura.
 - Lints estritos em `analysis_options.yaml` (inclui `prefer_const_constructors`, `always_declare_return_types`,

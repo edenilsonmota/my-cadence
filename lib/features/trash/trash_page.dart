@@ -7,6 +7,8 @@ import '../../core/dates.dart';
 import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/form_controls.dart';
+import '../../shared/widgets/tab_scaffold.dart';
 import '../tasks/task_providers.dart';
 import 'trash_logic.dart';
 
@@ -73,94 +75,60 @@ class _TrashPageState extends ConsumerState<TrashPage> {
     final filtered = filterTrashItems(all, _filter);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navTrash)),
+      appBar: TabAppBar(title: l10n.navTrash),
       body: all.isEmpty
           ? EmptyState(icon: AppIcons.delete, message: l10n.trashEmpty)
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          : ListView(
+              padding: EdgeInsets.fromLTRB(
+                space.page,
+                space.sm,
+                space.page,
+                space.xxl + MediaQuery.paddingOf(context).bottom,
+              ),
               children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    space.lg,
-                    space.sm,
-                    space.lg,
-                    space.xs,
+                SegmentRow<TrashFilter>(
+                  options: [
+                    (TrashFilter.all, l10n.trashFilterAll),
+                    (TrashFilter.tasks, l10n.navTasks),
+                    (TrashFilter.tags, l10n.navTags),
+                  ],
+                  selected: _filter,
+                  onSelected: (f) => setState(() => _filter = f),
+                ),
+                SizedBox(height: space.md),
+                Text(
+                  l10n.trashHint,
+                  style: context.text.bodyMedium!.copyWith(
+                    color: context.colors.onSurfaceVariant,
                   ),
-                  child: Text(
-                    l10n.trashHint,
-                    style: context.text.bodySmall!.copyWith(
-                      color: context.colors.onSurfaceVariant,
+                ),
+                SizedBox(height: space.sm),
+                if (filtered.isEmpty)
+                  EmptyState(icon: AppIcons.delete, message: l10n.trashEmpty),
+                for (final item in filtered)
+                  LinkRow(
+                    icon: switch (item.kind) {
+                      TrashKind.task => AppIcons.task,
+                      TrashKind.tag => AppIcons.tag,
+                    },
+                    label: item.title,
+                    detail: _meta(item, today),
+                    trailing: TextButton(
+                      onPressed: () => _restore(item),
+                      child: Text(l10n.trashRestore),
                     ),
                   ),
-                ),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: space.lg,
-                    vertical: space.xs,
-                  ),
-                  child: Row(
-                    children: [
-                      for (final entry in [
-                        (TrashFilter.all, l10n.trashFilterAll),
-                        (TrashFilter.tasks, l10n.navTasks),
-                        (TrashFilter.tags, l10n.navTags),
-                      ])
-                        Padding(
-                          padding: EdgeInsets.only(right: space.sm),
-                          child: ChoiceChip(
-                            label: Text(entry.$2),
-                            selected: _filter == entry.$1,
-                            onSelected: (_) =>
-                                setState(() => _filter = entry.$1),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: filtered.isEmpty
-                      ? EmptyState(
-                          icon: AppIcons.delete,
-                          message: l10n.trashEmpty,
-                        )
-                      : ListView.builder(
-                          padding: EdgeInsets.only(bottom: space.xl),
-                          itemCount: filtered.length,
-                          itemBuilder: (context, index) {
-                            final item = filtered[index];
-                            final kindLabel = switch (item.kind) {
-                              TrashKind.task => l10n.trashKindTask,
-                              TrashKind.tag => l10n.trashKindTag,
-                            };
-                            final icon = switch (item.kind) {
-                              TrashKind.task => AppIcons.task,
-                              TrashKind.tag => AppIcons.tag,
-                            };
-                            final when = formatDate(
-                              item.deletedAt,
-                              today,
-                              lang: context.lang,
-                            );
-                            final meta = '$kindLabel · $when';
-                            return ListTile(
-                              leading: Icon(icon),
-                              title: Text(
-                                item.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Text(meta),
-                              trailing: TextButton(
-                                onPressed: () => _restore(item),
-                                child: Text(l10n.trashRestore),
-                              ),
-                            );
-                          },
-                        ),
-                ),
               ],
             ),
     );
+  }
+
+  String _meta(TrashItem item, DateTime today) {
+    final l10n = context.l10n;
+    final kind = switch (item.kind) {
+      TrashKind.task => l10n.trashKindTask,
+      TrashKind.tag => l10n.trashKindTag,
+    };
+    return '$kind · ${formatDate(item.deletedAt, today, lang: context.lang)}';
   }
 }

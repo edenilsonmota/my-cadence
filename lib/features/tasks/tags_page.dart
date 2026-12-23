@@ -10,11 +10,13 @@ import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../shared/widgets/appearance_badge.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/skeleton.dart';
+import '../../shared/widgets/tab_scaffold.dart';
 import 'tags_logic.dart';
 import 'task_lists.dart';
 import 'task_providers.dart';
-import 'widgets/tag_form_dialog.dart';
+import 'widgets/tag_sheet.dart';
 
 /// Tela de gerenciamento de tags: criar, renomear, trocar cor e excluir
 /// (mostrando quantas tarefas usam cada tag).
@@ -27,7 +29,7 @@ class TagsPage extends ConsumerWidget {
     List<Tag> existing,
   ) async {
     final repo = ref.read(tasksRepositoryProvider);
-    final created = await showTagFormDialog(
+    final created = await showTagSheet(
       context,
       existingNames: [for (final t in existing) t.name],
     );
@@ -42,7 +44,7 @@ class TagsPage extends ConsumerWidget {
     List<Tag> existing,
   ) async {
     final repo = ref.read(tasksRepositoryProvider);
-    final updated = await showTagFormDialog(
+    final updated = await showTagSheet(
       context,
       initialName: tag.name,
       initialColorKey: tag.colorKey,
@@ -55,21 +57,6 @@ class TagsPage extends ConsumerWidget {
     await repo.saveTag(
       tag.copyWith(name: updated.name, colorKey: updated.colorKey),
     );
-  }
-
-  Future<void> _changeColor(
-    BuildContext context,
-    WidgetRef ref,
-    Tag tag,
-  ) async {
-    final repo = ref.read(tasksRepositoryProvider);
-    final picked = await showTagColorDialog(
-      context,
-      tagName: tag.name,
-      currentColorKey: tag.colorKey,
-    );
-    if (picked == null || picked == tag.colorKey) return;
-    await repo.saveTag(tag.copyWith(colorKey: picked));
   }
 
   Future<void> _deleteTag(
@@ -144,11 +131,15 @@ class TagsPage extends ConsumerWidget {
     final currentTags = tagsAsync.value ?? const <Tag>[];
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navTags)),
-      floatingActionButton: FloatingActionButton(
-        tooltip: l10n.tagNew,
-        onPressed: () => _createTag(context, ref, currentTags),
-        child: const Icon(AppIcons.add),
+      appBar: TabAppBar(
+        title: l10n.navTags,
+        actions: [
+          IconButton(
+            tooltip: l10n.tagNew,
+            icon: const Icon(AppIcons.add),
+            onPressed: () => _createTag(context, ref, currentTags),
+          ),
+        ],
       ),
       body: tagsAsync.when(
         loading: () => const SkeletonList(),
@@ -163,34 +154,36 @@ class TagsPage extends ConsumerWidget {
                   child: Text(l10n.tagNew),
                 ),
               )
-            : ListView.builder(
-                padding: const EdgeInsets.only(bottom: 88),
-                itemCount: tags.length,
-                itemBuilder: (context, index) {
-                  final tag = tags[index];
-                  final count = counts[tag.id] ?? 0;
-                  return _TagTile(
-                    tag: tag,
-                    taskCount: count,
-                    onViewTasks: () => _viewTasks(context, ref, tag),
-                    onEdit: () => _editTag(context, ref, tag, tags),
-                    onChangeColor: () => _changeColor(context, ref, tag),
-                    onDelete: () => _deleteTag(context, ref, tag, count),
-                  );
-                },
+            : ListView(
+                padding: EdgeInsets.fromLTRB(
+                  context.space.page,
+                  context.space.sm,
+                  context.space.page,
+                  context.space.xxl + MediaQuery.paddingOf(context).bottom,
+                ),
+                children: [
+                  for (final tag in tags)
+                    _TagRow(
+                      tag: tag,
+                      taskCount: counts[tag.id] ?? 0,
+                      onViewTasks: () => _viewTasks(context, ref, tag),
+                      onEdit: () => _editTag(context, ref, tag, tags),
+                      onDelete: () =>
+                          _deleteTag(context, ref, tag, counts[tag.id] ?? 0),
+                    ),
+                ],
               ),
       ),
     );
   }
 }
 
-class _TagTile extends StatelessWidget {
-  const _TagTile({
+class _TagRow extends StatelessWidget {
+  const _TagRow({
     required this.tag,
     required this.taskCount,
     required this.onViewTasks,
     required this.onEdit,
-    required this.onChangeColor,
     required this.onDelete,
   });
 
@@ -198,39 +191,25 @@ class _TagTile extends StatelessWidget {
   final int taskCount;
   final VoidCallback onViewTasks;
   final VoidCallback onEdit;
-  final VoidCallback onChangeColor;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return ListTile(
-      leading: Tooltip(
-        message: l10n.tagChangeColor,
-        child: InkWell(
-          borderRadius: context.radius.mdAll,
-          onTap: onChangeColor,
-          child: AppearanceBadge(colorKey: tag.colorKey, icon: AppIcons.tag),
-        ),
-      ),
-      title: Text(tag.name),
-      subtitle: Text(l10n.tagTaskCount(taskCount)),
+    return LinkRow(
+      leading: AppearanceBadge(colorKey: tag.colorKey, icon: AppIcons.tag),
+      label: tag.name,
+      detail: l10n.tagTaskCount(taskCount),
       onTap: onEdit,
-      trailing: PopupMenuButton<String>(
+      trailing: PopupMenuButton<VoidCallback>(
         tooltip: l10n.tagOptions,
-        onSelected: (v) => switch (v) {
-          'ver' => onViewTasks(),
-          'renomear' => onEdit(),
-          'cor' => onChangeColor(),
-          'excluir' => onDelete(),
-          _ => null,
-        },
+        icon: const Icon(AppIcons.more),
+        onSelected: (action) => action(),
         itemBuilder: (_) => [
           if (taskCount > 0)
-            PopupMenuItem(value: 'ver', child: Text(l10n.tagViewTasks)),
-          PopupMenuItem(value: 'renomear', child: Text(l10n.actionRename)),
-          PopupMenuItem(value: 'cor', child: Text(l10n.tagChangeColor)),
-          PopupMenuItem(value: 'excluir', child: Text(l10n.actionDelete)),
+            PopupMenuItem(value: onViewTasks, child: Text(l10n.tagViewTasks)),
+          PopupMenuItem(value: onEdit, child: Text(l10n.tagEdit)),
+          PopupMenuItem(value: onDelete, child: Text(l10n.actionDelete)),
         ],
       ),
     );

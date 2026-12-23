@@ -11,7 +11,6 @@ import '../../core/calendar_layout.dart';
 import '../../core/dates.dart';
 import '../../data/db/database.dart';
 import '../../data/providers.dart';
-import '../../shared/widgets/app_drawer.dart';
 import '../../shared/widgets/tab_scaffold.dart';
 import '../tasks/task_providers.dart';
 import 'calendar_entries.dart';
@@ -69,7 +68,6 @@ class AgendaPage extends ConsumerWidget {
         : '${monthsShortFor(lang)[day.month - 1]} ${day.year}';
     final isTab = AppShell.isTab(context);
     return Scaffold(
-      drawer: isTab ? const AppDrawer() : null,
       appBar: TabAppBar(
         title: title[0].toUpperCase() + title.substring(1),
         onTitleTap: () async {

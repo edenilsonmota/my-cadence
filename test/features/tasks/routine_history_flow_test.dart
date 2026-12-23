@@ -94,7 +94,7 @@ void main() {
       expect(find.text('Seg, 16 nov'), findsOneWidget);
 
       // Filtra por "Não concluídas" e marca quinta (19/11) como concluída.
-      final missedChip = find.widgetWithText(ChoiceChip, 'Não concluídas (2)');
+      final missedChip = find.text('Não concluídas (2)');
       await tester.ensureVisible(missedChip);
       await tester.tap(missedChip);
       await settle(tester);
@@ -109,7 +109,7 @@ void main() {
       expect(find.text('1 não concluída'), findsOneWidget);
 
       // Volta para Todos, busca por "18/11" e marca quarta como não concluída.
-      final allChip = find.widgetWithText(ChoiceChip, 'Todos (4)');
+      final allChip = find.text('Todos (4)');
       await tester.ensureVisible(allChip);
       await tester.tap(allChip);
       await settle(tester);

@@ -24,7 +24,6 @@
   "actionDecrease": "Decrease",
   "actionIncrease": "Increase",
   "settingsAppearance": "Appearance",
-  "settingsTheme": "Theme",
   "themeAutomatic": "Automatic",
   "themeLight": "Light",
   "themeDark": "Dark",
@@ -41,11 +40,9 @@
   "settingsLanguage": "Language",
   "languageAutomatic": "Automatic (device)",
   "settingsNavBar": "Navigation bar",
-  "navBarPreview": "Preview",
   "navBarPreviewDetail": "{count} of {max} tabs",
   "navBarHelper": "The first tab opens with the app. Screens outside the bar stay available in the side menu.",
   "navBarInBar": "In bar",
-  "navBarDragToOrder": "Drag to reorder",
   "navBarInDrawer": "In side menu",
   "navBarInitialTab": "Start tab",
   "navBarInitialTabMin": "Start tab · minimum {min} tabs",
@@ -54,22 +51,19 @@
   "navBarRestoreDefault": "Restore default",
   "navBarDragSemantics": "Drag {label}",
   "settingsPomodoro": "Pomodoro",
-  "settingsFocusMinutes": "Focus (min)",
-  "settingsShortBreakMinutes": "Short break (min)",
-  "settingsLongBreakMinutes": "Long break (min)",
+  "settingsFocusMinutes": "Focus",
+  "settingsShortBreakMinutes": "Short break",
+  "settingsLongBreakMinutes": "Long break",
   "settingsLongBreakEvery": "Long break every",
   "settingsLongBreakEveryDetail": "{count} focus cycles",
-  "settingsLongBreakEverySemantics": "Focus cycles until long break",
   "settingsAutoStartBreaks": "Auto-start breaks",
   "settingsAutoStartBreaksHint": "Automatically start the break when focus ends",
   "settingsSoundOnEnd": "Sound on finish",
   "settingsVibrateOnEnd": "Vibrate on finish",
   "settingsKeepScreenOn": "Keep screen awake",
   "settingsKeepScreenOnHint": "While the pomodoro screen is open",
-  "settingsTasks": "Tasks",
-  "settingsAllDayReminder": "All-day reminder",
+  "settingsAllDayReminder": "All-day tasks",
   "settingsAllDayReminderHint": "All-day tasks remind at {hour}:00 (minus chosen lead time)",
-  "settingsAllDayReminderSemantics": "All-day reminder hour",
   "settingsBackup": "Backup",
   "settingsExportJson": "Export JSON",
   "settingsExportJsonHint": "All data in a single file",
@@ -234,9 +228,7 @@
   "settingsAlarmDiagnosticsOk": "All set to ring",
   "settingsAlarmDiagnosticsIssues": "{count, plural, =1{1 setting needs attention} other{{count} settings need attention}}",
   "diagnosticsRefresh": "Check again",
-  "diagnosticsOpenSettings": "Open settings",
-  "diagnosticsStatusOk": "OK",
-  "diagnosticsStatusIssue": "Attention",
+  "diagnosticsOpenSettings": "Open",
   "diagnosticsSummaryOk": "Your device is ready to deliver reminders and alarms on time.",
   "diagnosticsSummaryIssues": "Some Android settings may block or delay your reminders.",
   "diagNotificationsTitle": "App notifications",
@@ -264,12 +256,10 @@
   "snooze1Hour": "1 h",
   "snoozeTomorrowMorning": "Tomorrow morning ({time})",
   "snoozedUntil": "Reminder snoozed until {when}.",
-  "settingsDailyReminders": "Daily reminders",
-  "settingsDailySummary": "Daily task summary",
+  "settingsDailySummary": "Notify every day",
   "settingsDailySummaryHint": "Notifies about today's and overdue tasks at {hour}:00",
   "settingsDailySummaryOffHint": "Get a daily summary of pending tasks",
-  "settingsDailySummaryHourSemantics": "Daily task summary hour",
-  "settingsHourLabel": "Hour (h)",
+  "settingsHourLabel": "Time",
   "fieldReminders": "Reminders",
   "fieldNagIfOverdue": "Keep reminding if overdue",
   "nagHubDetail": "Every {minutes} min (up to {max}×)",
@@ -282,7 +272,6 @@
   "syncUseCloudOnly": "Use only the cloud data",
   "syncMerge": "Merge",
   "syncCloudLoaded": "Cloud data loaded. A copy of the previous data was saved.",
-  "backupManual": "Manual backup",
   "backupRestoreCopy": "Restore copy",
   "backupDailyCopyHint": "The app keeps one copy per day",
   "syncWithDrive": "Sync with Google Drive",
@@ -308,7 +297,6 @@
   "syncDisconnect": "Disconnect",
   "syncDisconnected": "Disconnected. Your data stays on this device.",
   "syncDeviceName": "Name of this device",
-  "syncThisDevice": "This device",
   "syncLog": "Sync log",
   "syncLogEmpty": "No syncs yet.",
   "backupExported": "Backup exported.",
@@ -392,7 +380,6 @@
   "weekReviewShort": "Week",
   "navTags": "Tags",
   "tagEdit": "Edit tag",
-  "tagChangeColor": "Change color",
   "tagOptions": "Tag options",
   "tagDuplicateError": "A tag with this name already exists.",
   "tagsEmpty": "No tags created yet.",
@@ -432,8 +419,7 @@
   "routineMarkAsMissed": "Mark as not completed",
   "shareReceiveTitle": "Save to Cadence",
   "shareSavedTask": "Task saved.",
-  "settingsDailyGoals": "Daily goals",
-  "settingsDailyFocusGoal": "Focus goal (min/day)",
+  "settingsDailyFocusGoal": "Daily focus goal",
   "settingsDailyGoalOff": "Off",
   "dailyGoalFocusToday": "Focus today",
   "countTags": "{count, plural, =1{1 tag} other{{count} tags}}",
@@ -562,36 +548,6 @@
   "statsPreviousWeek": "last week",
   "statsPreviousMonth": "last month",
   "statsPreviousHalfYear": "the 6 months before",
-  "statsMoreThan": "{time} more than {period} at this point",
-  "@statsMoreThan": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      },
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "statsLessThan": "{time} less than {period} at this point",
-  "@statsLessThan": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      },
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "statsSameThan": "Same as {period} at this point",
-  "@statsSameThan": {
-    "placeholders": {
-      "period": {
-        "type": "String"
-      }
-    }
-  },
   "statsGoalLine": "The line is your goal of {goal} a day: met on {done} of {days} days.",
   "@statsGoalLine": {
     "placeholders": {
@@ -745,5 +701,367 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingsThemeAndColor": "Theme and color",
+  "settingsMinutes": "{count} min",
+  "@settingsMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsFocusSection": "Tasks and focus",
+  "settingsPomodoroSummary": "{focus} min focus, {pause} min break",
+  "@settingsPomodoroSummary": {
+    "placeholders": {
+      "focus": {
+        "type": "int"
+      },
+      "pause": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsReminders": "Reminders",
+  "settingsRemindersSummary": "All-day at {hour}:00, daily summary {summary}",
+  "@settingsRemindersSummary": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSummaryAt": "at {hour}:00",
+  "@settingsSummaryAt": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSummaryOff": "off",
+  "accountConnect": "Connect account",
+  "accountConnectHint": "Your data is only on this device",
+  "syncDeviceSection": "This device",
+  "settingsBehavior": "Behavior",
+  "insightTitleWeek": "Your week so far",
+  "insightTitleMonth": "Your month so far",
+  "insightTitleHalfYear": "Your last 6 months",
+  "insightMore": "Tell me more",
+  "insightWeek": "the week",
+  "insightMonth": "the month",
+  "insightFocusUpA": "You focused {total}, {diff} more than {period} so far.",
+  "@insightFocusUpA": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightFocusUpB": "Good pace: {total} of focus, {diff} more than {period} so far.",
+  "@insightFocusUpB": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightFocusDownA": "You focused {total}, {diff} less than {period} so far.",
+  "@insightFocusDownA": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightFocusDownB": "A bit lighter: {total} of focus, {diff} less than {period} so far.",
+  "@insightFocusDownB": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightFocusSame": "You focused {total}, about the same as {period} so far.",
+  "@insightFocusSame": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightFocusOnly": "You focused {total} so far.",
+  "@insightFocusOnly": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "insightDoneOnly": "{count, plural, =1{You completed 1 task.} other{You completed {count} tasks.}}",
+  "@insightDoneOnly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightDoneUp": "{count, plural, =1{You completed 1 task} other{You completed {count} tasks}}, {diff} more than {period} so far.",
+  "@insightDoneUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "diff": {
+        "type": "int"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightDoneDown": "{count, plural, =1{You completed 1 task} other{You completed {count} tasks}}, {diff} fewer than {period} so far.",
+  "@insightDoneDown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "diff": {
+        "type": "int"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightEmpty": "There is not much to tell yet. Start a focus session or complete a task and I will show what changed.",
+  "insightLeadA": "{tag} took the most time: {time}.",
+  "@insightLeadA": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightLeadB": "{tag} came first, with {time}.",
+  "@insightLeadB": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightLeadChanged": "{tag} overtook {other} and now leads, with {time}.",
+  "@insightLeadChanged": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightTagUp": "{tag} got {diff} more than {period}.",
+  "@insightTagUp": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightTagDown": "{tag} dropped from {before} to {time}. How about 30 min today?",
+  "@insightTagDown": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightTagGone": "{tag} had {before} {period} and nothing yet. How about 30 min today?",
+  "@insightTagGone": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightProjection": "At this pace, {span} will end at about {time}, against {before} {period}.",
+  "@insightProjection": {
+    "placeholders": {
+      "span": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightGoalLeft": "{time} left to reach today's goal.",
+  "@insightGoalLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightGoalDone": "Today's goal is already met.",
+  "insightEstimateOver": "Your tasks take {percent}% longer than planned. It is worth planning more time.",
+  "@insightEstimateOver": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "insightEstimateOverTag": "In {tag}, tasks take {percent}% longer than planned. It is worth planning more time.",
+  "@insightEstimateOverTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "insightEstimateUnder": "Your tasks take {percent}% less than planned. You can plan less time.",
+  "@insightEstimateUnder": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "insightEstimateUnderTag": "In {tag}, tasks take {percent}% less than planned. You can plan less time.",
+  "@insightEstimateUnderTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "insightRoutinePerfect": "{task} is on track: {count} of {count}.",
+  "@insightRoutinePerfect": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightRoutineMissed": "{task} was missed on {missed} of {total} days.",
+  "@insightRoutineMissed": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      },
+      "missed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "insightRoutineWeekday": "The hardest day for {task} is {weekday}.",
+  "@insightRoutineWeekday": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "insightDayPart": "Your focus happens mostly {part, select, morning{in the morning} afternoon{in the afternoon} other{at night}}: {percent}% of the time.",
+  "@insightDayPart": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "insightOverdue": "{count, plural, =1{1 task is more than a week overdue.} other{{count} tasks are more than a week overdue.}}",
+  "@insightOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSummarySection": "Daily summary"
 }

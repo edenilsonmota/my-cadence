@@ -51,7 +51,7 @@ void main() {
     expect(find.text('Notificações do app'), findsOneWidget);
 
     // Toca no primeiro botão "Abrir ajustes" (notificações).
-    await tester.tap(find.text('Abrir ajustes').first);
+    await tester.tap(find.text('Abrir').first);
     await settle(tester);
     expect(
       scheduler.openedDiagnostics,
@@ -113,7 +113,15 @@ void main() {
     await tester.tap(find.text('Ajustes'));
     await settle(tester);
 
-    final summarySwitch = find.text('Resumo diário de tarefas');
+    await tester.dragUntilVisible(
+      find.text('Lembretes'),
+      find.byType(ListView).first,
+      const Offset(0, -200),
+    );
+    await tester.tap(find.text('Lembretes'));
+    await settle(tester);
+
+    final summarySwitch = find.text('Avisar todo dia');
     await tester.dragUntilVisible(
       summarySwitch,
       find.byType(ListView).first,

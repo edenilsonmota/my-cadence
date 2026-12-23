@@ -7,7 +7,7 @@ import '../../app/router.dart';
 import '../../app/shell.dart';
 import '../../app/theme/app_theme.dart';
 import '../../features/sync/presentation/account_avatar.dart';
-import 'app_drawer.dart';
+import 'section_header.dart';
 
 /// Topo das telas principais: título grande à esquerda. Na aba, a conta e o
 /// menu lateral ficam à direita; aberta por cima do shell, há o botão de
@@ -60,7 +60,7 @@ class TabAppBar extends StatelessWidget implements PreferredSizeWidget {
             IconButton(
               tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
               icon: const Icon(AppIcons.menu),
-              onPressed: () => Scaffold.of(context).openDrawer(),
+              onPressed: () => AppShell.openDrawer(context),
             ),
           ],
         ],
@@ -142,9 +142,54 @@ class TabScaffold extends StatelessWidget {
             ),
         ],
       ),
-      drawer: isTab ? const AppDrawer() : null,
       body: body,
       floatingActionButton: isTab ? null : floatingActionButton,
     );
   }
+}
+
+/// Tela simples aberta por cima das abas: título grande e uma lista com a
+/// margem padrão. As seções usam [ListPageTitle].
+class ListPage extends StatelessWidget {
+  const ListPage({
+    required this.title,
+    required this.children,
+    this.actions = const [],
+    super.key,
+  });
+
+  final String title;
+  final List<Widget> actions;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: TabAppBar(title: title, actions: actions),
+    body: ListView(
+      padding: EdgeInsets.fromLTRB(
+        context.space.page,
+        context.space.sm,
+        context.space.page,
+        context.space.xxl + MediaQuery.paddingOf(context).bottom,
+      ),
+      children: children,
+    ),
+  );
+}
+
+/// Título de seção dentro de uma [ListPage] (a margem já vem da lista).
+class ListPageTitle extends StatelessWidget {
+  const ListPageTitle(this.title, {this.detail, this.action, super.key});
+
+  final String title;
+  final String? detail;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => SectionHeader(
+    title,
+    detail: detail,
+    action: action,
+    padding: EdgeInsets.only(top: context.space.xxl, bottom: context.space.xs),
+  );
 }

@@ -5,6 +5,7 @@ import '../../../app/clock.dart';
 import '../../../app/l10n/l10n.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/dates.dart';
+import '../../../shared/widgets/form_controls.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/text_input_dialog.dart';
 import '../application/account_controller.dart';
@@ -13,6 +14,7 @@ import '../application/sync_status.dart';
 import '../data/google_account.dart';
 import '../sync_providers.dart';
 import 'account_avatar.dart';
+import 'account_card.dart';
 import 'backup_actions.dart';
 
 /// Folha "Conta e sincronização" (toque no avatar).
@@ -113,6 +115,7 @@ class _AccountSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final space = context.space;
     final account = ref.watch(accountProvider).value;
     final info = account?.account;
@@ -126,33 +129,62 @@ class _AccountSheet extends ConsumerWidget {
               _Disconnected(configured: account?.configured ?? false)
             else
               _Connected(info: info),
-            SectionHeader(context.l10n.backupManual, padding: EdgeInsets.zero),
-            SizedBox(height: space.xs),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(AppIcons.export),
-              title: Text(context.l10n.settingsExportJson),
+            _SheetTitle(l10n.settingsBackup),
+            LinkRow(
+              icon: AppIcons.export,
+              label: l10n.settingsExportJson,
               onTap: () => exportJsonFlow(context, ref),
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(AppIcons.import),
-              title: Text(context.l10n.settingsImportJson),
+            LinkRow(
+              icon: AppIcons.import,
+              label: l10n.settingsImportJson,
               onTap: () => importJsonFlow(context, ref),
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(AppIcons.history),
-              title: Text(context.l10n.backupRestoreCopy),
-              subtitle: Text(context.l10n.backupDailyCopyHint),
+            LinkRow(
+              icon: AppIcons.history,
+              label: l10n.backupRestoreCopy,
+              detail: l10n.backupDailyCopyHint,
               onTap: () => restoreCopyFlow(context, ref),
             ),
-            const _DeviceRow(),
+            _SheetTitle(l10n.syncDeviceSection),
+            const _DeviceRows(),
           ],
         ),
       ),
     );
   }
+}
+
+class _SheetTitle extends StatelessWidget {
+  const _SheetTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => SectionHeader(
+    text,
+    padding: EdgeInsets.only(top: context.space.xxl, bottom: context.space.xs),
+  );
+}
+
+/// Quadro do estado da sincronização, no topo da folha.
+class _Panel extends StatelessWidget {
+  const _Panel({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: EdgeInsets.all(context.space.lg),
+    decoration: BoxDecoration(
+      color: context.colors.surfaceContainerHigh,
+      borderRadius: context.radius.xlAll,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
 }
 
 class _Disconnected extends ConsumerWidget {
@@ -162,46 +194,48 @@ class _Disconnected extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final space = context.space;
+    final muted = context.text.bodyMedium!.copyWith(
+      color: context.colors.onSurfaceVariant,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(
-          AppIcons.cloud,
-          size: AppIconSize.feature,
-          color: context.colors.onSurfaceVariant,
-        ),
-        SizedBox(height: space.md),
-        Text(
-          context.l10n.syncWithDrive,
-          textAlign: TextAlign.center,
-          style: context.text.titleLarge,
-        ),
-        SizedBox(height: space.sm),
-        Text(
-          context.l10n.syncDriveExplain,
-          textAlign: TextAlign.center,
-          style: context.text.bodyMedium!.copyWith(
-            color: context.colors.onSurfaceVariant,
-          ),
-        ),
+        Text(l10n.accountTooltip, style: context.text.headlineSmall),
         SizedBox(height: space.lg),
-        FilledButton.icon(
-          icon: const Icon(AppIcons.account),
-          label: Text(context.l10n.syncConnectGoogle),
-          onPressed: configured ? () => connectFlow(context, ref) : null,
-        ),
-        if (!configured) ...[
-          SizedBox(height: space.sm),
-          Text(
-            context.l10n.syncNotConfigured,
-            textAlign: TextAlign.center,
-            style: context.text.bodySmall!.copyWith(
-              color: context.colors.onSurfaceVariant,
+        _Panel(
+          children: [
+            Row(
+              children: [
+                Icon(
+                  AppIcons.cloud,
+                  size: AppIconSize.action,
+                  color: context.colors.primary,
+                ),
+                SizedBox(width: space.md),
+                Expanded(
+                  child: Text(
+                    l10n.syncWithDrive,
+                    style: context.text.titleMedium,
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-        SizedBox(height: space.xl),
+            SizedBox(height: space.sm),
+            Text(l10n.syncDriveExplain, style: muted),
+            SizedBox(height: space.lg),
+            FilledButton.icon(
+              icon: const Icon(AppIcons.account),
+              label: Text(l10n.syncConnectGoogle),
+              onPressed: configured ? () => connectFlow(context, ref) : null,
+            ),
+            if (!configured) ...[
+              SizedBox(height: space.sm),
+              Text(l10n.syncNotConfigured, style: muted),
+            ],
+          ],
+        ),
       ],
     );
   }
@@ -214,118 +248,126 @@ class _Connected extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final space = context.space;
+    final colors = context.colors;
     final status = ref.watch(syncServiceProvider);
     final service = ref.read(syncServiceProvider.notifier);
     final photo = ref.watch(accountProvider).value?.photo;
-    final now = ref.watch(clockProvider)();
-    final last = status.lastSyncAt;
-
-    final line = switch (status.phase) {
-      SyncPhase.syncing => context.l10n.syncStatusSyncing,
-      SyncPhase.offline => context.l10n.syncStatusOffline,
-      SyncPhase.pending => context.l10n.syncStatusPending,
-      SyncPhase.error => status.message ?? context.l10n.syncStatusError,
-      _ when last != null => context.l10n.syncStatusSyncedAgo(
-        _ago(context.l10n, last, now),
-      ),
-      _ => context.l10n.syncStatusNever,
+    final syncing = status.phase == SyncPhase.syncing;
+    final muted = context.text.bodyMedium!.copyWith(
+      color: colors.onSurfaceVariant,
+    );
+    final (icon, tone) = switch (status.phase) {
+      SyncPhase.error => (AppIcons.error, context.palette.danger.strong),
+      SyncPhase.offline => (AppIcons.cloudOff, colors.onSurfaceVariant),
+      SyncPhase.pending ||
+      SyncPhase.syncing => (AppIcons.cloud, colors.onSurfaceVariant),
+      _ => (AppIcons.synced, colors.primary),
     };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: AccountFace(account: info, photo: photo, size: 64),
-        ),
-        SizedBox(height: space.md),
-        if (info.name case final name?)
-          Text(
-            name,
-            textAlign: TextAlign.center,
-            style: context.text.titleLarge,
-          ),
-        Text(
-          info.email,
-          textAlign: TextAlign.center,
-          style: context.text.bodyMedium!.copyWith(
-            color: context.colors.onSurfaceVariant,
-          ),
-        ),
-        SizedBox(height: space.lg),
-        Text(
-          line,
-          textAlign: TextAlign.center,
-          style: context.text.bodyMedium!.copyWith(
-            color: status.phase == SyncPhase.error
-                ? context.palette.danger.strong
-                : context.colors.onSurfaceVariant,
-          ),
-        ),
-        SizedBox(height: space.sm),
-        if (status.needsSignIn)
-          FilledButton.icon(
-            icon: const Icon(AppIcons.account),
-            label: Text(context.l10n.syncSignInAgain),
-            onPressed: () => connectFlow(context, ref),
-          )
-        else if (status.needsReplace)
-          FilledButton.icon(
-            icon: const Icon(AppIcons.cloud),
-            label: Text(context.l10n.syncUseCloudData),
-            onPressed: service.replaceWithRemote,
-          )
-        else
-          FilledButton.icon(
-            icon: const Icon(AppIcons.sync),
-            label: Text(context.l10n.syncNow),
-            onPressed: status.phase == SyncPhase.syncing ? null : service.sync,
-          ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(context.l10n.syncAuto),
-          subtitle: Text(context.l10n.syncAutoHint),
-          value: status.autoSync,
-          onChanged: service.setAutoSync,
-        ),
         Row(
           children: [
+            AccountFace(account: info, photo: photo, size: 52),
+            SizedBox(width: space.lg),
             Expanded(
-              child: TextButton.icon(
-                icon: const Icon(AppIcons.switchAccount),
-                label: Text(context.l10n.syncSwitchAccount),
-                onPressed: () => connectFlow(context, ref, switching: true),
-              ),
-            ),
-            Expanded(
-              child: TextButton.icon(
-                icon: const Icon(AppIcons.signOut),
-                label: Text(context.l10n.syncDisconnect),
-                onPressed: () async {
-                  final messenger = ScaffoldMessenger.of(context);
-                  final l10n = context.l10n;
-                  await ref.read(accountProvider.notifier).disconnect();
-                  _snack(messenger, l10n.syncDisconnected);
-                },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (info.name case final name?)
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.titleLarge,
+                    ),
+                  Text(
+                    info.email,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: muted,
+                  ),
+                ],
               ),
             ),
           ],
         ),
         SizedBox(height: space.lg),
+        _Panel(
+          children: [
+            Row(
+              children: [
+                Icon(icon, size: AppIconSize.action, color: tone),
+                SizedBox(width: space.md),
+                Expanded(
+                  child: Text(
+                    syncStatusLine(l10n, status, ref.watch(clockProvider)()),
+                    style: context.text.titleMedium!.copyWith(
+                      color: status.phase == SyncPhase.error ? tone : null,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: space.lg),
+            if (status.needsSignIn)
+              FilledButton.icon(
+                icon: const Icon(AppIcons.account),
+                label: Text(l10n.syncSignInAgain),
+                onPressed: () => connectFlow(context, ref),
+              )
+            else if (status.needsReplace)
+              FilledButton.icon(
+                icon: const Icon(AppIcons.cloud),
+                label: Text(l10n.syncUseCloudData),
+                onPressed: service.replaceWithRemote,
+              )
+            else
+              FilledButton.icon(
+                icon: const Icon(AppIcons.sync),
+                label: Text(l10n.syncNow),
+                onPressed: syncing ? null : service.sync,
+              ),
+          ],
+        ),
+        SizedBox(height: space.sm),
+        SwitchRow(
+          label: l10n.syncAuto,
+          detail: l10n.syncAutoHint,
+          value: status.autoSync,
+          onChanged: service.setAutoSync,
+        ),
+        LinkRow(
+          icon: AppIcons.switchAccount,
+          label: l10n.syncSwitchAccount,
+          onTap: () => connectFlow(context, ref, switching: true),
+        ),
+        LinkRow(
+          icon: AppIcons.signOut,
+          label: l10n.syncDisconnect,
+          onTap: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            await ref.read(accountProvider.notifier).disconnect();
+            _snack(messenger, l10n.syncDisconnected);
+          },
+        ),
       ],
     );
   }
 }
 
 /// Nome deste aparelho (editável) e o log de sync.
-class _DeviceRow extends ConsumerStatefulWidget {
-  const _DeviceRow();
+class _DeviceRows extends ConsumerStatefulWidget {
+  const _DeviceRows();
 
   @override
-  ConsumerState<_DeviceRow> createState() => _DeviceRowState();
+  ConsumerState<_DeviceRows> createState() => _DeviceRowsState();
 }
 
-class _DeviceRowState extends ConsumerState<_DeviceRow> {
+class _DeviceRowsState extends ConsumerState<_DeviceRows> {
   String? _name;
 
   @override
@@ -352,27 +394,24 @@ class _DeviceRowState extends ConsumerState<_DeviceRow> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        TextButton.icon(
-          icon: const Icon(AppIcons.device),
-          label: Text(_name ?? context.l10n.syncThisDevice),
-          onPressed: _rename,
+  Widget build(BuildContext context) => Column(
+    children: [
+      LinkRow(
+        icon: AppIcons.device,
+        label: context.l10n.syncDeviceName,
+        detail: _name,
+        onTap: _rename,
+      ),
+      LinkRow(
+        icon: AppIcons.info,
+        label: context.l10n.syncLog,
+        onTap: () => showDialog<void>(
+          context: context,
+          builder: (_) => const _SyncLogDialog(),
         ),
-        TextButton.icon(
-          icon: const Icon(AppIcons.history),
-          label: Text(context.l10n.syncLog),
-          onPressed: () => showDialog<void>(
-            context: context,
-            builder: (_) => const _SyncLogDialog(),
-          ),
-        ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
 }
 
 class _SyncLogDialog extends ConsumerWidget {
@@ -412,13 +451,4 @@ class _SyncLogDialog extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// "agora há pouco", "há 5 min", "há 2 h", "há 3 dias" no idioma do app.
-String _ago(AppLocalizations l10n, DateTime last, DateTime now) {
-  final d = now.difference(last);
-  if (d.inMinutes < 1) return l10n.syncAgoNow;
-  if (d.inHours < 1) return l10n.syncAgoMinutes(d.inMinutes);
-  if (d.inDays < 1) return l10n.syncAgoHours(d.inHours);
-  return l10n.syncAgoDays(d.inDays);
 }

@@ -244,12 +244,6 @@ abstract class AppLocalizations {
   /// **'Aparência'**
   String get settingsAppearance;
 
-  /// No description provided for @settingsTheme.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tema'**
-  String get settingsTheme;
-
   /// No description provided for @themeAutomatic.
   ///
   /// In pt, this message translates to:
@@ -346,12 +340,6 @@ abstract class AppLocalizations {
   /// **'Barra de navegação'**
   String get settingsNavBar;
 
-  /// No description provided for @navBarPreview.
-  ///
-  /// In pt, this message translates to:
-  /// **'Prévia'**
-  String get navBarPreview;
-
   /// No description provided for @navBarPreviewDetail.
   ///
   /// In pt, this message translates to:
@@ -369,12 +357,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Na barra'**
   String get navBarInBar;
-
-  /// No description provided for @navBarDragToOrder.
-  ///
-  /// In pt, this message translates to:
-  /// **'Arraste para ordenar'**
-  String get navBarDragToOrder;
 
   /// No description provided for @navBarInDrawer.
   ///
@@ -427,19 +409,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingsFocusMinutes.
   ///
   /// In pt, this message translates to:
-  /// **'Foco (min)'**
+  /// **'Foco'**
   String get settingsFocusMinutes;
 
   /// No description provided for @settingsShortBreakMinutes.
   ///
   /// In pt, this message translates to:
-  /// **'Pausa curta (min)'**
+  /// **'Pausa curta'**
   String get settingsShortBreakMinutes;
 
   /// No description provided for @settingsLongBreakMinutes.
   ///
   /// In pt, this message translates to:
-  /// **'Pausa longa (min)'**
+  /// **'Pausa longa'**
   String get settingsLongBreakMinutes;
 
   /// No description provided for @settingsLongBreakEvery.
@@ -453,12 +435,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count} focos'**
   String settingsLongBreakEveryDetail(int count);
-
-  /// No description provided for @settingsLongBreakEverySemantics.
-  ///
-  /// In pt, this message translates to:
-  /// **'Focos até a pausa longa'**
-  String get settingsLongBreakEverySemantics;
 
   /// No description provided for @settingsAutoStartBreaks.
   ///
@@ -496,16 +472,10 @@ abstract class AppLocalizations {
   /// **'Enquanto a tela do pomodoro estiver aberta'**
   String get settingsKeepScreenOnHint;
 
-  /// No description provided for @settingsTasks.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tarefas'**
-  String get settingsTasks;
-
   /// No description provided for @settingsAllDayReminder.
   ///
   /// In pt, this message translates to:
-  /// **'Lembrete de dia inteiro'**
+  /// **'Dia inteiro'**
   String get settingsAllDayReminder;
 
   /// No description provided for @settingsAllDayReminderHint.
@@ -513,12 +483,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Tarefas sem hora lembram às {hour}h (menos a antecedência escolhida)'**
   String settingsAllDayReminderHint(int hour);
-
-  /// No description provided for @settingsAllDayReminderSemantics.
-  ///
-  /// In pt, this message translates to:
-  /// **'Hora do lembrete de dia inteiro'**
-  String get settingsAllDayReminderSemantics;
 
   /// No description provided for @settingsBackup.
   ///
@@ -1507,20 +1471,8 @@ abstract class AppLocalizations {
   /// No description provided for @diagnosticsOpenSettings.
   ///
   /// In pt, this message translates to:
-  /// **'Abrir ajustes'**
+  /// **'Abrir'**
   String get diagnosticsOpenSettings;
-
-  /// No description provided for @diagnosticsStatusOk.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ativo'**
-  String get diagnosticsStatusOk;
-
-  /// No description provided for @diagnosticsStatusIssue.
-  ///
-  /// In pt, this message translates to:
-  /// **'Atenção'**
-  String get diagnosticsStatusIssue;
 
   /// No description provided for @diagnosticsSummaryOk.
   ///
@@ -1684,16 +1636,10 @@ abstract class AppLocalizations {
   /// **'Lembrete adiado para {when}.'**
   String snoozedUntil(String when);
 
-  /// No description provided for @settingsDailyReminders.
-  ///
-  /// In pt, this message translates to:
-  /// **'Avisos diários'**
-  String get settingsDailyReminders;
-
   /// No description provided for @settingsDailySummary.
   ///
   /// In pt, this message translates to:
-  /// **'Resumo diário de tarefas'**
+  /// **'Avisar todo dia'**
   String get settingsDailySummary;
 
   /// No description provided for @settingsDailySummaryHint.
@@ -1708,16 +1654,10 @@ abstract class AppLocalizations {
   /// **'Receba um resumo diário de tarefas pendentes'**
   String get settingsDailySummaryOffHint;
 
-  /// No description provided for @settingsDailySummaryHourSemantics.
-  ///
-  /// In pt, this message translates to:
-  /// **'Hora do resumo diário de tarefas'**
-  String get settingsDailySummaryHourSemantics;
-
   /// No description provided for @settingsHourLabel.
   ///
   /// In pt, this message translates to:
-  /// **'Horário (h)'**
+  /// **'Horário'**
   String get settingsHourLabel;
 
   /// No description provided for @fieldReminders.
@@ -1791,12 +1731,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Dados da nuvem carregados. Uma cópia dos anteriores foi guardada.'**
   String get syncCloudLoaded;
-
-  /// No description provided for @backupManual.
-  ///
-  /// In pt, this message translates to:
-  /// **'Backup manual'**
-  String get backupManual;
 
   /// No description provided for @backupRestoreCopy.
   ///
@@ -1947,12 +1881,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Nome deste aparelho'**
   String get syncDeviceName;
-
-  /// No description provided for @syncThisDevice.
-  ///
-  /// In pt, this message translates to:
-  /// **'Este aparelho'**
-  String get syncThisDevice;
 
   /// No description provided for @syncLog.
   ///
@@ -2452,12 +2380,6 @@ abstract class AppLocalizations {
   /// **'Editar tag'**
   String get tagEdit;
 
-  /// No description provided for @tagChangeColor.
-  ///
-  /// In pt, this message translates to:
-  /// **'Trocar cor'**
-  String get tagChangeColor;
-
   /// No description provided for @tagOptions.
   ///
   /// In pt, this message translates to:
@@ -2692,16 +2614,10 @@ abstract class AppLocalizations {
   /// **'Tarefa salva.'**
   String get shareSavedTask;
 
-  /// No description provided for @settingsDailyGoals.
-  ///
-  /// In pt, this message translates to:
-  /// **'Metas diárias'**
-  String get settingsDailyGoals;
-
   /// No description provided for @settingsDailyFocusGoal.
   ///
   /// In pt, this message translates to:
-  /// **'Meta de foco (min/dia)'**
+  /// **'Meta de foco por dia'**
   String get settingsDailyFocusGoal;
 
   /// No description provided for @settingsDailyGoalOff.
@@ -2974,24 +2890,6 @@ abstract class AppLocalizations {
   /// **'nos 6 meses anteriores'**
   String get statsPreviousHalfYear;
 
-  /// No description provided for @statsMoreThan.
-  ///
-  /// In pt, this message translates to:
-  /// **'{time} a mais que {period} até aqui'**
-  String statsMoreThan(String time, String period);
-
-  /// No description provided for @statsLessThan.
-  ///
-  /// In pt, this message translates to:
-  /// **'{time} a menos que {period} até aqui'**
-  String statsLessThan(String time, String period);
-
-  /// No description provided for @statsSameThan.
-  ///
-  /// In pt, this message translates to:
-  /// **'O mesmo que {period} até aqui'**
-  String statsSameThan(String period);
-
   /// No description provided for @statsGoalLine.
   ///
   /// In pt, this message translates to:
@@ -3189,6 +3087,293 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{when}, das {from} às {to}.'**
   String whenFromToSentence(String when, String from, String to);
+
+  /// No description provided for @settingsThemeAndColor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tema e cor'**
+  String get settingsThemeAndColor;
+
+  /// No description provided for @settingsMinutes.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} min'**
+  String settingsMinutes(int count);
+
+  /// No description provided for @settingsFocusSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tarefas e foco'**
+  String get settingsFocusSection;
+
+  /// No description provided for @settingsPomodoroSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'{focus} min de foco, {pause} de pausa'**
+  String settingsPomodoroSummary(int focus, int pause);
+
+  /// No description provided for @settingsReminders.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembretes'**
+  String get settingsReminders;
+
+  /// No description provided for @settingsRemindersSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia inteiro às {hour}h, resumo diário {summary}'**
+  String settingsRemindersSummary(int hour, String summary);
+
+  /// No description provided for @settingsSummaryAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'às {hour}h'**
+  String settingsSummaryAt(int hour);
+
+  /// No description provided for @settingsSummaryOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'desligado'**
+  String get settingsSummaryOff;
+
+  /// No description provided for @accountConnect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conectar conta'**
+  String get accountConnect;
+
+  /// No description provided for @accountConnectHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus dados só estão neste aparelho'**
+  String get accountConnectHint;
+
+  /// No description provided for @syncDeviceSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este aparelho'**
+  String get syncDeviceSection;
+
+  /// No description provided for @settingsBehavior.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comportamento'**
+  String get settingsBehavior;
+
+  /// No description provided for @insightTitleWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sua semana até aqui'**
+  String get insightTitleWeek;
+
+  /// No description provided for @insightTitleMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu mês até aqui'**
+  String get insightTitleMonth;
+
+  /// No description provided for @insightTitleHalfYear.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus últimos 6 meses'**
+  String get insightTitleHalfYear;
+
+  /// No description provided for @insightMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conte mais'**
+  String get insightMore;
+
+  /// No description provided for @insightWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'a semana'**
+  String get insightWeek;
+
+  /// No description provided for @insightMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'o mês'**
+  String get insightMonth;
+
+  /// No description provided for @insightFocusUpA.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você focou {total}, {diff} a mais que {period} até aqui.'**
+  String insightFocusUpA(String total, String diff, String period);
+
+  /// No description provided for @insightFocusUpB.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bom ritmo: {total} de foco, {diff} a mais que {period} até aqui.'**
+  String insightFocusUpB(String total, String diff, String period);
+
+  /// No description provided for @insightFocusDownA.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você focou {total}, {diff} a menos que {period} até aqui.'**
+  String insightFocusDownA(String total, String diff, String period);
+
+  /// No description provided for @insightFocusDownB.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um pouco mais leve: {total} de foco, {diff} a menos que {period} até aqui.'**
+  String insightFocusDownB(String total, String diff, String period);
+
+  /// No description provided for @insightFocusSame.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você focou {total}, praticamente o mesmo que {period} até aqui.'**
+  String insightFocusSame(String total, String period);
+
+  /// No description provided for @insightFocusOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você focou {total} até aqui.'**
+  String insightFocusOnly(String total);
+
+  /// No description provided for @insightDoneOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Você concluiu 1 tarefa.} other{Você concluiu {count} tarefas.}}'**
+  String insightDoneOnly(int count);
+
+  /// No description provided for @insightDoneUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Você concluiu 1 tarefa} other{Você concluiu {count} tarefas}}, {diff} a mais que {period} até aqui.'**
+  String insightDoneUp(int count, int diff, String period);
+
+  /// No description provided for @insightDoneDown.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Você concluiu 1 tarefa} other{Você concluiu {count} tarefas}}, {diff} a menos que {period} até aqui.'**
+  String insightDoneDown(int count, int diff, String period);
+
+  /// No description provided for @insightEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda tenho pouco para contar. Comece um foco ou conclua uma tarefa e eu mostro o que mudou.'**
+  String get insightEmpty;
+
+  /// No description provided for @insightLeadA.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem puxou foi {tag}, com {time}.'**
+  String insightLeadA(String tag, String time);
+
+  /// No description provided for @insightLeadB.
+  ///
+  /// In pt, this message translates to:
+  /// **'{tag} ficou na frente, com {time}.'**
+  String insightLeadB(String tag, String time);
+
+  /// No description provided for @insightLeadChanged.
+  ///
+  /// In pt, this message translates to:
+  /// **'{tag} passou {other} e agora lidera, com {time}.'**
+  String insightLeadChanged(String tag, String other, String time);
+
+  /// No description provided for @insightTagUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'{tag} ganhou {diff} a mais que {period}.'**
+  String insightTagUp(String tag, String diff, String period);
+
+  /// No description provided for @insightTagDown.
+  ///
+  /// In pt, this message translates to:
+  /// **'{tag} caiu de {before} para {time}. Que tal 30 min hoje?'**
+  String insightTagDown(String tag, String before, String time);
+
+  /// No description provided for @insightTagGone.
+  ///
+  /// In pt, this message translates to:
+  /// **'{tag} teve {before} {period} e nada até agora. Que tal 30 min hoje?'**
+  String insightTagGone(String tag, String before, String period);
+
+  /// No description provided for @insightProjection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nesse ritmo, {span} fecha em cerca de {time}, contra {before} {period}.'**
+  String insightProjection(
+    String span,
+    String time,
+    String before,
+    String period,
+  );
+
+  /// No description provided for @insightGoalLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faltam {time} para a meta de hoje.'**
+  String insightGoalLeft(String time);
+
+  /// No description provided for @insightGoalDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'A meta de hoje já está batida.'**
+  String get insightGoalDone;
+
+  /// No description provided for @insightEstimateOver.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas tarefas levam {percent}% a mais que o previsto. Vale prever um tempo maior.'**
+  String insightEstimateOver(int percent);
+
+  /// No description provided for @insightEstimateOverTag.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em {tag}, as tarefas levam {percent}% a mais que o previsto. Vale prever um tempo maior.'**
+  String insightEstimateOverTag(String tag, int percent);
+
+  /// No description provided for @insightEstimateUnder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas tarefas levam {percent}% a menos que o previsto. Dá para prever um tempo menor.'**
+  String insightEstimateUnder(int percent);
+
+  /// No description provided for @insightEstimateUnderTag.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em {tag}, as tarefas levam {percent}% a menos que o previsto. Dá para prever um tempo menor.'**
+  String insightEstimateUnderTag(String tag, int percent);
+
+  /// No description provided for @insightRoutinePerfect.
+  ///
+  /// In pt, this message translates to:
+  /// **'{task} está em dia: {count} de {count}.'**
+  String insightRoutinePerfect(String task, int count);
+
+  /// No description provided for @insightRoutineMissed.
+  ///
+  /// In pt, this message translates to:
+  /// **'{task} ficou para trás em {missed} de {total} dias.'**
+  String insightRoutineMissed(String task, int missed, int total);
+
+  /// No description provided for @insightRoutineWeekday.
+  ///
+  /// In pt, this message translates to:
+  /// **'O dia mais difícil de {task} é {weekday}.'**
+  String insightRoutineWeekday(String task, String weekday);
+
+  /// No description provided for @insightDayPart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu foco acontece mais {part, select, morning{de manhã} afternoon{à tarde} other{à noite}}: {percent}% do tempo.'**
+  String insightDayPart(String part, int percent);
+
+  /// No description provided for @insightOverdue.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 tarefa passou do prazo há mais de uma semana.} other{{count} tarefas passaram do prazo há mais de uma semana.}}'**
+  String insightOverdue(int count);
+
+  /// No description provided for @settingsSummarySection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resumo diário'**
+  String get settingsSummarySection;
 }
 
 class _AppLocalizationsDelegate

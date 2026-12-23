@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
+import 'package:my_cadence/shared/widgets/app_drawer.dart';
+import 'package:my_cadence/shared/widgets/form_controls.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -8,10 +9,7 @@ Future<void> openTrashFromDrawer(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Abrir menu de navegação'));
   await settle(tester);
   await tester.tap(
-    find.descendant(
-      of: find.byType(NavigationDrawer),
-      matching: find.text('Lixeira'),
-    ),
+    find.descendant(of: find.byType(AppDrawer), matching: find.text('Lixeira')),
   );
   await settle(tester);
 }
@@ -53,7 +51,7 @@ void main() {
 
     final taskTile = find.ancestor(
       of: find.text('Tarefa apagada'),
-      matching: find.byType(ListTile),
+      matching: find.byType(LinkRow),
     );
     await tester.tap(
       find.descendant(of: taskTile, matching: find.text('Restaurar')),

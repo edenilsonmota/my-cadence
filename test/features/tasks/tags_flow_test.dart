@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
+import 'package:my_cadence/shared/widgets/app_drawer.dart';
+import 'package:my_cadence/shared/widgets/form_controls.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -8,10 +10,7 @@ Future<void> openTagsFromDrawer(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Abrir menu de navegação'));
   await settle(tester);
   await tester.tap(
-    find.descendant(
-      of: find.byType(NavigationDrawer),
-      matching: find.text('Tags'),
-    ),
+    find.descendant(of: find.byType(AppDrawer), matching: find.text('Tags')),
   );
   await settle(tester);
 }
@@ -67,7 +66,7 @@ void main() {
       // Trocar a cor de "Projetos" para Laranja pelo menu de opções.
       final projetosTile = find.ancestor(
         of: find.text('Projetos'),
-        matching: find.byType(ListTile),
+        matching: find.byType(LinkRow),
       );
       await tester.tap(
         find.descendant(
@@ -76,9 +75,11 @@ void main() {
         ),
       );
       await settle(tester);
-      await tester.tap(find.text('Trocar cor'));
+      await tester.tap(find.text('Editar tag'));
       await settle(tester);
       await tester.tap(find.bySemanticsLabel('Laranja'));
+      await settle(tester);
+      await tester.tap(find.text('Salvar'));
       await settle(tester);
 
       final tagsAfterColor = (await tester.runAsync(

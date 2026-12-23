@@ -24,7 +24,6 @@
   "actionDecrease": "Disminuir",
   "actionIncrease": "Aumentar",
   "settingsAppearance": "Apariencia",
-  "settingsTheme": "Tema",
   "themeAutomatic": "Automático",
   "themeLight": "Claro",
   "themeDark": "Oscuro",
@@ -41,11 +40,9 @@
   "settingsLanguage": "Idioma",
   "languageAutomatic": "Automático (dispositivo)",
   "settingsNavBar": "Barra de navegación",
-  "navBarPreview": "Vista previa",
   "navBarPreviewDetail": "{count} de {max} pestañas",
   "navBarHelper": "La primera pestaña se abre con la app. Las pantallas fuera de la barra siguen en el menú lateral.",
   "navBarInBar": "En la barra",
-  "navBarDragToOrder": "Arrastra para ordenar",
   "navBarInDrawer": "En el menú lateral",
   "navBarInitialTab": "Pestaña inicial",
   "navBarInitialTabMin": "Pestaña inicial · mínimo {min} pestañas",
@@ -54,22 +51,19 @@
   "navBarRestoreDefault": "Restaurar predeterminado",
   "navBarDragSemantics": "Arrastrar {label}",
   "settingsPomodoro": "Pomodoro",
-  "settingsFocusMinutes": "Enfoque (min)",
-  "settingsShortBreakMinutes": "Pausa corta (min)",
-  "settingsLongBreakMinutes": "Pausa larga (min)",
+  "settingsFocusMinutes": "Enfoque",
+  "settingsShortBreakMinutes": "Pausa corta",
+  "settingsLongBreakMinutes": "Pausa larga",
   "settingsLongBreakEvery": "Pausa larga cada",
   "settingsLongBreakEveryDetail": "{count} enfoques",
-  "settingsLongBreakEverySemantics": "Enfoques hasta la pausa larga",
   "settingsAutoStartBreaks": "Iniciar pausas automáticamente",
   "settingsAutoStartBreaksHint": "Al terminar el enfoque, la pausa comienza sola",
   "settingsSoundOnEnd": "Sonido al terminar",
   "settingsVibrateOnEnd": "Vibrar al terminar",
   "settingsKeepScreenOn": "Mantener la pantalla encendida",
   "settingsKeepScreenOnHint": "Mientras la pantalla de pomodoro esté abierta",
-  "settingsTasks": "Tareas",
-  "settingsAllDayReminder": "Recordatorio de todo el día",
+  "settingsAllDayReminder": "Todo el día",
   "settingsAllDayReminderHint": "Tareas sin hora avisan a las {hour}:00 (menos la antelación elegida)",
-  "settingsAllDayReminderSemantics": "Hora del recordatorio de todo el día",
   "settingsBackup": "Respaldo",
   "settingsExportJson": "Exportar JSON",
   "settingsExportJsonHint": "Todos los datos en un archivo",
@@ -234,9 +228,7 @@
   "settingsAlarmDiagnosticsOk": "Todo listo para sonar",
   "settingsAlarmDiagnosticsIssues": "{count, plural, =1{1 ajuste recomendado} other{{count} ajustes recomendados}}",
   "diagnosticsRefresh": "Verificar de nuevo",
-  "diagnosticsOpenSettings": "Abrir ajustes",
-  "diagnosticsStatusOk": "Activo",
-  "diagnosticsStatusIssue": "Atención",
+  "diagnosticsOpenSettings": "Abrir",
   "diagnosticsSummaryOk": "Tu dispositivo está listo para entregar tus recordatorios y alarmas a tiempo.",
   "diagnosticsSummaryIssues": "Algunos ajustes de Android pueden bloquear o retrasar tus recordatorios.",
   "diagNotificationsTitle": "Notificaciones de la app",
@@ -264,12 +256,10 @@
   "snooze1Hour": "1 h",
   "snoozeTomorrowMorning": "Mañana temprano ({time})",
   "snoozedUntil": "Recordatorio pospuesto para {when}.",
-  "settingsDailyReminders": "Avisos diarios",
-  "settingsDailySummary": "Resumen diario de tareas",
+  "settingsDailySummary": "Avisar todos los días",
   "settingsDailySummaryHint": "Avisa sobre tareas de hoy y atrasadas a las {hour}:00",
   "settingsDailySummaryOffHint": "Recibe un resumen diario de tareas pendientes",
-  "settingsDailySummaryHourSemantics": "Hora del resumen diario de tareas",
-  "settingsHourLabel": "Hora (h)",
+  "settingsHourLabel": "Hora",
   "fieldReminders": "Recordatorios",
   "fieldNagIfOverdue": "Insistir si se atrasa",
   "nagHubDetail": "Cada {minutes} min (hasta {max}×)",
@@ -282,7 +272,6 @@
   "syncUseCloudOnly": "Usar solo los de la nube",
   "syncMerge": "Combinar",
   "syncCloudLoaded": "Datos de la nube cargados. Se guardó una copia de los anteriores.",
-  "backupManual": "Copia manual",
   "backupRestoreCopy": "Restaurar copia",
   "backupDailyCopyHint": "La app guarda una copia por día",
   "syncWithDrive": "Sincroniza con Google Drive",
@@ -308,7 +297,6 @@
   "syncDisconnect": "Desconectar",
   "syncDisconnected": "Desconectado. Los datos siguen en este dispositivo.",
   "syncDeviceName": "Nombre de este dispositivo",
-  "syncThisDevice": "Este dispositivo",
   "syncLog": "Registro de sync",
   "syncLogEmpty": "Aún no hay sincronizaciones.",
   "backupExported": "Copia exportada.",
@@ -392,7 +380,6 @@
   "weekReviewShort": "Semana",
   "navTags": "Etiquetas",
   "tagEdit": "Editar etiqueta",
-  "tagChangeColor": "Cambiar color",
   "tagOptions": "Opciones de la etiqueta",
   "tagDuplicateError": "Ya existe una etiqueta con ese nombre.",
   "tagsEmpty": "Aún no hay etiquetas creadas.",
@@ -432,8 +419,7 @@
   "routineMarkAsMissed": "Marcar como no completada",
   "shareReceiveTitle": "Guardar en Cadence",
   "shareSavedTask": "Tarea guardada.",
-  "settingsDailyGoals": "Metas diarias",
-  "settingsDailyFocusGoal": "Meta de enfoque (min/día)",
+  "settingsDailyFocusGoal": "Meta diaria de enfoque",
   "settingsDailyGoalOff": "Desactivada",
   "dailyGoalFocusToday": "Enfoque hoy",
   "countTags": "{count, plural, =1{1 etiqueta} other{{count} etiquetas}}",
@@ -562,36 +548,6 @@
   "statsPreviousWeek": "la semana pasada",
   "statsPreviousMonth": "el mes pasado",
   "statsPreviousHalfYear": "los 6 meses anteriores",
-  "statsMoreThan": "{time} más que {period} a esta altura",
-  "@statsMoreThan": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      },
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "statsLessThan": "{time} menos que {period} a esta altura",
-  "@statsLessThan": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      },
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "statsSameThan": "Lo mismo que {period} a esta altura",
-  "@statsSameThan": {
-    "placeholders": {
-      "period": {
-        "type": "String"
-      }
-    }
-  },
   "statsGoalLine": "La línea es tu meta de {goal} al día: cumplida en {done} de {days} días.",
   "@statsGoalLine": {
     "placeholders": {
@@ -745,5 +701,367 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingsThemeAndColor": "Tema y color",
+  "settingsMinutes": "{count} min",
+  "@settingsMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsFocusSection": "Tareas y enfoque",
+  "settingsPomodoroSummary": "{focus} min de enfoque, {pause} de pausa",
+  "@settingsPomodoroSummary": {
+    "placeholders": {
+      "focus": {
+        "type": "int"
+      },
+      "pause": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsReminders": "Recordatorios",
+  "settingsRemindersSummary": "Todo el día a las {hour} h, resumen diario {summary}",
+  "@settingsRemindersSummary": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSummaryAt": "a las {hour} h",
+  "@settingsSummaryAt": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSummaryOff": "desactivado",
+  "accountConnect": "Conectar cuenta",
+  "accountConnectHint": "Tus datos solo están en este dispositivo",
+  "syncDeviceSection": "Este dispositivo",
+  "settingsBehavior": "Comportamiento",
+  "insightTitleWeek": "Tu semana hasta ahora",
+  "insightTitleMonth": "Tu mes hasta ahora",
+  "insightTitleHalfYear": "Tus últimos 6 meses",
+  "insightMore": "Cuéntame más",
+  "insightWeek": "la semana",
+  "insightMonth": "el mes",
+  "insightFocusUpA": "Te enfocaste {total}, {diff} más que {period} hasta ahora.",
+  "@insightFocusUpA": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightFocusUpB": "Buen ritmo: {total} de enfoque, {diff} más que {period} hasta ahora.",
+  "@insightFocusUpB": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightFocusDownA": "Te enfocaste {total}, {diff} menos que {period} hasta ahora.",
+  "@insightFocusDownA": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightFocusDownB": "Un poco más ligero: {total} de enfoque, {diff} menos que {period} hasta ahora.",
+  "@insightFocusDownB": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightFocusSame": "Te enfocaste {total}, casi lo mismo que {period} hasta ahora.",
+  "@insightFocusSame": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightFocusOnly": "Te enfocaste {total} hasta ahora.",
+  "@insightFocusOnly": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "insightDoneOnly": "{count, plural, =1{Completaste 1 tarea.} other{Completaste {count} tareas.}}",
+  "@insightDoneOnly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightDoneUp": "{count, plural, =1{Completaste 1 tarea} other{Completaste {count} tareas}}, {diff} más que {period} hasta ahora.",
+  "@insightDoneUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "diff": {
+        "type": "int"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightDoneDown": "{count, plural, =1{Completaste 1 tarea} other{Completaste {count} tareas}}, {diff} menos que {period} hasta ahora.",
+  "@insightDoneDown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "diff": {
+        "type": "int"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightEmpty": "Todavía tengo poco que contar. Empieza un enfoque o completa una tarea y te muestro qué cambió.",
+  "insightLeadA": "Lo que más tiempo llevó fue {tag}: {time}.",
+  "@insightLeadA": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightLeadB": "{tag} quedó en primer lugar, con {time}.",
+  "@insightLeadB": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightLeadChanged": "{tag} superó a {other} y ahora lidera, con {time}.",
+  "@insightLeadChanged": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightTagUp": "{tag} recibió {diff} más que {period}.",
+  "@insightTagUp": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "diff": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightTagDown": "{tag} bajó de {before} a {time}. ¿Qué tal 30 min hoy?",
+  "@insightTagDown": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightTagGone": "{tag} tuvo {before} {period} y nada por ahora. ¿Qué tal 30 min hoy?",
+  "@insightTagGone": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightProjection": "A este ritmo, {span} cerrará en unas {time}, frente a {before} {period}.",
+  "@insightProjection": {
+    "placeholders": {
+      "span": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "insightGoalLeft": "Faltan {time} para la meta de hoy.",
+  "@insightGoalLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "insightGoalDone": "La meta de hoy ya está cumplida.",
+  "insightEstimateOver": "Tus tareas llevan un {percent}% más de lo previsto. Conviene prever más tiempo.",
+  "@insightEstimateOver": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "insightEstimateOverTag": "En {tag}, las tareas llevan un {percent}% más de lo previsto. Conviene prever más tiempo.",
+  "@insightEstimateOverTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "insightEstimateUnder": "Tus tareas llevan un {percent}% menos de lo previsto. Puedes prever menos tiempo.",
+  "@insightEstimateUnder": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "insightEstimateUnderTag": "En {tag}, las tareas llevan un {percent}% menos de lo previsto. Puedes prever menos tiempo.",
+  "@insightEstimateUnderTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "insightRoutinePerfect": "{task} está al día: {count} de {count}.",
+  "@insightRoutinePerfect": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insightRoutineMissed": "{task} quedó pendiente en {missed} de {total} días.",
+  "@insightRoutineMissed": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      },
+      "missed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "insightRoutineWeekday": "El día más difícil de {task} es {weekday}.",
+  "@insightRoutineWeekday": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "insightDayPart": "Tu enfoque ocurre más {part, select, morning{por la mañana} afternoon{por la tarde} other{por la noche}}: {percent}% del tiempo.",
+  "@insightDayPart": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "insightOverdue": "{count, plural, =1{1 tarea venció hace más de una semana.} other{{count} tareas vencieron hace más de una semana.}}",
+  "@insightOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSummarySection": "Resumen diario"
 }

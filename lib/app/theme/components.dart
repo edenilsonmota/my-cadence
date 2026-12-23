@@ -41,11 +41,12 @@ ThemeData applyComponentThemes(ThemeData base) {
       iconTheme: IconThemeData(color: c.onSurface, size: 22),
       actionsIconTheme: IconThemeData(color: c.onSurfaceVariant, size: 22),
     ),
-    navigationDrawerTheme: NavigationDrawerThemeData(
+    drawerTheme: DrawerThemeData(
+      elevation: 0,
       backgroundColor: c.surfaceContainerLow,
-      indicatorColor: c.secondaryContainer,
-      indicatorShape: RoundedRectangleBorder(borderRadius: r.pillAll),
-      labelTextStyle: WidgetStatePropertyAll(t.labelLarge),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.horizontal(right: Radius.circular(r.sheet)),
+      ),
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,

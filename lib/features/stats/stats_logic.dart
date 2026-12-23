@@ -233,16 +233,3 @@ List<RoutineRow> routineRows(
   }
   return rows;
 }
-
-// ─── Variação ────────────────────────────────────────────────────────────────
-
-/// Variação de tempo entre o período atual e o anterior: "+15 min", "−1 h 05
-/// min" ou "igual". `up` é `null` quando não mudou.
-({String text, bool? up}) durationDelta(Duration current, Duration previous) {
-  final diff = current - previous;
-  if (diff.inMinutes == 0) return (text: 'igual', up: null);
-  final abs = diff.abs();
-  final h = abs.inHours, m = abs.inMinutes % 60;
-  final value = h == 0 ? '$m min' : '$h h ${m.toString().padLeft(2, '0')} min';
-  return (text: '${diff.isNegative ? '−' : '+'}$value', up: !diff.isNegative);
-}

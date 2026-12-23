@@ -209,19 +209,4 @@ void main() {
       for (var i = 26; i < 30; i++) d(i): RoutineDay.porVir,
     });
   });
-
-  test('variação em relação ao período anterior', () {
-    expect(
-      durationDelta(const Duration(minutes: 50), const Duration(minutes: 35)),
-      (text: '+15 min', up: true),
-    );
-    expect(durationDelta(Duration.zero, const Duration(minutes: 65)), (
-      text: '−1 h 05 min',
-      up: false,
-    ));
-    expect(
-      durationDelta(const Duration(minutes: 5), const Duration(minutes: 5)),
-      (text: 'igual', up: null),
-    );
-  });
 }

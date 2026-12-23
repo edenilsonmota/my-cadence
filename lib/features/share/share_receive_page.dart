@@ -6,6 +6,7 @@ import '../../app/l10n/l10n.dart';
 import '../../app/router.dart';
 import '../../app/theme/app_theme.dart';
 import '../../data/providers.dart';
+import '../../shared/widgets/tab_scaffold.dart';
 import '../tasks/task_draft.dart';
 import '../tasks/task_providers.dart';
 import 'share_payload.dart';
@@ -75,7 +76,7 @@ class _ShareReceivePageState extends ConsumerState<ShareReceivePage> {
     final space = context.space;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.shareReceiveTitle)),
+      appBar: TabAppBar(title: l10n.shareReceiveTitle),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           space.page,

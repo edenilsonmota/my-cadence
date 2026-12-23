@@ -8,7 +8,6 @@ import '../../app/shell.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/dates.dart';
 import '../../data/db/database.dart';
-import '../../shared/widgets/app_drawer.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/section_header.dart';
@@ -114,7 +113,6 @@ class _TasksPageState extends ConsumerState<TasksPage> {
           ),
         ],
       ),
-      drawer: isTab ? const AppDrawer() : null,
       floatingActionButton: isTab
           ? null
           : FloatingActionButton(

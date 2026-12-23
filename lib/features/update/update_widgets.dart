@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/l10n/l10n.dart';
 import '../../app/theme/app_theme.dart';
+import '../../shared/widgets/form_controls.dart';
 import 'update_providers.dart';
 
 /// Linhas de "Atualizações" em Ajustes: versão instalada e verificação.
@@ -24,15 +25,15 @@ class UpdateTiles extends ConsumerWidget {
     };
     return Column(
       children: [
-        ListTile(
-          leading: const Icon(AppIcons.sync),
-          title: Text(l10n.updateVersion(version ?? '…')),
-          subtitle: Text(status),
+        LinkRow(
+          icon: AppIcons.sync,
+          label: l10n.updateVersion(version ?? '…'),
+          detail: status,
           onTap: update.phase == UpdatePhase.checking
               ? null
               : () => ref.read(updateProvider.notifier).check(),
           trailing: release == null
-              ? null
+              ? const SizedBox.shrink()
               : FilledButton.tonal(
                   onPressed: () => openRelease(ref),
                   child: Text(l10n.actionDownload),
@@ -40,19 +41,14 @@ class UpdateTiles extends ConsumerWidget {
         ),
         if (release?.notes case final notes?)
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              context.space.lg,
-              0,
-              context.space.lg,
-              context.space.md,
-            ),
+            padding: EdgeInsets.symmetric(vertical: context.space.md),
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
                 notes,
                 maxLines: 8,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall,
+                style: context.text.bodyMedium,
               ),
             ),
           ),

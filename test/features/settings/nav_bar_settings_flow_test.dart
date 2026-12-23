@@ -5,7 +5,9 @@ import 'package:my_cadence/app/theme/app_theme.dart';
 import 'package:my_cadence/data/db/enums.dart';
 import 'package:my_cadence/data/repositories/pomodoro_repository.dart';
 import 'package:my_cadence/data/repositories/settings_repository.dart';
+import 'package:my_cadence/shared/widgets/app_drawer.dart';
 import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
+import 'package:my_cadence/shared/widgets/form_controls.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -27,7 +29,7 @@ Future<void> openNavBarSettings(WidgetTester tester) async {
 }
 
 Finder switchOf(String label) => find.descendant(
-  of: find.widgetWithText(ListTile, label),
+  of: find.widgetWithText(RowFrame, label),
   matching: find.byType(Switch),
 );
 
@@ -39,12 +41,12 @@ void main() {
       await openNavBarSettings(tester);
 
       expect(appBarTitle('Barra de navegação'), findsOneWidget);
-      expect(find.text('Prévia · 4 de 4 abas'), findsOneWidget);
+      expect(find.text('Na barra · 4 de 4 abas'), findsOneWidget);
 
       // Desliga Hoje: cai para o mínimo (3).
       await tester.tap(switchOf('Hoje'));
       await settle(tester);
-      expect(find.text('Prévia · 3 de 4 abas'), findsOneWidget);
+      expect(find.text('Na barra · 3 de 4 abas'), findsOneWidget);
       expect(find.text('Aba inicial · mínimo de 3 abas'), findsOneWidget);
       expect(find.text('Mínimo de 3 abas na barra'), findsNWidgets(2));
       expect(tester.widget<Switch>(switchOf('Tarefas')).onChanged, isNull);
@@ -79,14 +81,14 @@ void main() {
 
     // Arrasta "Tarefas" (posição 1) para cima de "Hoje" (posição 0).
     final handle = find.descendant(
-      of: find.widgetWithText(ListTile, 'Tarefas'),
+      of: find.widgetWithText(RowFrame, 'Tarefas'),
       matching: find.byIcon(AppIcons.dragHandle),
     );
     await tester.ensureVisible(handle);
     await settle(tester);
     final handleCenter = tester.getCenter(handle);
     final todayTop = tester
-        .getTopLeft(find.widgetWithText(ListTile, 'Hoje'))
+        .getTopLeft(find.widgetWithText(RowFrame, 'Hoje'))
         .dy;
     final gesture = await tester.startGesture(handleCenter);
     await tester.pump();
@@ -135,26 +137,20 @@ void main() {
     await settle(tester);
     for (final label in ['Hoje', 'Agenda', 'Ajustes']) {
       expect(
-        find.descendant(
-          of: find.byType(NavigationDrawer),
-          matching: find.text(label),
-        ),
+        find.descendant(of: find.byType(AppDrawer), matching: find.text(label)),
         findsOneWidget,
       );
     }
     expect(
       find.descendant(
-        of: find.byType(NavigationDrawer),
+        of: find.byType(AppDrawer),
         matching: find.text('Pomodoro'),
       ),
       findsNothing,
     );
 
     await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationDrawer),
-        matching: find.text('Hoje'),
-      ),
+      find.descendant(of: find.byType(AppDrawer), matching: find.text('Hoje')),
     );
     await settle(tester);
     expect(appBarTitle('Segunda'), findsOneWidget);

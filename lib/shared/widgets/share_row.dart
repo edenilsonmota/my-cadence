@@ -24,7 +24,7 @@ class ShareRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: context.space.xs),
+      padding: EdgeInsets.symmetric(vertical: context.space.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -35,17 +35,19 @@ class ShareRow extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium,
+                  style: theme.textTheme.bodyLarge,
                 ),
               ),
               SizedBox(width: context.space.sm),
-              Text(value, style: theme.textTheme.labelLarge!.tabular),
+              Text(value, style: theme.textTheme.titleMedium!.tabular),
             ],
           ),
           SizedBox(height: context.space.xs),
           LinearProgressIndicator(
             value: fraction.clamp(0, 1).toDouble(),
-            minHeight: 6,
+            minHeight: 14,
+            borderRadius: context.radius.xsAll,
+            backgroundColor: context.colors.surfaceContainerHigh,
             color: color,
           ),
         ],

@@ -6,11 +6,11 @@ import '../../app/l10n/l10n.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/dates.dart';
 import '../../data/providers.dart';
-import '../../shared/widgets/number_stepper.dart';
+import '../../shared/widgets/form_controls.dart';
 import '../tasks/hub/hub_stats.dart' show formatDuration;
 
 /// Durações prontas (minutos) para registrar com um toque.
-const manualTimePresets = [15, 30, 45, 60, 90, 120];
+const manualTimePresets = [15, 30, 60, 120];
 
 /// Início sugerido: hoje, terminando agora; em outro dia, às 9h.
 DateTime suggestedManualStart({
@@ -124,78 +124,57 @@ class _ManualTimeSheetState extends ConsumerState<_ManualTimeSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.manualTimeTitle, style: context.text.titleMedium),
+            Text(l10n.manualTimeTitle, style: context.text.headlineSmall),
             SizedBox(height: space.xs),
             Text(
               l10n.manualTimeHint,
-              style: context.text.bodySmall!.copyWith(
+              style: context.text.bodyMedium!.copyWith(
                 color: context.colors.onSurfaceVariant,
               ),
             ),
-            SizedBox(height: space.md),
-            Wrap(
-              spacing: space.sm,
-              runSpacing: space.xs,
-              children: [
+            SizedBox(height: space.lg),
+            SegmentRow<int>(
+              options: [
                 for (final m in manualTimePresets)
-                  ChoiceChip(
-                    label: Text(formatDuration(Duration(minutes: m))),
-                    selected: total == m,
-                    onSelected: (_) => setState(() {
-                      _hours = m ~/ 60;
-                      _minutes = m % 60;
-                    }),
-                  ),
+                  (m, formatDuration(Duration(minutes: m))),
               ],
-            ),
-            SizedBox(height: space.md),
-            Row(
-              children: [
-                Expanded(child: Text(l10n.manualTimeHours)),
-                NumberStepper(
-                  value: _hours,
-                  min: 0,
-                  max: 23,
-                  onChanged: (v) => setState(() => _hours = v),
-                  semanticLabel: l10n.manualTimeHours,
-                ),
-              ],
+              selected: total,
+              onSelected: (m) => setState(() {
+                _hours = m ~/ 60;
+                _minutes = m % 60;
+              }),
             ),
             SizedBox(height: space.sm),
-            Row(
-              children: [
-                Expanded(child: Text(l10n.manualTimeMinutes)),
-                NumberStepper(
-                  value: _minutes,
-                  min: 0,
-                  max: 59,
-                  onChanged: (v) => setState(() => _minutes = v),
-                  semanticLabel: l10n.manualTimeMinutes,
-                ),
-              ],
+            StepperRow.number(
+              label: l10n.manualTimeHours,
+              value: _hours,
+              min: 0,
+              max: 23,
+              format: (v) => '$v',
+              onChanged: (v) => setState(() => _hours = v),
             ),
-            SizedBox(height: space.md),
-            Wrap(
-              spacing: space.sm,
-              runSpacing: space.xs,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                OutlinedButton.icon(
-                  icon: const Icon(AppIcons.date, size: AppIconSize.meta),
-                  label: Text(
-                    '${l10n.manualTimeDay}: '
-                    '${formatRelative(_day, now, lang: lang)}',
-                  ),
-                  onPressed: _pickDay,
-                ),
-                OutlinedButton.icon(
-                  icon: const Icon(AppIcons.time, size: AppIconSize.meta),
-                  label: Text(
-                    '${l10n.manualTimeStart} ${formatTime(_startAt)}',
-                  ),
-                  onPressed: _pickStart,
-                ),
-              ],
+            StepperRow.number(
+              label: l10n.manualTimeMinutes,
+              value: _minutes,
+              min: 0,
+              max: 59,
+              step: 5,
+              format: (v) => '$v',
+              onChanged: (v) => setState(() => _minutes = v),
+            ),
+            FieldValueRow(
+              icon: AppIcons.date,
+              label: l10n.manualTimeDay,
+              value: formatRelative(_day, now, lang: lang),
+              active: true,
+              onTap: _pickDay,
+            ),
+            FieldValueRow(
+              icon: AppIcons.time,
+              label: l10n.manualTimeStart,
+              value: formatTime(_startAt),
+              active: true,
+              onTap: _pickStart,
             ),
             SizedBox(height: space.lg),
             FilledButton(

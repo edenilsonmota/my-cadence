@@ -71,6 +71,7 @@ abstract final class AppIcons {
   static const tag = _I.tag;
   static const color = _I.palette;
   static const error = _I.circleAlert;
+  static const insight = _I.sparkles;
   static const streak = _I.flame;
   static const radioOff = _I.circle;
   static const radioOn = _I.circleDot;

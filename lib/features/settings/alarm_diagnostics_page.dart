@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/l10n/l10n.dart';
 import '../../app/theme/app_theme.dart';
+import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/skeleton.dart';
+import '../../shared/widgets/tab_scaffold.dart';
 import '../tasks/alarm_diagnostics.dart';
 import '../tasks/alarms.dart';
 
@@ -45,8 +47,8 @@ class _AlarmDiagnosticsPageState extends ConsumerState<AlarmDiagnosticsPage> {
     final l10n = context.l10n;
     final diagnostics = ref.watch(alarmDiagnosticsProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.settingsAlarmDiagnostics),
+      appBar: TabAppBar(
+        title: l10n.settingsAlarmDiagnostics,
         actions: [
           IconButton(
             tooltip: l10n.diagnosticsRefresh,
@@ -92,7 +94,7 @@ class _DiagnosticsBody extends StatelessWidget {
           padding: EdgeInsets.all(space.lg),
           decoration: BoxDecoration(
             color: summaryTone.tint,
-            borderRadius: context.radius.lgAll,
+            borderRadius: context.radius.xlAll,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,7 +114,7 @@ class _DiagnosticsBody extends StatelessWidget {
                               diagnostics.issueCount,
                             )
                           : l10n.settingsAlarmDiagnosticsOk,
-                      style: context.text.titleSmall!.copyWith(
+                      style: context.text.titleMedium!.copyWith(
                         color: summaryTone.onTint,
                       ),
                     ),
@@ -121,7 +123,7 @@ class _DiagnosticsBody extends StatelessWidget {
                       diagnostics.hasAnyIssue
                           ? l10n.diagnosticsSummaryIssues
                           : l10n.diagnosticsSummaryOk,
-                      style: context.text.bodySmall!.copyWith(
+                      style: context.text.bodyMedium!.copyWith(
                         color: summaryTone.onTint,
                       ),
                     ),
@@ -200,65 +202,21 @@ class _DiagnosticTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final palette = context.palette;
-    final space = context.space;
-    final tone = ok ? palette.success : palette.warning;
-
-    return Card.outlined(
-      margin: EdgeInsets.only(bottom: space.md),
-      child: Padding(
-        padding: EdgeInsets.all(space.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  ok ? AppIcons.done : AppIcons.error,
-                  size: AppIconSize.standard,
-                  color: tone.strong,
-                ),
-                SizedBox(width: space.sm),
-                Expanded(child: Text(title, style: context.text.titleSmall)),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: space.sm,
-                    vertical: space.xxs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: tone.tint,
-                    borderRadius: context.radius.smAll,
-                  ),
-                  child: Text(
-                    ok ? l10n.diagnosticsStatusOk : l10n.diagnosticsStatusIssue,
-                    style: context.text.labelSmall!.copyWith(
-                      color: tone.onTint,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: space.xs),
-            Text(
-              subtitle,
-              style: context.text.bodySmall!.copyWith(
-                color: context.colors.onSurfaceVariant,
+    return LinkRow(
+      icon: ok ? AppIcons.done : AppIcons.error,
+      iconColor: ok ? palette.success.strong : palette.warning.strong,
+      label: title,
+      detail: subtitle,
+      trailing: ok
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: EdgeInsets.only(left: context.space.md),
+              child: FilledButton.tonal(
+                onPressed: onOpen,
+                child: Text(context.l10n.diagnosticsOpenSettings),
               ),
             ),
-            if (!ok) ...[
-              SizedBox(height: space.sm),
-              Align(
-                alignment: Alignment.centerRight,
-                child: FilledButton.tonal(
-                  onPressed: onOpen,
-                  child: Text(l10n.diagnosticsOpenSettings),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
     );
   }
 }

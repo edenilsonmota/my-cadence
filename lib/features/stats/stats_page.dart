@@ -2,21 +2,26 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/clock.dart';
 import '../../app/l10n/l10n.dart';
 import '../../app/nav_tabs.dart';
 import '../../app/nav_tabs_providers.dart';
+import '../../app/router.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/dates.dart';
 import '../../data/db/database.dart';
 import '../../shared/widgets/bar_chart.dart';
 import '../../shared/widgets/form_controls.dart';
+import '../../shared/widgets/insight_card.dart';
 import '../../shared/widgets/tab_scaffold.dart';
 import '../tasks/hub/hub_stats.dart' show formatDuration;
 import '../tasks/task_providers.dart';
 import 'daily_goals.dart';
 import 'daily_goals_providers.dart';
+import 'insight_text.dart';
+import 'insights.dart';
 import 'stats_logic.dart';
 import 'stats_providers.dart';
 
@@ -49,6 +54,7 @@ class StatsPage extends ConsumerWidget {
             onSelected: ref.read(statsPeriodProvider.notifier).set,
           ),
           SizedBox(height: space.xl),
+          _Insights(period: period, key: ValueKey((period, 'insights'))),
           // Outro período = outras barras: a escolhida não vale mais.
           _Focus(period: period, key: ValueKey(period)),
           const _WhereTime(),
@@ -100,6 +106,104 @@ class _Note extends StatelessWidget {
   );
 }
 
+// ─── O que mudou ─────────────────────────────────────────────────────────────
+
+/// O card que comenta o período (regras de `insights.dart`, no aparelho).
+class _Insights extends ConsumerStatefulWidget {
+  const _Insights({required this.period, super.key});
+
+  final StatsPeriod period;
+
+  @override
+  ConsumerState<_Insights> createState() => _InsightsState();
+}
+
+class _InsightsState extends ConsumerState<_Insights> {
+  int _page = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final period = widget.period;
+    final sessions = ref.watch(statsSessionsProvider).value;
+    final completions = ref.watch(statsCompletionsProvider).value;
+    final tasks = ref.watch(allTasksProvider).value;
+    final tags = ref.watch(tagsProvider).value;
+    final links = ref.watch(tagIdsByTaskProvider).value;
+    // Sem tudo carregado, as frases mudariam enquanto a pessoa lê.
+    if (sessions == null ||
+        completions == null ||
+        tasks == null ||
+        tags == null ||
+        links == null) {
+      return const SizedBox.shrink();
+    }
+    final names = {for (final t in tags) t.id: t.name};
+    final today = ref.watch(todayProvider);
+    final pages = insightPages(
+      buildInsights(
+        period: period,
+        today: today,
+        now: ref.watch(clockProvider)(),
+        tasks: tasks,
+        sessions: sessions,
+        completions: completions,
+        tagsOf: links,
+        tagIds: names.keys.toSet(),
+        goalMinutes: ref.watch(dailyGoalsProvider).value?.focusMinutes ?? 0,
+      ),
+      today,
+    );
+    final page = pages.isEmpty
+        ? const <Insight>[]
+        : pages[_page % pages.length];
+    // Com um foco em andamento, não há o que iniciar.
+    final running = sessions.any((s) => s.endedAt == null);
+    final action = page
+        .map((x) => x.action)
+        .nonNulls
+        .where((a) => a != InsightAction.focus || !running)
+        .firstOrNull;
+    return Padding(
+      padding: EdgeInsets.only(bottom: context.space.xl),
+      child: InsightCard(
+        title: switch (period) {
+          StatsPeriod.semana => l10n.insightTitleWeek,
+          StatsPeriod.mes => l10n.insightTitleMonth,
+          StatsPeriod.semestre => l10n.insightTitleHalfYear,
+        },
+        lines: page.isEmpty
+            ? [l10n.insightEmpty]
+            : [
+                for (final x in page)
+                  insightText(
+                    x,
+                    l10n: l10n,
+                    lang: context.lang,
+                    period: period,
+                    today: today,
+                    tagName: (id) => names[id]!,
+                  ),
+              ],
+        actionLabel: switch (action) {
+          InsightAction.focus => l10n.statsStartFocus,
+          InsightAction.reschedule => l10n.rescheduleAction,
+          null => null,
+        },
+        onAction: () => switch (action!) {
+          InsightAction.focus => openNavTab(
+            context,
+            ref.read(navTabsProvider),
+            NavTab.pomodoro,
+          ),
+          InsightAction.reschedule => context.push(Routes.weekReview),
+        },
+        onMore: pages.length < 2 ? null : () => setState(() => _page++),
+      ),
+    );
+  }
+}
+
 // ─── Foco ────────────────────────────────────────────────────────────────────
 
 class _Focus extends ConsumerStatefulWidget {
@@ -133,18 +237,6 @@ class _FocusState extends ConsumerState<_Focus> {
       for (final b in bars) focusBetween(sessions, b.from, b.to, now),
     ];
     final total = focusBetween(sessions, range.from, range.to, now);
-    final before = previousRange(period, today, now);
-    final delta = durationDelta(
-      total,
-      focusBetween(sessions, before.from, before.to, now),
-    );
-    final vs = switch (period) {
-      StatsPeriod.semana => l10n.statsPreviousWeek,
-      StatsPeriod.mes => l10n.statsPreviousMonth,
-      StatsPeriod.semestre => l10n.statsPreviousHalfYear,
-    };
-    // "+15 min" → "15 min": o sinal vira "a mais" ou "a menos".
-    final amount = delta.up == null ? '' : delta.text.substring(1);
 
     String barLabel(StatsRange b) => switch (period) {
       StatsPeriod.semana => weekdaysShortFor(lang)[b.from.weekday - 1],
@@ -188,17 +280,6 @@ class _FocusState extends ConsumerState<_Focus> {
           child: Text(
             formatDuration(selected != null ? totals[selected] : total),
             style: context.type.hero,
-          ),
-        ),
-        SizedBox(height: space.xs),
-        Text(
-          switch (delta.up) {
-            true => l10n.statsMoreThan(amount, vs),
-            false => l10n.statsLessThan(amount, vs),
-            null => l10n.statsSameThan(vs),
-          },
-          style: context.text.titleSmall!.copyWith(
-            color: delta.up ?? false ? colors.primary : colors.onSurfaceVariant,
           ),
         ),
         SizedBox(height: space.xl),

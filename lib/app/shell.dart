@@ -6,6 +6,7 @@ import '../features/calendar/calendar_providers.dart';
 import '../features/pomodoro/pomodoro_mini_player.dart';
 import '../features/tasks/task_providers.dart';
 import '../features/update/update_widgets.dart';
+import '../shared/widgets/app_drawer.dart';
 import '../shared/widgets/cadence_navigation_bar.dart';
 import 'nav_tabs.dart';
 import 'nav_tabs_providers.dart';
@@ -39,6 +40,10 @@ class AppShell extends ConsumerStatefulWidget {
   /// Aba atualmente visível no shell, ou `null` fora do shell.
   static NavTab? activeTabOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ShellScope>()?.activeTab;
+
+  /// Abre o menu lateral. Ele é do shell, e não da aba, para cobrir a barra.
+  static void openDrawer(BuildContext context) =>
+      context.findRootAncestorStateOfType<ScaffoldState>()?.openDrawer();
 
   @override
   ConsumerState<AppShell> createState() => _AppShellState();
@@ -85,6 +90,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
 
     return Scaffold(
+      drawer: const AppDrawer(),
       body: _ShellScope(
         activeTab: activeTab,
         child: UpdateWatcher(child: widget.navigationShell),

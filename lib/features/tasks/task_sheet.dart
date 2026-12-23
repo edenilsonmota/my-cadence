@@ -27,7 +27,7 @@ import 'task_draft_text.dart';
 import 'task_labels.dart';
 import 'task_providers.dart';
 import 'templates.dart';
-import 'widgets/tag_form_dialog.dart';
+import 'widgets/tag_sheet.dart';
 
 /// A folha de tarefa como página do roteador: sobe por cima da tela atual e
 /// funciona também pelos links (widgets, compartilhar).
@@ -972,7 +972,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
     // Lido antes do diálogo: ver CLAUDE.md.
     final repo = ref.read(tasksRepositoryProvider);
     final existing = ref.read(tagsProvider).value ?? const <Tag>[];
-    final created = await showTagFormDialog(
+    final created = await showTagSheet(
       context,
       existingNames: [for (final t in existing) t.name],
     );

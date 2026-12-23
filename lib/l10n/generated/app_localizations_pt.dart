@@ -82,9 +82,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsAppearance => 'Aparência';
 
   @override
-  String get settingsTheme => 'Tema';
-
-  @override
   String get themeAutomatic => 'Automático';
 
   @override
@@ -135,9 +132,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsNavBar => 'Barra de navegação';
 
   @override
-  String get navBarPreview => 'Prévia';
-
-  @override
   String navBarPreviewDetail(int count, int max) {
     return '$count de $max abas';
   }
@@ -148,9 +142,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get navBarInBar => 'Na barra';
-
-  @override
-  String get navBarDragToOrder => 'Arraste para ordenar';
 
   @override
   String get navBarInDrawer => 'No menu lateral';
@@ -183,13 +174,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsPomodoro => 'Pomodoro';
 
   @override
-  String get settingsFocusMinutes => 'Foco (min)';
+  String get settingsFocusMinutes => 'Foco';
 
   @override
-  String get settingsShortBreakMinutes => 'Pausa curta (min)';
+  String get settingsShortBreakMinutes => 'Pausa curta';
 
   @override
-  String get settingsLongBreakMinutes => 'Pausa longa (min)';
+  String get settingsLongBreakMinutes => 'Pausa longa';
 
   @override
   String get settingsLongBreakEvery => 'Pausa longa a cada';
@@ -198,9 +189,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String settingsLongBreakEveryDetail(int count) {
     return '$count focos';
   }
-
-  @override
-  String get settingsLongBreakEverySemantics => 'Focos até a pausa longa';
 
   @override
   String get settingsAutoStartBreaks => 'Iniciar pausas sozinho';
@@ -223,19 +211,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Enquanto a tela do pomodoro estiver aberta';
 
   @override
-  String get settingsTasks => 'Tarefas';
-
-  @override
-  String get settingsAllDayReminder => 'Lembrete de dia inteiro';
+  String get settingsAllDayReminder => 'Dia inteiro';
 
   @override
   String settingsAllDayReminderHint(int hour) {
     return 'Tarefas sem hora lembram às ${hour}h (menos a antecedência escolhida)';
   }
-
-  @override
-  String get settingsAllDayReminderSemantics =>
-      'Hora do lembrete de dia inteiro';
 
   @override
   String get settingsBackup => 'Backup';
@@ -780,13 +761,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diagnosticsRefresh => 'Verificar novamente';
 
   @override
-  String get diagnosticsOpenSettings => 'Abrir ajustes';
-
-  @override
-  String get diagnosticsStatusOk => 'Ativo';
-
-  @override
-  String get diagnosticsStatusIssue => 'Atenção';
+  String get diagnosticsOpenSettings => 'Abrir';
 
   @override
   String get diagnosticsSummaryOk =>
@@ -883,10 +858,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get settingsDailyReminders => 'Avisos diários';
-
-  @override
-  String get settingsDailySummary => 'Resumo diário de tarefas';
+  String get settingsDailySummary => 'Avisar todo dia';
 
   @override
   String settingsDailySummaryHint(int hour) {
@@ -898,11 +870,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Receba um resumo diário de tarefas pendentes';
 
   @override
-  String get settingsDailySummaryHourSemantics =>
-      'Hora do resumo diário de tarefas';
-
-  @override
-  String get settingsHourLabel => 'Horário (h)';
+  String get settingsHourLabel => 'Horário';
 
   @override
   String get fieldReminders => 'Lembretes';
@@ -944,9 +912,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get syncCloudLoaded =>
       'Dados da nuvem carregados. Uma cópia dos anteriores foi guardada.';
-
-  @override
-  String get backupManual => 'Backup manual';
 
   @override
   String get backupRestoreCopy => 'Restaurar cópia';
@@ -1039,9 +1004,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get syncDeviceName => 'Nome deste aparelho';
-
-  @override
-  String get syncThisDevice => 'Este aparelho';
 
   @override
   String get syncLog => 'Log de sync';
@@ -1364,9 +1326,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tagEdit => 'Editar tag';
 
   @override
-  String get tagChangeColor => 'Trocar cor';
-
-  @override
   String get tagOptions => 'Opções da tag';
 
   @override
@@ -1533,10 +1492,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shareSavedTask => 'Tarefa salva.';
 
   @override
-  String get settingsDailyGoals => 'Metas diárias';
-
-  @override
-  String get settingsDailyFocusGoal => 'Meta de foco (min/dia)';
+  String get settingsDailyFocusGoal => 'Meta de foco por dia';
 
   @override
   String get settingsDailyGoalOff => 'Desativada';
@@ -1718,21 +1674,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get statsPreviousHalfYear => 'nos 6 meses anteriores';
 
   @override
-  String statsMoreThan(String time, String period) {
-    return '$time a mais que $period até aqui';
-  }
-
-  @override
-  String statsLessThan(String time, String period) {
-    return '$time a menos que $period até aqui';
-  }
-
-  @override
-  String statsSameThan(String period) {
-    return 'O mesmo que $period até aqui';
-  }
-
-  @override
   String statsGoalLine(String goal, int done, int days) {
     return 'A linha é sua meta de $goal por dia: batida em $done de $days dias.';
   }
@@ -1858,4 +1799,240 @@ class AppLocalizationsPt extends AppLocalizations {
   String whenFromToSentence(String when, String from, String to) {
     return '$when, das $from às $to.';
   }
+
+  @override
+  String get settingsThemeAndColor => 'Tema e cor';
+
+  @override
+  String settingsMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get settingsFocusSection => 'Tarefas e foco';
+
+  @override
+  String settingsPomodoroSummary(int focus, int pause) {
+    return '$focus min de foco, $pause de pausa';
+  }
+
+  @override
+  String get settingsReminders => 'Lembretes';
+
+  @override
+  String settingsRemindersSummary(int hour, String summary) {
+    return 'Dia inteiro às ${hour}h, resumo diário $summary';
+  }
+
+  @override
+  String settingsSummaryAt(int hour) {
+    return 'às ${hour}h';
+  }
+
+  @override
+  String get settingsSummaryOff => 'desligado';
+
+  @override
+  String get accountConnect => 'Conectar conta';
+
+  @override
+  String get accountConnectHint => 'Seus dados só estão neste aparelho';
+
+  @override
+  String get syncDeviceSection => 'Este aparelho';
+
+  @override
+  String get settingsBehavior => 'Comportamento';
+
+  @override
+  String get insightTitleWeek => 'Sua semana até aqui';
+
+  @override
+  String get insightTitleMonth => 'Seu mês até aqui';
+
+  @override
+  String get insightTitleHalfYear => 'Seus últimos 6 meses';
+
+  @override
+  String get insightMore => 'Conte mais';
+
+  @override
+  String get insightWeek => 'a semana';
+
+  @override
+  String get insightMonth => 'o mês';
+
+  @override
+  String insightFocusUpA(String total, String diff, String period) {
+    return 'Você focou $total, $diff a mais que $period até aqui.';
+  }
+
+  @override
+  String insightFocusUpB(String total, String diff, String period) {
+    return 'Bom ritmo: $total de foco, $diff a mais que $period até aqui.';
+  }
+
+  @override
+  String insightFocusDownA(String total, String diff, String period) {
+    return 'Você focou $total, $diff a menos que $period até aqui.';
+  }
+
+  @override
+  String insightFocusDownB(String total, String diff, String period) {
+    return 'Um pouco mais leve: $total de foco, $diff a menos que $period até aqui.';
+  }
+
+  @override
+  String insightFocusSame(String total, String period) {
+    return 'Você focou $total, praticamente o mesmo que $period até aqui.';
+  }
+
+  @override
+  String insightFocusOnly(String total) {
+    return 'Você focou $total até aqui.';
+  }
+
+  @override
+  String insightDoneOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Você concluiu $count tarefas.',
+      one: 'Você concluiu 1 tarefa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightDoneUp(int count, int diff, String period) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Você concluiu $count tarefas',
+      one: 'Você concluiu 1 tarefa',
+    );
+    return '$_temp0, $diff a mais que $period até aqui.';
+  }
+
+  @override
+  String insightDoneDown(int count, int diff, String period) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Você concluiu $count tarefas',
+      one: 'Você concluiu 1 tarefa',
+    );
+    return '$_temp0, $diff a menos que $period até aqui.';
+  }
+
+  @override
+  String get insightEmpty =>
+      'Ainda tenho pouco para contar. Comece um foco ou conclua uma tarefa e eu mostro o que mudou.';
+
+  @override
+  String insightLeadA(String tag, String time) {
+    return 'Quem puxou foi $tag, com $time.';
+  }
+
+  @override
+  String insightLeadB(String tag, String time) {
+    return '$tag ficou na frente, com $time.';
+  }
+
+  @override
+  String insightLeadChanged(String tag, String other, String time) {
+    return '$tag passou $other e agora lidera, com $time.';
+  }
+
+  @override
+  String insightTagUp(String tag, String diff, String period) {
+    return '$tag ganhou $diff a mais que $period.';
+  }
+
+  @override
+  String insightTagDown(String tag, String before, String time) {
+    return '$tag caiu de $before para $time. Que tal 30 min hoje?';
+  }
+
+  @override
+  String insightTagGone(String tag, String before, String period) {
+    return '$tag teve $before $period e nada até agora. Que tal 30 min hoje?';
+  }
+
+  @override
+  String insightProjection(
+    String span,
+    String time,
+    String before,
+    String period,
+  ) {
+    return 'Nesse ritmo, $span fecha em cerca de $time, contra $before $period.';
+  }
+
+  @override
+  String insightGoalLeft(String time) {
+    return 'Faltam $time para a meta de hoje.';
+  }
+
+  @override
+  String get insightGoalDone => 'A meta de hoje já está batida.';
+
+  @override
+  String insightEstimateOver(int percent) {
+    return 'Suas tarefas levam $percent% a mais que o previsto. Vale prever um tempo maior.';
+  }
+
+  @override
+  String insightEstimateOverTag(String tag, int percent) {
+    return 'Em $tag, as tarefas levam $percent% a mais que o previsto. Vale prever um tempo maior.';
+  }
+
+  @override
+  String insightEstimateUnder(int percent) {
+    return 'Suas tarefas levam $percent% a menos que o previsto. Dá para prever um tempo menor.';
+  }
+
+  @override
+  String insightEstimateUnderTag(String tag, int percent) {
+    return 'Em $tag, as tarefas levam $percent% a menos que o previsto. Dá para prever um tempo menor.';
+  }
+
+  @override
+  String insightRoutinePerfect(String task, int count) {
+    return '$task está em dia: $count de $count.';
+  }
+
+  @override
+  String insightRoutineMissed(String task, int missed, int total) {
+    return '$task ficou para trás em $missed de $total dias.';
+  }
+
+  @override
+  String insightRoutineWeekday(String task, String weekday) {
+    return 'O dia mais difícil de $task é $weekday.';
+  }
+
+  @override
+  String insightDayPart(String part, int percent) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'morning': 'de manhã',
+      'afternoon': 'à tarde',
+      'other': 'à noite',
+    });
+    return 'Seu foco acontece mais $_temp0: $percent% do tempo.';
+  }
+
+  @override
+  String insightOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tarefas passaram do prazo há mais de uma semana.',
+      one: '1 tarefa passou do prazo há mais de uma semana.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsSummarySection => 'Resumo diário';
 }

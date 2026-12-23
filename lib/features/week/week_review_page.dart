@@ -10,8 +10,10 @@ import '../../core/calendar_layout.dart' show weekStart;
 import '../../core/dates.dart';
 import '../../data/db/database.dart';
 import '../../data/providers.dart';
-import '../../shared/widgets/section_header.dart';
+import '../../shared/widgets/form_controls.dart';
+import '../../shared/widgets/metric_card.dart';
 import '../../shared/widgets/share_row.dart';
+import '../../shared/widgets/tab_scaffold.dart';
 import '../stats/stats_providers.dart';
 import '../tasks/hub/hub_stats.dart' show formatDuration;
 import '../tasks/reschedule.dart';
@@ -87,142 +89,113 @@ class _WeekReviewPageState extends ConsumerState<WeekReviewPage> {
     final maxTag = topTags.isEmpty ? Duration.zero : topTags.first.total;
 
     Widget stat(String value, String label) => Expanded(
-      child: Column(
-        children: [
-          Text(value, style: context.type.metric),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: context.text.bodySmall!.copyWith(
-              color: context.colors.onSurfaceVariant,
-            ),
-          ),
-        ],
+      child: MetricCard(value: value, label: label),
+    );
+    Widget note(String text) => Padding(
+      padding: EdgeInsets.symmetric(vertical: space.sm),
+      child: Text(
+        text,
+        style: context.text.bodyMedium!.copyWith(
+          color: context.colors.onSurfaceVariant,
+        ),
       ),
     );
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.weekReviewTitle)),
-      body: ListView(
-        padding: EdgeInsets.only(bottom: space.xxl),
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: space.sm),
-            child: Row(
-              children: [
-                IconButton(
-                  tooltip: l10n.weekPrevious,
-                  icon: const Icon(AppIcons.chevronLeft),
-                  onPressed: () => setState(() => _back++),
-                ),
-                Expanded(
-                  child: Text(
-                    range,
-                    textAlign: TextAlign.center,
-                    style: context.text.titleMedium,
-                  ),
-                ),
-                IconButton(
-                  tooltip: l10n.weekNext,
-                  icon: const Icon(AppIcons.chevronRight),
-                  onPressed: _back == 0 ? null : () => setState(() => _back--),
-                ),
-              ],
+    return ListPage(
+      title: l10n.weekReviewTitle,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(range, style: context.text.titleMedium)),
+            IconButton(
+              tooltip: l10n.weekPrevious,
+              icon: const Icon(AppIcons.chevronLeft),
+              onPressed: () => setState(() => _back++),
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: space.page,
-              vertical: space.md,
+            IconButton(
+              tooltip: l10n.weekNext,
+              icon: const Icon(AppIcons.chevronRight),
+              onPressed: _back == 0 ? null : () => setState(() => _back--),
             ),
-            child: Row(
-              children: [
-                stat('${review.completed.length}', l10n.weekCompleted),
-                stat(
-                  review.routineMissed > 0
-                      ? '${review.routineDone}/${review.routineDone + review.routineMissed}'
-                      : '${review.routineDone}',
-                  l10n.weekRoutines,
-                ),
-                stat(formatDuration(review.focus), l10n.weekFocus),
-              ],
-            ),
-          ),
-          if (_back == 0) ...[
-            SectionHeader(
-              l10n.weekOverdue,
-              detail: '${review.overdue.length}',
-              action: review.overdue.isEmpty
-                  ? null
-                  : TextButton(
-                      onPressed: () => _allToToday(review.overdue),
-                      child: Text(l10n.weekAllToToday),
-                    ),
-            ),
-            if (review.overdue.isEmpty)
-              ListTile(title: Text(l10n.weekNoOverdue))
-            else
-              for (final t in review.overdue)
-                ListTile(
-                  title: Text(t.title),
-                  subtitle: Text(
-                    formatRelative(
-                      t.dueAt!,
-                      today,
-                      withTime: t.hasTime,
-                      lang: lang,
-                    ),
-                  ),
-                  trailing: TextButton(
-                    onPressed: () => showRescheduleSheet(context, ref, t),
-                    child: Text(l10n.rescheduleAction),
-                  ),
-                  onTap: () => context.push(Routes.task(t.id)),
-                ),
           ],
-          SectionHeader(l10n.weekByTag),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: space.page),
-            child: topTags.isEmpty
-                ? Text(l10n.weekNoFocus)
-                : Column(
-                    children: [
-                      for (final r in topTags)
-                        ShareRow(
-                          label: r.key == null
-                              ? l10n.statsNoTag
-                              : tags[r.key]?.name ?? l10n.statsDeletedTag,
-                          value: formatDuration(r.total),
-                          color: r.key == null || tags[r.key] == null
-                              ? context.colors.outline
-                              : context.palette
-                                    .byName(tags[r.key]!.colorKey)
-                                    .strong,
-                          fraction: maxTag == Duration.zero
-                              ? 0
-                              : r.total.inSeconds / maxTag.inSeconds,
-                        ),
-                    ],
+        ),
+        SizedBox(height: space.sm),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              stat('${review.completed.length}', l10n.weekCompleted),
+              SizedBox(width: space.sm),
+              stat(
+                review.routineMissed > 0
+                    ? '${review.routineDone}/${review.routineDone + review.routineMissed}'
+                    : '${review.routineDone}',
+                l10n.weekRoutines,
+              ),
+              SizedBox(width: space.sm),
+              stat(formatDuration(review.focus), l10n.weekFocus),
+            ],
+          ),
+        ),
+        if (_back == 0) ...[
+          ListPageTitle(
+            l10n.weekOverdue,
+            detail: review.overdue.isEmpty ? null : '${review.overdue.length}',
+            action: review.overdue.isEmpty
+                ? null
+                : TextButton(
+                    onPressed: () => _allToToday(review.overdue),
+                    child: Text(l10n.weekAllToToday),
                   ),
           ),
-          SectionHeader(
-            l10n.weekCompleted,
-            detail: '${review.completed.length}',
-          ),
-          if (review.completed.isEmpty)
-            ListTile(title: Text(l10n.weekNoCompleted))
-          else
-            for (final t in review.completed)
-              ListTile(
-                leading: const Icon(AppIcons.check),
-                title: Text(t.title),
-                subtitle: Text(
-                  formatRelative(t.completedAt!, today, lang: lang),
-                ),
-                onTap: () => context.push(Routes.task(t.id)),
+          if (review.overdue.isEmpty) note(l10n.weekNoOverdue),
+          for (final t in review.overdue)
+            LinkRow(
+              label: t.title,
+              detail: formatRelative(
+                t.dueAt!,
+                today,
+                withTime: t.hasTime,
+                lang: lang,
               ),
+              onTap: () => context.push(Routes.task(t.id)),
+              trailing: TextButton(
+                onPressed: () => showRescheduleSheet(context, ref, t),
+                child: Text(l10n.rescheduleAction),
+              ),
+            ),
         ],
-      ),
+        ListPageTitle(l10n.weekByTag),
+        if (topTags.isEmpty) note(l10n.weekNoFocus),
+        for (final r in topTags)
+          ShareRow(
+            label: r.key == null
+                ? l10n.statsNoTag
+                : tags[r.key]?.name ?? l10n.statsDeletedTag,
+            value: formatDuration(r.total),
+            color: r.key == null || tags[r.key] == null
+                ? context.colors.outline
+                : context.palette.byName(tags[r.key]!.colorKey).strong,
+            fraction: maxTag == Duration.zero
+                ? 0
+                : r.total.inSeconds / maxTag.inSeconds,
+          ),
+        ListPageTitle(
+          l10n.weekCompleted,
+          detail: review.completed.isEmpty
+              ? null
+              : '${review.completed.length}',
+        ),
+        if (review.completed.isEmpty) note(l10n.weekNoCompleted),
+        for (final t in review.completed)
+          LinkRow(
+            icon: AppIcons.check,
+            iconColor: context.colors.primary,
+            label: t.title,
+            detail: formatRelative(t.completedAt!, today, lang: lang),
+            onTap: () => context.push(Routes.task(t.id)),
+          ),
+      ],
     );
   }
 }

@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
+import '../../shared/widgets/appearance_badge.dart';
 import '../../shared/widgets/bar_chart.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/form_controls.dart';
+import '../../shared/widgets/insight_card.dart';
 import '../../shared/widgets/pressable.dart';
 import '../../shared/widgets/share_row.dart';
 import '../../shared/widgets/skeleton.dart';
 import '../../shared/widgets/staggered_entry.dart';
+import '../../shared/widgets/tab_scaffold.dart';
 
 /// Catálogo dos componentes compartilhados (só em debug): tipografia, paleta,
 /// ícones, botões, campos e estados, no tema claro ou escuro.
@@ -27,60 +30,98 @@ class _ComponentsPageState extends State<ComponentsPage> {
     return Theme(
       data: buildTheme(brightness),
       child: Builder(
-        builder: (context) => Scaffold(
-          appBar: AppBar(
-            title: const Text('Componentes'),
-            actions: [
-              IconButton(
-                tooltip: brightness == Brightness.dark
-                    ? 'Tema claro'
-                    : 'Tema escuro',
-                icon: Icon(
-                  brightness == Brightness.dark
-                      ? AppIcons.today
-                      : AppIcons.read,
-                ),
-                onPressed: () => setState(
-                  () => _brightness = brightness == Brightness.dark
-                      ? Brightness.light
-                      : Brightness.dark,
-                ),
+        builder: (context) => ListPage(
+          title: 'Componentes',
+          actions: [
+            IconButton(
+              tooltip: brightness == Brightness.dark
+                  ? 'Tema claro'
+                  : 'Tema escuro',
+              icon: Icon(
+                brightness == Brightness.dark ? AppIcons.today : AppIcons.read,
               ),
-            ],
-          ),
-          body: ListView(
-            padding: EdgeInsets.all(context.space.page),
-            children: const [
-              _Section('Tipografia', child: _Typography()),
-              _Section('Paleta', child: _Palette()),
-              _Section('Ícones', child: _Icons()),
-              _Section('Botões', child: _Buttons()),
-              _Section('Campos e chips', child: _Fields()),
-              _Section('Lista', child: _ListDemo()),
-              _Section(
-                'Proporção',
-                child: Column(
-                  children: [
-                    ShareRow(label: 'Estudos', value: '3 h', fraction: 1),
-                    ShareRow(
-                      label: 'Inglês',
-                      value: '1 h 30 min',
-                      fraction: 0.5,
-                    ),
-                  ],
-                ),
+              onPressed: () => setState(
+                () => _brightness = brightness == Brightness.dark
+                    ? Brightness.light
+                    : Brightness.dark,
               ),
-              _Section('Carregando', child: _Skeletons()),
-              _Section('Vazio', child: _EmptyDemo()),
-              _Section('Avisos', child: _Overlays()),
-              _Section('Campos da tarefa', child: _FormControlsDemo()),
-              _Section('Barras', child: _BarChartDemo()),
-            ],
-          ),
+            ),
+          ],
+          children: const [
+            _Section('Tipografia', child: _Typography()),
+            _Section('Paleta', child: _Palette()),
+            _Section('Ícones', child: _Icons()),
+            _Section('Botões', child: _Buttons()),
+            _Section('Campos e chips', child: _Fields()),
+            _Section('Lista', child: _ListDemo()),
+            _Section(
+              'Proporção',
+              child: Column(
+                children: [
+                  ShareRow(label: 'Estudos', value: '3 h', fraction: 1),
+                  ShareRow(label: 'Inglês', value: '1 h 30 min', fraction: 0.5),
+                ],
+              ),
+            ),
+            _Section('Carregando', child: _Skeletons()),
+            _Section('Vazio', child: _EmptyDemo()),
+            _Section('Avisos', child: _Overlays()),
+            _Section('Campos da tarefa', child: _FormControlsDemo()),
+            _Section('Linhas', child: _LinkRowsDemo()),
+            _Section('Card que conversa', child: _InsightDemo()),
+            _Section('Barras', child: _BarChartDemo()),
+          ],
         ),
       ),
     );
   }
+}
+
+class _InsightDemo extends StatelessWidget {
+  const _InsightDemo();
+
+  @override
+  Widget build(BuildContext context) => InsightCard(
+    title: 'Sua semana até aqui',
+    lines: const [
+      'Você focou 6 h 20 min, 1 h 10 min a mais que na semana passada.',
+      'Quem puxou foi Trabalho, com 3 h 50 min.',
+    ],
+    actionLabel: 'Iniciar foco',
+    onAction: () {},
+    onMore: () {},
+  );
+}
+
+class _LinkRowsDemo extends StatelessWidget {
+  const _LinkRowsDemo();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      LinkRow(
+        icon: AppIcons.pomodoro,
+        label: 'Com valor',
+        detail: '25 min de foco, 5 de pausa',
+        onTap: () {},
+      ),
+      LinkRow(
+        leading: const AppearanceBadge(colorKey: 'violeta', icon: AppIcons.tag),
+        label: 'Com selo e ação',
+        trailing: TextButton(onPressed: () {}, child: const Text('Ação')),
+      ),
+      SwitchRow(label: 'Liga e desliga', value: true, onChanged: (_) {}),
+      StepperRow.number(
+        label: 'Número',
+        value: 25,
+        min: 0,
+        max: 60,
+        step: 5,
+        format: (v) => '$v min',
+        onChanged: (_) {},
+      ),
+    ],
+  );
 }
 
 class _Section extends StatelessWidget {
@@ -95,7 +136,7 @@ class _Section extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: context.type.section),
+        Text(title, style: context.text.titleLarge),
         SizedBox(height: context.space.md),
         child,
       ],

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../app/l10n/l10n.dart';
@@ -151,8 +153,8 @@ class _Toggle extends StatelessWidget {
 }
 
 /// Linha de altura fixa com um traço embaixo; base das linhas daqui.
-class _FieldRow extends StatelessWidget {
-  const _FieldRow({required this.child, this.onTap});
+class RowFrame extends StatelessWidget {
+  const RowFrame({required this.child, this.onTap, super.key});
 
   final Widget child;
   final VoidCallback? onTap;
@@ -204,7 +206,7 @@ class ChoiceRow extends StatelessWidget {
     return Semantics(
       checked: selected,
       inMutuallyExclusiveGroup: !multiple,
-      child: _FieldRow(
+      child: RowFrame(
         onTap: onTap,
         child: Row(
           children: [
@@ -304,7 +306,32 @@ class StepperRow extends StatelessWidget {
     super.key,
   });
 
+  /// Número com mínimo e máximo; anda de [step] em [step], sempre parando nos
+  /// múltiplos (de 27, com passo 5, vai para 30 ou 25).
+  StepperRow.number({
+    required String label,
+    required int value,
+    required int min,
+    required int max,
+    required String Function(int) format,
+    required ValueChanged<int> onChanged,
+    int step = 1,
+    Key? key,
+  }) : this(
+         key: key,
+         label: label,
+         value: format(value),
+         onDecrease: value <= min
+             ? null
+             : () =>
+                   onChanged(math.max(min, ((value / step).ceil() - 1) * step)),
+         onIncrease: value >= max
+             ? null
+             : () => onChanged(math.min(max, (value ~/ step + 1) * step)),
+       );
+
   final String label;
+
   final String value;
   final VoidCallback? onDecrease;
   final VoidCallback? onIncrease;
@@ -329,10 +356,11 @@ class StepperRow extends StatelessWidget {
             shape: RoundedRectangleBorder(borderRadius: context.radius.mdAll),
           ),
         );
-    return _FieldRow(
+    return RowFrame(
       child: Row(
         children: [
-          Expanded(child: Text(label, style: context.text.bodyLarge)),
+          Expanded(child: _RowText(label: label)),
+          SizedBox(width: context.space.sm),
           button(AppIcons.remove, l10n.actionDecrease, onDecrease),
           InkWell(
             onTap: onTapValue,
@@ -359,43 +387,124 @@ class StepperRow extends StatelessWidget {
 class SwitchRow extends StatelessWidget {
   const SwitchRow({
     required this.label,
-    required this.detail,
     required this.value,
     required this.onChanged,
+    this.detail,
     super.key,
   });
 
   final String label;
-  final String detail;
+  final String? detail;
   final bool value;
   final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-    child: _FieldRow(
+    child: RowFrame(
       onTap: () => onChanged(!value),
       child: Row(
         children: [
           Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: context.text.bodyLarge),
-                Text(
-                  detail,
-                  style: context.text.bodySmall!.copyWith(
-                    color: context.colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
+            child: _RowText(label: label, detail: detail),
           ),
+          SizedBox(width: context.space.sm),
           Switch(value: value, onChanged: onChanged),
         ],
       ),
     ),
   );
+}
+
+/// Nome da linha e, embaixo, o valor atual ou a explicação.
+class _RowText extends StatelessWidget {
+  const _RowText({required this.label, this.detail, this.color});
+
+  final String label;
+  final String? detail;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(vertical: context.space.sm),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: context.text.bodyLarge!.copyWith(color: color)),
+        if (detail != null)
+          Text(
+            detail!,
+            style: context.text.bodyMedium!.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+/// Linha que abre algo: ícone, nome, o valor atual embaixo e uma seta (ou
+/// [trailing]). Usada no menu, em Ajustes, Tags, Lixeira e na conta.
+class LinkRow extends StatelessWidget {
+  const LinkRow({
+    required this.label,
+    this.onTap,
+    this.icon,
+    this.leading,
+    this.detail,
+    this.trailing,
+    this.color,
+    this.iconColor,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback? onTap;
+  final IconData? icon;
+
+  /// No lugar de [icon] (o selo da tag, por exemplo).
+  final Widget? leading;
+  final String? detail;
+
+  /// No lugar da seta.
+  final Widget? trailing;
+
+  /// Cor do nome e do ícone (excluir, desconectar).
+  final Color? color;
+  final Color? iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.colors.onSurfaceVariant;
+    final leading =
+        this.leading ??
+        (icon == null
+            ? null
+            : Icon(
+                icon,
+                size: AppIconSize.standard,
+                color: iconColor ?? color ?? muted,
+              ));
+    return RowFrame(
+      onTap: onTap,
+      child: Row(
+        children: [
+          if (leading != null) ...[leading, SizedBox(width: context.space.lg)],
+          Expanded(
+            child: _RowText(label: label, detail: detail, color: color),
+          ),
+          if (trailing != null)
+            trailing!
+          else if (onTap != null)
+            Icon(
+              AppIcons.chevronRight,
+              size: AppIconSize.standard,
+              color: muted,
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Campo da tarefa na grade rápida: ícone em cima, valor embaixo.
@@ -473,7 +582,7 @@ class FieldValueRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final space = context.space;
-    return _FieldRow(
+    return RowFrame(
       onTap: onTap,
       child: Row(
         children: [

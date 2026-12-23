@@ -7,6 +7,7 @@ import '../../../app/l10n/l10n.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/dates.dart';
 import '../../../shared/file_access.dart';
+import '../../../shared/widgets/form_controls.dart';
 import '../application/manual_backup.dart';
 import '../data/file_transport.dart';
 import '../domain/snapshot.dart';
@@ -44,17 +45,33 @@ Future<void> restoreCopyFlow(BuildContext context, WidgetRef ref) async {
     _snack(ScaffoldMessenger.of(context), context.l10n.backupNoCopies);
     return;
   }
-  final picked = await showDialog<BackupCopy>(
+  final picked = await showModalBottomSheet<BackupCopy>(
     context: context,
-    builder: (context) => SimpleDialog(
-      title: Text(context.l10n.backupRestoreCopy),
-      children: [
-        for (final c in copies)
-          SimpleDialogOption(
-            onPressed: () => Navigator.of(context).pop(c),
-            child: Text(c.label),
+    useRootNavigator: true,
+    isScrollControlled: true,
+    builder: (context) => SafeArea(
+      child: ListView(
+        shrinkWrap: true,
+        padding: EdgeInsets.fromLTRB(
+          context.space.page,
+          0,
+          context.space.page,
+          context.space.lg,
+        ),
+        children: [
+          Text(
+            context.l10n.backupRestoreCopy,
+            style: context.text.headlineSmall,
           ),
-      ],
+          SizedBox(height: context.space.sm),
+          for (final c in copies)
+            LinkRow(
+              icon: AppIcons.history,
+              label: c.label,
+              onTap: () => Navigator.of(context).pop(c),
+            ),
+        ],
+      ),
     ),
   );
   if (picked == null || !context.mounted) return;
@@ -150,7 +167,7 @@ class _ImportPreviewSheetState extends State<_ImportPreviewSheet> {
           children: [
             Text(
               context.l10n.backupImportTitle,
-              style: context.text.titleLarge,
+              style: context.text.headlineSmall,
             ),
             SizedBox(height: space.xs),
             Text(
@@ -162,42 +179,39 @@ class _ImportPreviewSheetState extends State<_ImportPreviewSheet> {
               ),
             ),
             SizedBox(height: space.lg),
-            Wrap(
-              spacing: space.sm,
-              runSpacing: space.sm,
-              children: [
-                Chip(
-                  avatar: const Icon(AppIcons.task),
-                  label: Text(context.l10n.countTasks(p.tasks)),
+            for (final (icon, text) in [
+              (AppIcons.task, context.l10n.countTasks(p.tasks)),
+              (AppIcons.tag, context.l10n.countTags(p.tags)),
+            ])
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: space.xs),
+                child: Row(
+                  children: [
+                    Icon(icon, size: AppIconSize.standard),
+                    SizedBox(width: space.md),
+                    Expanded(child: Text(text, style: context.text.bodyLarge)),
+                  ],
                 ),
-                Chip(
-                  avatar: const Icon(AppIcons.tag),
-                  label: Text(context.l10n.countTags(p.tags)),
-                ),
-              ],
-            ),
+              ),
             SizedBox(height: space.lg),
-            RadioGroup<_ImportChoice>(
-              groupValue: _choice,
-              onChanged: (v) => setState(() => _choice = v!),
-              child: Column(
-                children: [
-                  RadioListTile(
-                    value: _ImportChoice.merge,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(context.l10n.backupMerge),
-                    subtitle: Text(context.l10n.backupMergeHint),
-                  ),
-                  RadioListTile(
-                    value: _ImportChoice.replace,
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(context.l10n.backupReplaceAll),
-                    subtitle: Text(context.l10n.backupReplaceAllHint),
-                  ),
-                ],
+            SegmentRow<_ImportChoice>(
+              options: [
+                (_ImportChoice.merge, context.l10n.backupMerge),
+                (_ImportChoice.replace, context.l10n.backupReplaceAll),
+              ],
+              selected: _choice,
+              onSelected: (v) => setState(() => _choice = v),
+            ),
+            SizedBox(height: space.md),
+            Text(
+              _choice == _ImportChoice.merge
+                  ? context.l10n.backupMergeHint
+                  : context.l10n.backupReplaceAllHint,
+              style: context.text.bodyMedium!.copyWith(
+                color: context.colors.onSurfaceVariant,
               ),
             ),
-            SizedBox(height: space.lg),
+            SizedBox(height: space.xl),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(_choice),
               child: Text(context.l10n.actionImport),

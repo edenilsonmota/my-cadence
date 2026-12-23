@@ -7,6 +7,7 @@ import 'package:my_cadence/data/repositories/settings_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/features/pomodoro/pomodoro_logic.dart';
 import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
+import 'package:my_cadence/shared/widgets/form_controls.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -210,8 +211,17 @@ void main() {
     await tester.tap(find.text('Ajustes'));
     await settle(tester);
 
-    // Foco: 25 → 26.
-    final focusRow = find.widgetWithText(ListTile, 'Foco (min)');
+    await tester.dragUntilVisible(
+      find.text('Pomodoro').last,
+      find.byType(ListView).first,
+      const Offset(0, -200),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Pomodoro').last);
+    await settle(tester);
+
+    // Foco: 25 → 30.
+    final focusRow = find.widgetWithText(StepperRow, 'Foco');
     await tester.dragUntilVisible(
       focusRow,
       find.byType(ListView).first,
@@ -219,7 +229,7 @@ void main() {
     );
     await settle(tester);
     await tester.tap(
-      find.descendant(of: focusRow, matching: find.byTooltip('Aumentar')),
+      find.descendant(of: focusRow, matching: find.byTooltip('Aumentar: Foco')),
     );
     await settle(tester);
     await tester.dragUntilVisible(
@@ -237,7 +247,7 @@ void main() {
               .watchPrefix(PomodoroSettings.prefix)
               .first,
     );
-    expect(values![PomodoroSettings.keyFocus], '26');
+    expect(values![PomodoroSettings.keyFocus], '30');
     expect(values[PomodoroSettings.keyAutoBreaks], 'true');
     await tester.dragUntilVisible(
       focusRow,
@@ -246,7 +256,7 @@ void main() {
     );
     await settle(tester);
     expect(
-      find.descendant(of: focusRow, matching: find.text('26')),
+      find.descendant(of: focusRow, matching: find.text('30 min')),
       findsOneWidget,
     );
   });

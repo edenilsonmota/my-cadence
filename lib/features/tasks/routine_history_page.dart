@@ -8,7 +8,9 @@ import '../../data/db/database.dart';
 import '../../data/db/enums.dart';
 import '../../data/providers.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/skeleton.dart';
+import '../../shared/widgets/tab_scaffold.dart';
 import 'routine_history_logic.dart';
 import 'task_providers.dart';
 
@@ -68,8 +70,9 @@ class _RoutineHistoryPageState extends ConsumerState<RoutineHistoryPage> {
     final completionsAsync = ref.watch(completionsProvider(widget.taskId));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.routineHistory),
+      appBar: TabAppBar(
+        title: l10n.routineHistory,
+        subtitle: task?.title,
         actions: [
           IconButton(
             icon: const Icon(AppIcons.date),
@@ -112,15 +115,6 @@ class _RoutineHistoryPageState extends ConsumerState<RoutineHistoryPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (task != null) ...[
-                        Text(
-                          task.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.text.titleSmall,
-                        ),
-                        SizedBox(height: space.sm),
-                      ],
                       Wrap(
                         spacing: space.sm,
                         runSpacing: space.xs,
@@ -172,47 +166,40 @@ class _RoutineHistoryPageState extends ConsumerState<RoutineHistoryPage> {
                 ),
               ),
               SizedBox(height: space.sm),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: space.page),
-                child: Row(
-                  children: [
-                    ChoiceChip(
-                      label: Text(l10n.routineHistoryFilterAll(summary.total)),
-                      selected: _filter == RoutineHistoryFilter.all,
-                      onSelected: (_) =>
-                          setState(() => _filter = RoutineHistoryFilter.all),
+                child: SegmentRow<RoutineHistoryFilter>(
+                  options: [
+                    (
+                      RoutineHistoryFilter.all,
+                      l10n.routineHistoryFilterAll(summary.total),
                     ),
-                    SizedBox(width: space.sm),
-                    ChoiceChip(
-                      label: Text(l10n.routineHistoryFilterDone(summary.done)),
-                      selected: _filter == RoutineHistoryFilter.done,
-                      onSelected: (_) =>
-                          setState(() => _filter = RoutineHistoryFilter.done),
+                    (
+                      RoutineHistoryFilter.done,
+                      l10n.routineHistoryFilterDone(summary.done),
                     ),
-                    SizedBox(width: space.sm),
-                    ChoiceChip(
-                      label: Text(
-                        l10n.routineHistoryFilterMissed(summary.missed),
-                      ),
-                      selected: _filter == RoutineHistoryFilter.missed,
-                      onSelected: (_) =>
-                          setState(() => _filter = RoutineHistoryFilter.missed),
+                    (
+                      RoutineHistoryFilter.missed,
+                      l10n.routineHistoryFilterMissed(summary.missed),
                     ),
-                    if (_pickedDay case final day?) ...[
-                      SizedBox(width: space.sm),
-                      InputChip(
-                        avatar: const Icon(
-                          AppIcons.date,
-                          size: AppIconSize.meta,
-                        ),
-                        label: Text(formatDate(day, today, lang: lang)),
-                        onDeleted: () => setState(() => _pickedDay = null),
-                      ),
-                    ],
                   ],
+                  selected: _filter,
+                  onSelected: (f) => setState(() => _filter = f),
                 ),
               ),
+              if (_pickedDay case final day?)
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: space.page),
+                  child: LinkRow(
+                    icon: AppIcons.date,
+                    label: formatDate(day, today, lang: lang),
+                    trailing: IconButton(
+                      tooltip: l10n.actionClear,
+                      icon: const Icon(AppIcons.close),
+                      onPressed: () => setState(() => _pickedDay = null),
+                    ),
+                  ),
+                ),
               SizedBox(height: space.xs),
               Expanded(
                 child: completions.isEmpty

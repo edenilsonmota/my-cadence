@@ -25,6 +25,9 @@ void main() {
       await tester.tap(find.text('Ajustes'));
       await settle(tester);
 
+      await tester.tap(find.text('Tema e cor'));
+      await settle(tester);
+
       // Troca para Claro.
       await tester.tap(find.text('Claro'));
       await settle(tester);

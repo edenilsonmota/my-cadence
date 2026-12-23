@@ -5,6 +5,7 @@ import 'package:my_cadence/data/db/enums.dart';
 import 'package:my_cadence/data/repositories/pomodoro_repository.dart';
 import 'package:my_cadence/data/repositories/settings_repository.dart';
 import 'package:my_cadence/features/stats/daily_goals.dart';
+import 'package:my_cadence/shared/widgets/form_controls.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -103,7 +104,16 @@ void main() {
     await tester.tap(find.text('Ajustes'));
     await settle(tester);
 
-    final goalTitle = find.text('Meta de foco (min/dia)');
+    await tester.dragUntilVisible(
+      find.text('Pomodoro').last,
+      find.byType(ListView).first,
+      const Offset(0, -200),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Pomodoro').last);
+    await settle(tester);
+
+    final goalTitle = find.text('Meta de foco por dia');
     await tester.dragUntilVisible(
       goalTitle,
       find.byType(ListView).first,
@@ -111,9 +121,15 @@ void main() {
     );
     await settle(tester);
 
-    final tile = find.ancestor(of: goalTitle, matching: find.byType(ListTile));
+    final tile = find.ancestor(
+      of: goalTitle,
+      matching: find.byType(StepperRow),
+    );
     await tester.tap(
-      find.descendant(of: tile, matching: find.byTooltip('Aumentar')),
+      find.descendant(
+        of: tile,
+        matching: find.byTooltip('Aumentar: Meta de foco por dia'),
+      ),
     );
     await settle(tester);
 
