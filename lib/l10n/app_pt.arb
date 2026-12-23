@@ -19,7 +19,6 @@
   "actionComplete": "Concluir",
   "actionReopen": "Reabrir",
   "actionDismiss": "Dispensar",
-  "actionChange": "Trocar",
   "actionDownload": "Baixar",
   "actionMoreOptions": "Mais opções",
   "actionDecrease": "Diminuir",
@@ -148,9 +147,6 @@
   "tasksLoadError": "Não foi possível carregar as tarefas.",
   "tasksNew": "Nova tarefa",
   "tasksCreate": "Criar tarefa",
-  "tasksNewSubtask": "Nova subtarefa",
-  "tasksEdit": "Editar tarefa",
-  "tasksAdd": "Adicionar tarefa",
   "tasksSearchHint": "Buscar pelo título",
   "tasksCloseSearch": "Fechar busca",
   "tasksFilterAndSort": "Filtrar e ordenar",
@@ -177,8 +173,8 @@
   "priorityHigh": "Alta",
   "reminderModeNotification": "Notificação",
   "reminderModeAlarm": "Alarme",
-  "reminderModeNotificationHint": "Aviso discreto na barra de notificações.",
-  "reminderModeAlarmHint": "Toca como despertador (mesmo no silencioso) até você interagir.",
+  "reminderModeNotificationHint": "Um aviso discreto, com o som normal.",
+  "reminderModeAlarmHint": "Toca sem parar até você responder.",
   "reminderFullScreenBanner": "Para abrir na tela bloqueada, permita notificações em tela cheia nas configurações do Android.",
   "reminderAllowFullScreen": "Permitir tela cheia",
   "fieldTitle": "Título",
@@ -188,11 +184,10 @@
   "fieldStart": "Início",
   "fieldDue": "Prazo",
   "fieldNoDate": "Sem data",
-  "fieldDate": "Data",
   "fieldRepeat": "Repetir",
-  "repeatNo": "Não",
-  "repeatDaily": "Diária",
-  "repeatWeekly": "Semanal",
+  "repeatNo": "Não repete",
+  "repeatDaily": "Todo dia",
+  "repeatWeekly": "Alguns dias",
   "repeatEvery": "A cada",
   "fieldAlarm": "Alarme",
   "fieldReminder": "Lembrete",
@@ -207,8 +202,6 @@
   "fieldTags": "Tags",
   "tagNew": "Nova tag",
   "fieldIconAndColor": "Ícone e cor",
-  "appearanceCustom": "Personalizado",
-  "appearanceInherited": "Herda da tarefa mãe, da tag ou da repetição",
   "quickDateToday": "Hoje",
   "quickDateTomorrow": "Amanhã",
   "quickDateNextWeek": "Daqui a uma semana",
@@ -220,7 +213,6 @@
   "pomodoroResume": "Retomar",
   "pomodoroStop": "Parar",
   "pomodoroNoTask": "Sem tarefa",
-  "pomodoroLinkedTask": "Tarefa vinculada",
   "pomodoroPickTask": "Tarefa do foco",
   "pomodoroPausedSuffix": "pausado",
   "pomodoroFocusDone": "Foco concluído!",
@@ -275,21 +267,8 @@
   "agendaMonth": "Mês",
   "agendaCompletedPomodoros": "Pomodoros realizados",
   "reviewNameLabel": "Nome",
-  "statsFocusTime": "Tempo de foco",
-  "statsThisWeek": "Esta semana",
-  "statsThisMonth": "Este mês",
-  "statsDays": "Dias",
-  "statsWeeks": "Semanas",
-  "statsMonths": "Meses",
-  "statsNoFocusInPeriod": "Nenhum foco registrado nestes períodos.",
   "statsStartFocus": "Iniciar foco",
-  "statsFocusBy": "Foco por",
-  "statsGroupTask": "Tarefa",
-  "statsGroupTag": "Tag",
   "statsNoFocusGroup": "Nenhum foco no período.",
-  "statsRoutinesDone": "Rotinas concluídas",
-  "statsLess": "menos",
-  "statsMore": "mais",
   "accountTooltip": "Conta e sincronização",
   "accountSyncing": "Sincronizando",
   "accountOffline": "Sem conexão: sincroniza depois",
@@ -310,16 +289,6 @@
   "tasksSortPriority": "Prioridade",
   "tasksSortNewest": "Mais recentes",
   "tasksSortTitle": "Título",
-  "fieldStatus": "Status",
-  "taskTagSingle": "Tag",
-  "taskTagCount": "{count} tags",
-  "@taskTagCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "taskLoadOneError": "Não foi possível carregar a tarefa.",
   "taskNotFound": "Tarefa não encontrada.",
   "taskSingular": "Tarefa",
@@ -401,19 +370,6 @@
       }
     }
   },
-  "repeatIntervalSemantics": "Intervalo da repetição",
-  "unitDay": "dia",
-  "unitDays": "dias",
-  "unitWeek": "semana",
-  "unitWeeks": "semanas",
-  "fieldClearLabel": "Limpar {label}",
-  "@fieldClearLabel": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
   "reminderMinutesBefore": "{minutes} min antes",
   "@reminderMinutesBefore": {
     "placeholders": {
@@ -422,7 +378,7 @@
       }
     }
   },
-  "hubAdd": "ADICIONAR",
+  "hubAdd": "Adicionar",
   "hubFocusTimeValue": "Tempo de foco: {duration}",
   "@hubFocusTimeValue": {
     "placeholders": {
@@ -459,66 +415,11 @@
   "agendaExpandAllDay": "Expandir dia inteiro",
   "agendaCollapseAllDay": "Recolher dia inteiro",
   "agendaRoutineRescheduled": "Rotina reagendada (todas as ocorrências).",
-  "statsSameAs": "igual a {period}",
-  "@statsSameAs": {
-    "placeholders": {
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "statsVs": "{delta} vs {period}",
-  "@statsVs": {
-    "placeholders": {
-      "delta": {
-        "type": "String"
-      },
-      "period": {
-        "type": "String"
-      }
-    }
-  },
-  "statsYesterday": "ontem",
-  "statsPrevious": "anterior",
-  "statsFocusHoursPer": "Horas de foco por {unit}",
-  "@statsFocusHoursPer": {
-    "placeholders": {
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
-  "statsUnitDay": "dia",
-  "statsUnitWeek": "semana",
-  "statsUnitMonth": "mês",
-  "statsFocusChartSemantics": "Gráfico de horas de foco",
   "statsDeletedTask": "Tarefa excluída",
   "statsNoTag": "Sem tag",
   "statsDeletedTag": "Tag excluída",
-  "statsRoutineTotal": "{count} {unit} nas últimas {weeks} semanas",
-  "@statsRoutineTotal": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "unit": {
-        "type": "String"
-      },
-      "weeks": {
-        "type": "int"
-      }
-    }
-  },
   "unitCompletion": "conclusão",
   "unitCompletions": "conclusões",
-  "statsWeekOf": "Semana de {date}",
-  "@statsWeekOf": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "settingsAlarmDiagnostics": "Diagnóstico de alarmes",
   "settingsAlarmDiagnosticsOk": "Tudo certo para tocar",
   "settingsAlarmDiagnosticsIssues": "{count, plural, =1{1 ajuste recomendado} other{{count} ajustes recomendados}}",
@@ -589,23 +490,6 @@
   "settingsHourLabel": "Horário (h)",
   "fieldReminders": "Lembretes",
   "fieldNagIfOverdue": "Insistir se atrasar",
-  "nagOff": "Não",
-  "nagEveryMinutes": "A cada {minutes} min",
-  "@nagEveryMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "nagHint": "Repete até {max}× após o horário enquanto a tarefa não for concluída.",
-  "@nagHint": {
-    "placeholders": {
-      "max": {
-        "type": "int"
-      }
-    }
-  },
   "nagHubDetail": "A cada {minutes} min (até {max}×)",
   "@nagHubDetail": {
     "placeholders": {
@@ -728,7 +612,7 @@
   "pickerIcon": "Ícone",
   "pickerColor": "Cor",
   "pickerUseDefault": "Usar padrão",
-  "pickerColorSection": "COR",
+  "pickerColorSection": "Cor",
   "pickerSearchIcon": "Buscar ícone",
   "actionApply": "Aplicar",
   "timelineFocus": "Foco {range}",
@@ -743,13 +627,7 @@
   "fieldDetails": "Detalhes",
   "repeatStarts": "Começa",
   "repeatEnds": "Termina",
-  "repeatNever": "Nunca",
-  "fieldTimeRange": "Horário",
-  "timeRangeFrom": "Início",
-  "timeRangeTo": "Fim",
-  "repeatDatesHint": "“Começa” é a primeira vez e “Termina”, a última repetição.",
-  "datesHint": "Início é quando você começa; prazo é quando precisa estar pronta.",
-  "remindersNeedDate": "Defina uma data para receber lembretes.",
+  "remindersNeedDate": "Escolha um dia em Quando para poder receber avisos.",
   "reminderOnTheDay": "No dia, às {hour}h",
   "@reminderOnTheDay": {
     "placeholders": {
@@ -774,18 +652,7 @@
       }
     }
   },
-  "remindersBaseStart": "Contados a partir do início.",
-  "remindersBaseDue": "Contados a partir do prazo.",
-  "remindersBaseAllDay": "Dia inteiro lembra às {hour}h (muda em Ajustes).",
-  "@remindersBaseAllDay": {
-    "placeholders": {
-      "hour": {
-        "type": "int"
-      }
-    }
-  },
-  "remindersEachRepeat": "Valem para cada repetição.",
-  "remindersPreview": "Vai avisar: {when}",
+  "remindersPreview": "Avisos: {when}.",
   "@remindersPreview": {
     "placeholders": {
       "when": {
@@ -793,7 +660,7 @@
       }
     }
   },
-  "remindersPreviewFirst": "Primeira vez: {when}",
+  "remindersPreviewFirst": "Na primeira vez: {when}.",
   "@remindersPreviewFirst": {
     "placeholders": {
       "when": {
@@ -801,14 +668,6 @@
       }
     }
   },
-  "repeatTimeHint": "O horário vale para todas as repetições.",
-  "formInfoTooltip": "Como funciona",
-  "formInfoDatesTitle": "Início e prazo",
-  "formInfoRepeatTitle": "Repetição",
-  "formInfoRemindersTitle": "Lembretes",
-  "formInfoReminders": "Com hora, contam a partir do início (ou do prazo, se não houver início). Em dia inteiro, tocam na hora definida em Ajustes, no próprio dia ou dias antes. Numa rotina, valem para cada repetição.",
-  "formInfoModesTitle": "Notificação ou alarme",
-  "formInfoNagTitle": "Insistir se atrasar",
   "manualTimeLog": "Registrar tempo",
   "manualTimeTitle": "Registrar tempo feito",
   "manualTimeHint": "Para quando você trabalhou sem o pomodoro. Conta no tempo de foco e nas métricas, mas não como pomodoro concluído.",
@@ -826,7 +685,6 @@
   },
   "manualTimeEntries": "Registros manuais",
   "manualTimeDelete": "Excluir registro",
-  "statsTagHint": "Tarefa com várias tags conta o tempo em cada uma; subtarefa herda as tags da mãe.",
   "taskStatusPaused": "Pausada",
   "rescheduleAction": "Reagendar",
   "rescheduleChoose": "Escolher data",
@@ -841,9 +699,7 @@
   "rescheduleResumesHint": "Reagendar também retoma a tarefa pausada.",
   "pausedBanner": "Pausada: não aparece no Hoje, nos atrasados nem nos lembretes até ser retomada.",
   "actionResume": "Retomar",
-  "fieldEstimatedTime": "Tempo estimado",
-  "estimateHours": "Horas",
-  "estimateHint": "Comparado com o tempo de foco feito (pomodoros e tempo registrado).",
+  "fieldEstimatedTime": "Tempo previsto",
   "hubEstimatedTime": "Estimado × feito: {done} de {estimated}",
   "@hubEstimatedTime": {
     "placeholders": {
@@ -855,20 +711,7 @@
       }
     }
   },
-  "statsOfTime": "{done} de {total}",
-  "@statsOfTime": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "statsEstimatedVsDoneTime": "Tempo: estimado × feito",
-  "statsNoEstimatedTime": "Nenhuma tarefa com tempo estimado.",
-  "quickAddHint": "Nova tarefa (#tag para marcar)",
+  "quickAddHint": "O que precisa fazer?",
   "searchAllTooltip": "Buscar tarefas",
   "searchHint": "Buscar tarefas",
   "searchIntro": "Digite ao menos 2 letras. A busca olha o título e as notas das tarefas.",
@@ -973,9 +816,8 @@
       }
     }
   },
-  "repeatSkipMissed": "Não acumular atrasos",
-  "repeatSkipMissedHint": "Se não concluir no dia, registra como não concluída e avança para a próxima.",
-  "repeatSkipMissedInfo": "Por padrão, rotinas não acumulam atrasos: se um dia passar sem concluir, a ocorrência fica marcada como não concluída no calendário e nas métricas, e a rotina avança para a próxima data. Desative para mantê-la em Atrasadas.",
+  "repeatSkipMissed": "Pular os dias perdidos",
+  "repeatSkipMissedHint": "Não acumula tarefas atrasadas",
   "routineMissedCount": "{count, plural, =1{1 não concluída} other{{count} não concluídas}}",
   "@routineMissedCount": {
     "placeholders": {
@@ -995,23 +837,6 @@
     }
   },
   "routineOpenTask": "Abrir tarefa",
-  "statsRoutineSummary": "{done} concluídas · {missed} não concluídas ({rate}%) nas últimas {weeks} semanas",
-  "@statsRoutineSummary": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "missed": {
-        "type": "int"
-      },
-      "rate": {
-        "type": "int"
-      },
-      "weeks": {
-        "type": "int"
-      }
-    }
-  },
   "routineViewHistory": "Ver histórico",
   "routineDoneCount": "{count, plural, =1{1 concluída} other{{count} concluídas}}",
   "@routineDoneCount": {
@@ -1063,6 +888,301 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "notesHint": "Notas ou links",
+  "fieldRemind": "Lembrar",
+  "fieldTimeShort": "Tempo",
+  "actionCollapse": "Recolher",
+  "actionDone": "Pronto",
+  "actionChoose": "Escolher",
+  "whenNextMonday": "Próxima segunda",
+  "whenOtherDate": "Outra data",
+  "allDayHint": "Sem hora marcada",
+  "whenNoEnd": "Sem fim",
+  "whenSpanStart": "Início em outro dia",
+  "whenNoDateSentence": "Fica sem data, na lista de tarefas.",
+  "whenAllDaySentence": "{when}, o dia inteiro.",
+  "@whenAllDaySentence": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "whenAtSentence": "{when} às {time}.",
+  "@whenAtSentence": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatWorkdays": "Dias úteis",
+  "repeatEveryDays": "{count, plural, =1{1 dia} other{{count} dias}}",
+  "@repeatEveryDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatEveryWeeks": "{count, plural, =1{1 semana} other{{count} semanas}}",
+  "@repeatEveryWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatHasEnd": "Tem data para acabar",
+  "repeatEndsOff": "Repete até você parar",
+  "repeatEndsOn": "Termina em {date}",
+  "@repeatEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatOnce": "Acontece uma vez só.",
+  "repeatUpcoming": "Próximas: {dates}.",
+  "@repeatUpcoming": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatUpcomingAt": "Próximas: {dates}, às {time}.",
+  "@repeatUpcomingAt": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindHow": "Como avisar",
+  "remindAgainEvery": "Se eu não concluir, avisar de novo a cada",
+  "remindAgainNo": "Não",
+  "minutesShort": "{minutes} min",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderSameDay": "No dia",
+  "remindersNone": "Sem aviso",
+  "remindersNoneSentence": "Nenhum aviso para esta tarefa.",
+  "remindersCount": "{count, plural, =1{1 aviso} other{{count} avisos}}",
+  "@remindersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagsNoneSelected": "Nenhuma",
+  "estimateOther": "Outro tempo",
+  "statsPeriodWeek": "Semana",
+  "statsPeriodMonth": "Mês",
+  "statsPeriodHalfYear": "6 meses",
+  "statsFocusWeek": "Foco nesta semana",
+  "statsFocusMonth": "Foco neste mês",
+  "statsFocusHalfYear": "Foco nos últimos 6 meses",
+  "statsPreviousWeek": "na semana passada",
+  "statsPreviousMonth": "no mês passado",
+  "statsPreviousHalfYear": "nos 6 meses anteriores",
+  "statsMoreThan": "{time} a mais que {period} até aqui",
+  "@statsMoreThan": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsLessThan": "{time} a menos que {period} até aqui",
+  "@statsLessThan": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSameThan": "O mesmo que {period} até aqui",
+  "@statsSameThan": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsGoalLine": "A linha é sua meta de {goal} por dia: batida em {done} de {days} dias.",
+  "@statsGoalLine": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "statsWhereTime": "Onde foi o tempo",
+  "statsByTask": "Por tarefa",
+  "statsByTag": "Por tag",
+  "statsOthers": "Outros",
+  "statsRoutines": "Rotinas",
+  "statsRoutineOf": "{done} de {total}",
+  "@statsRoutineOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statsRoutineLegend": "Cheio é feito, apagado é perdido, contorno é o que ainda vem.",
+  "statsNoRoutines": "Nenhuma rotina neste período.",
+  "statsPlannedDone": "Previsto e realizado",
+  "statsTook": "levou {done}, previsto {planned}",
+  "@statsTook": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "planned": {
+        "type": "String"
+      }
+    }
+  },
+  "statsPlannedLegend": "O traço marca o tempo previsto.",
+  "statsNoPlanned": "Nenhuma tarefa com tempo previsto teve foco neste período.",
+  "todayProgress": "{done} de {total} feitas, faltam {left}",
+  "@todayProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "todayAllDone": "Tudo feito por hoje",
+  "todayMorning": "Manhã",
+  "todayAfternoon": "Tarde",
+  "todayEvening": "Noite",
+  "tasksOpen": "Abertas",
+  "tasksDone": "Feitas",
+  "tasksUpcoming": "Próximos dias",
+  "tasksPausedGroup": "Pausadas",
+  "tasksNoRoutines": "Nenhuma rotina ainda.",
+  "tasksNoneDone": "Nenhuma tarefa feita ainda.",
+  "taskSubtasksOf": "{done} de {total} subtarefas",
+  "@taskSubtasksOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "taskExpected": "{time} previsto",
+  "@taskExpected": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "taskPriorityMeta": "prioridade {label}",
+  "@taskPriorityMeta": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "pomodoroFocusOf": "Foco {n} de {total}",
+  "@pomodoroFocusOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pomodoroEndsAt": "termina às {time}",
+  "@pomodoroEndsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pomodoroSkipTo": "Pular para {kind}",
+  "@pomodoroSkipTo": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "taskFocused": "{time} de foco",
+  "@taskFocused": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "taskUntil": "até {time}",
+  "@taskUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "whenFromToSentence": "{when}, das {from} às {to}.",
+  "@whenFromToSentence": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
       }
     }
   }

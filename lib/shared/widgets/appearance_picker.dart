@@ -179,7 +179,7 @@ class _AppearancePickerState extends State<_AppearancePicker> {
                       .toList()
                   case final shown when shown.isNotEmpty) ...[
                 SizedBox(height: space.lg),
-                Text(category.toUpperCase(), style: context.type.section),
+                Text(category, style: context.type.section),
                 SizedBox(height: space.sm),
                 Wrap(
                   spacing: space.xs,

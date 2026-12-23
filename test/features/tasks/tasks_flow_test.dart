@@ -3,14 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/db/enums.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
+import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
 
 import '../../helpers/pump_app.dart';
 
 TasksRepository repoOf(AppDatabase db) =>
     TasksRepository(db.tasksDao, db.tagsDao);
 
-Finder inNavBar(String label) =>
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+Finder inNavBar(String label) => find.descendant(
+  of: find.byType(CadenceNavigationBar),
+  matching: find.text(label),
+);
 
 Future<void> goTo(WidgetTester tester, String tab) async {
   await tester.tap(inNavBar(tab));
@@ -38,17 +41,18 @@ void main() {
       },
     );
 
-    expect(find.text('ATRASADAS · 1'), findsOneWidget);
+    expect(find.text('Atrasadas · 1'), findsOneWidget);
     expect(find.text('Atrasada'), findsOneWidget);
-    expect(find.text('HOJE · 1'), findsOneWidget);
+    expect(find.text('Tarde'), findsOneWidget);
     expect(find.text('Reunião'), findsOneWidget);
-    expect(find.text('Hoje, 15:00'), findsOneWidget);
+    expect(find.text('15:00'), findsOneWidget);
+    expect(find.text('0 de 1 feitas, faltam 1'), findsOneWidget);
     expect(find.text('Amanhã'), findsNothing);
 
     // "Sem data" começa recolhida.
-    expect(find.text('SEM DATA · 1'), findsOneWidget);
+    expect(find.text('Sem data · 1'), findsOneWidget);
     expect(find.text('Sem prazo'), findsNothing);
-    await tester.tap(find.text('SEM DATA · 1'));
+    await tester.tap(find.text('Sem data · 1'));
     await settle(tester);
     expect(find.text('Sem prazo'), findsOneWidget);
   });
@@ -60,14 +64,12 @@ void main() {
 
     await tester.tap(find.byTooltip('Nova tarefa'));
     await settle(tester);
-    // Adição rápida → formulário completo.
-    await tester.tap(find.text('Mais opções'));
+    await tester.enterText(find.byType(TextField).first, 'Ler');
     await settle(tester);
-    await tester.enterText(find.widgetWithText(TextField, 'Título'), 'Ler');
-    await tester.tap(find.text('Salvar'));
+    await tester.tap(find.text('Criar tarefa').last);
     await settle(tester);
 
-    expect(find.text('HOJE · 1'), findsOneWidget);
+    expect(find.text('Dia inteiro'), findsOneWidget);
     final task = (await read(
       tester,
       () => repoOf(db).watchAllTasks().first,
@@ -90,21 +92,17 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.byTooltip('Nova tarefa'));
     await settle(tester);
-    // Adição rápida → formulário completo.
-    await tester.tap(find.text('Mais opções'));
-    await settle(tester);
-    final title = find.widgetWithText(TextField, 'Título');
-    expect(tester.widget<TextField>(title).focusNode, isNull);
     expect(
       FocusManager.instance.primaryFocus?.context
           ?.findAncestorWidgetOfExactType<TextField>(),
       isNotNull,
     ); // título começa focado
 
-    await tester.tap(find.text('seg, 23 nov'));
-    await settle(tester);
-    await tester.tap(find.text('OK'));
-    await settle(tester);
+    await editTaskField(tester, 'Quando', () async {
+      await tester.tap(find.text('Outra data'));
+      await settle(tester);
+      await tester.tap(find.text('OK'));
+    });
 
     expect(
       FocusManager.instance.primaryFocus?.context
@@ -118,15 +116,12 @@ void main() {
     await goTo(tester, 'Tarefas');
     await tester.tap(find.byTooltip('Nova tarefa'));
     await settle(tester);
-    // Adição rápida → formulário completo.
-    await tester.tap(find.text('Mais opções'));
-    await settle(tester);
 
-    await tester.tap(find.text('Salvar'));
+    await tester.tap(find.text('Criar tarefa').last);
     await settle(tester);
 
     expect(find.text('Informe o título.'), findsOneWidget);
-    expect(find.text('Nova tarefa'), findsOneWidget);
+    expect(find.text('Criar tarefa'), findsWidgets);
   });
 
   testWidgets('deslizar exclui e Desfazer restaura', (tester) async {
@@ -185,6 +180,72 @@ void main() {
     expect(find.text('Comprar pão'), findsNothing);
   });
 
+  testWidgets('Tarefas separa abertas por prazo, rotinas e feitas', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      seed: (db) async {
+        final repo = repoOf(db);
+        await repo.createTask(title: 'Aluguel', dueAt: DateTime(2026, 11, 22));
+        await repo.createTask(title: 'Dentista', dueAt: DateTime(2026, 11, 27));
+        await repo.createTask(title: 'Curso');
+        await repo.createTask(
+          title: 'Correr',
+          dueAt: DateTime(2026, 11, 23),
+          recurrenceRule: 'FREQ=DAILY',
+        );
+        final done = await repo.createTask(title: 'Presente');
+        await repo.setStatus(done, TaskStatus.feita);
+      },
+    );
+    await goTo(tester, 'Tarefas');
+    for (final text in ['Atrasadas', 'Hoje', 'Próximos dias', 'Sem data']) {
+      expect(find.text(text), findsWidgets);
+    }
+    expect(find.text('ontem'), findsOneWidget);
+    expect(find.text('sex'), findsOneWidget);
+    expect(find.text('Presente'), findsNothing);
+
+    await tester.tap(find.text('Rotinas'));
+    await settle(tester);
+    expect(find.text('Correr'), findsOneWidget);
+    expect(find.text('Curso'), findsNothing);
+
+    await tester.tap(find.text('Feitas'));
+    await settle(tester);
+    expect(find.text('Presente'), findsOneWidget);
+    expect(find.text('Correr'), findsNothing);
+  });
+
+  testWidgets('repetir em alguns dias grava a regra e a hora', (tester) async {
+    final db = await pumpApp(tester);
+    await tester.tap(find.byTooltip('Nova tarefa'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).first, 'Academia');
+    await settle(tester);
+    await editTaskField(
+      tester,
+      'Quando',
+      () => tester.tap(find.text('Dia inteiro').last),
+    );
+    await editTaskField(tester, 'Repetir', () async {
+      await tester.tap(find.text('Alguns dias'));
+      await settle(tester);
+      await tester.tap(find.text('qua').last);
+    });
+    expect(find.text('Seg e qua'), findsOneWidget);
+    await tester.tap(find.text('Criar tarefa').last);
+    await settle(tester);
+
+    final task = (await read(
+      tester,
+      () => repoOf(db).watchAllTasks().first,
+    )).single;
+    expect(task.recurrenceRule, contains('BYDAY=MO,WE'));
+    expect(task.hasTime, isTrue);
+  });
+
   testWidgets('hub: adiciona subtarefas e a árvore mostra os níveis', (
     tester,
   ) async {
@@ -204,7 +265,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settle(tester);
 
-    expect(find.text('SUBTAREFAS · 0/2'), findsOneWidget);
+    expect(find.text('Subtarefas · 0/2'), findsOneWidget);
     final subtasks = await read(tester, () async {
       final root = (await repoOf(db).watchRootTasks().first).single;
       return repoOf(db).watchSubtasks(root.id).first;
@@ -231,14 +292,12 @@ void main() {
     await tester.tap(find.byTooltip('Editar'));
     await settle(tester);
 
-    await tester.enterText(find.widgetWithText(TextField, 'Título'), 'Final');
-    await tester.dragUntilVisible(
-      find.text('Alta'),
-      find.byType(ListView).first,
-      const Offset(0, -200),
+    await tester.enterText(find.byType(TextField).first, 'Final');
+    await editTaskField(
+      tester,
+      'Prioridade',
+      () => tester.tap(find.text('Alta')),
     );
-    await settle(tester);
-    await tester.tap(find.text('Alta'));
     await tester.tap(find.text('Salvar'));
     await settle(tester);
 
@@ -258,9 +317,11 @@ void main() {
     await tester.tap(find.byTooltip('Nova tarefa'));
     await settle(tester);
 
-    await tester.tap(find.byTooltip('Prioridade'));
+    await tester.tap(find.text('Prioridade'));
     await settle(tester);
     await tester.tap(find.text('Alta').last);
+    await settle(tester);
+    await tester.tap(find.text('Pronto'));
     await settle(tester);
     await tester.enterText(find.byType(TextField).last, 'Pão');
     await tester.testTextInput.receiveAction(TextInputAction.done);

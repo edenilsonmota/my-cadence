@@ -3,10 +3,10 @@ import 'package:my_cadence/app/theme/theme_settings.dart';
 import 'package:my_cadence/features/sync/domain/snapshot.dart';
 
 void main() {
-  test('padrão é automático, azul, sem lights out e ajustes são locais', () {
+  test('padrão é automático, verde, sem lights out e ajustes são locais', () {
     const defaults = ThemeSettings();
     expect(defaults.mode, AppThemeMode.system);
-    expect(defaults.accent, AppAccentColor.azul);
+    expect(defaults.accent, AppAccentColor.verde);
     expect(defaults.lightsOut, isFalse);
     expect(isLocalSetting(themeModeSettingKey), isTrue);
     expect(isLocalSetting(accentColorSettingKey), isTrue);

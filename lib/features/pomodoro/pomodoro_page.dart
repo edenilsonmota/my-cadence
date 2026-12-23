@@ -6,11 +6,14 @@ import '../../app/l10n/l10n.dart';
 import '../../app/nav_tabs.dart';
 import '../../app/shell.dart';
 import '../../app/theme/app_theme.dart';
+import '../../core/dates.dart';
 import '../../data/db/database.dart';
 import '../../data/db/enums.dart';
 import '../../data/providers.dart';
-import '../../shared/widgets/appearance_badge.dart';
+import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/tab_scaffold.dart';
+import '../calendar/calendar_providers.dart' show focusSessionsProvider;
+import '../stats/daily_goals_strip.dart';
 import '../tasks/task_providers.dart';
 import '../tasks/widgets/task_picker.dart';
 import 'manual_time_sheet.dart';
@@ -109,14 +112,17 @@ class _PomodoroPageState extends ConsumerState<PomodoroPage> {
     final colors = context.colors;
     final space = context.space;
     final task = taskId == null ? null : ref.watch(taskProvider(taskId)).value;
-    final resolver = ref.watch(appearanceResolverProvider);
-    // Anel na cor da tarefa; sem tarefa, a cor do app.
-    final ringColor = task == null
-        ? colors.primary
-        : context.palette.byName(resolver.colorKeyOf(task)).strong;
-    final ringTrack = task == null
-        ? colors.surfaceContainerHighest
-        : context.palette.byName(resolver.colorKeyOf(task)).tint;
+    final today = ref.watch(todayProvider);
+    final focuses =
+        ref
+            .watch(focusSessionsProvider((from: today, to: addDays(today, 1))))
+            .value ??
+        const <PomodoroSession>[];
+    // Posição no ciclo até a pausa longa, pelos focos completos de hoje.
+    final focusNumber =
+        focuses.where((s) => s.completed && !s.manual).length %
+            settings.longBreakEvery +
+        1;
 
     final l10n = context.l10n;
     return TabScaffold(
@@ -151,17 +157,25 @@ class _PomodoroPageState extends ConsumerState<PomodoroPage> {
               onDismiss: controller.dismissFinished,
             ),
           if (running == null)
-            SegmentedButton<PomodoroKind>(
-              showSelectedIcon: false,
-              segments: [
-                for (final k in PomodoroKind.values)
-                  ButtonSegment(value: k, label: Text(k.labelFor(l10n))),
+            SegmentRow<PomodoroKind>(
+              options: [
+                for (final k in PomodoroKind.values) (k, k.labelFor(l10n)),
               ],
-              selected: {kind},
-              onSelectionChanged: (s) => setState(() => _kind = s.single),
+              selected: kind,
+              onSelected: (k) => setState(() => _kind = k),
+            )
+          else
+            Text(
+              kind == PomodoroKind.foco
+                  ? l10n.pomodoroFocusOf(focusNumber, settings.longBreakEvery)
+                  : kind.labelFor(l10n),
+              textAlign: TextAlign.center,
+              style: context.text.bodyLarge!.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
-          SizedBox(height: space.lg),
-          _TaskRow(
+          SizedBox(height: space.sm),
+          _TaskButton(
             task: task,
             onChange: () => _pickTask(
               taskId,
@@ -176,48 +190,40 @@ class _PomodoroPageState extends ConsumerState<PomodoroPage> {
           SizedBox(height: space.xl),
           Center(
             child: SizedBox.square(
-              dimension: 248,
+              dimension: 280,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
                   CircularProgressIndicator(
                     value: 1,
-                    strokeWidth: 10,
-                    color: ringTrack,
+                    strokeWidth: 18,
+                    strokeAlign: BorderSide.strokeAlignInside,
+                    color: colors.surfaceContainerHigh,
                   ),
-                  // Arco com degradê: da cor do ciclo até um tom mais claro.
-                  ShaderMask(
-                    shaderCallback: (rect) => SweepGradient(
-                      startAngle: -1.5708,
-                      endAngle: 4.7124,
-                      colors: [
-                        ringColor,
-                        Color.lerp(ringColor, colors.onSurface, 0.45)!,
-                      ],
-                      transform: const GradientRotation(-1.5708),
-                    ).createShader(rect),
-                    child: CircularProgressIndicator(
-                      value: ringValue,
-                      strokeWidth: 10,
-                      strokeCap: StrokeCap.round,
-                      color: colors.onSurface,
-                      semanticsLabel: l10n.pomodoroCycleProgress,
-                    ),
+                  CircularProgressIndicator(
+                    value: ringValue,
+                    strokeWidth: 18,
+                    strokeAlign: BorderSide.strokeAlignInside,
+                    strokeCap: StrokeCap.round,
+                    color: colors.primary,
+                    semanticsLabel: l10n.pomodoroCycleProgress,
                   ),
                   Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(formatClock(duration), style: context.type.timer),
-                        SizedBox(height: space.xs),
-                        Text(
-                          state.isPaused
-                              ? '${kind.labelFor(l10n)} · ${l10n.pomodoroPausedSuffix}'
-                              : kind.labelFor(l10n),
-                          style: context.text.titleMedium!.copyWith(
-                            color: colors.onSurfaceVariant,
+                        if (running != null)
+                          Text(
+                            state.isPaused
+                                ? l10n.pomodoroPausedSuffix
+                                : l10n.pomodoroEndsAt(
+                                    formatTime(endTime(running)),
+                                  ),
+                            style: context.text.bodyLarge!.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),
@@ -229,105 +235,145 @@ class _PomodoroPageState extends ConsumerState<PomodoroPage> {
           _Controls(
             running: running != null,
             paused: state.isPaused,
+            skipTo: kind == PomodoroKind.foco
+                ? PomodoroKind.pausaCurta
+                : PomodoroKind.foco,
             onStart: () => controller.start(kind, taskId: idleTaskId),
             onPause: controller.pause,
             onResume: controller.resume,
             onStop: controller.stop,
+            onSkip: (next) async {
+              await controller.stop();
+              await controller.start(next, taskId: taskId);
+            },
           ),
+          SizedBox(height: space.xl),
+          const DailyGoalsStrip(padding: EdgeInsets.zero),
         ],
       ),
     );
   }
 }
 
+/// Parar, pausar (ou retomar) e pular para o próximo; parado, só iniciar.
 class _Controls extends StatelessWidget {
   const _Controls({
     required this.running,
     required this.paused,
+    required this.skipTo,
     required this.onStart,
     required this.onPause,
     required this.onResume,
     required this.onStop,
+    required this.onSkip,
   });
 
   final bool running;
   final bool paused;
+  final PomodoroKind skipTo;
   final VoidCallback onStart;
   final VoidCallback onPause;
   final VoidCallback onResume;
   final VoidCallback onStop;
+  final ValueChanged<PomodoroKind> onSkip;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (!running) {
-      return FilledButton.icon(
-        icon: const Icon(AppIcons.play),
-        label: Text(l10n.pomodoroStart),
-        onPressed: onStart,
-      );
-    }
-    return Row(
-      children: [
-        Expanded(
-          child: paused
-              ? FilledButton.icon(
-                  icon: const Icon(AppIcons.play),
-                  label: Text(l10n.pomodoroResume),
-                  onPressed: onResume,
-                )
-              : FilledButton.tonalIcon(
-                  icon: const Icon(AppIcons.pause),
-                  label: Text(l10n.pomodoroPause),
-                  onPressed: onPause,
-                ),
-        ),
-        SizedBox(width: context.space.md),
-        Expanded(
-          child: TextButton.icon(
-            icon: const Icon(AppIcons.stop),
-            label: Text(l10n.pomodoroStop),
-            onPressed: onStop,
+    final colors = context.colors;
+    final shape = RoundedRectangleBorder(borderRadius: context.radius.xlAll);
+    Widget main(IconData icon, String label, VoidCallback onPressed) =>
+        FilledButton.icon(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(148, 64),
+            shape: shape,
+            textStyle: context.text.titleMedium,
           ),
+          icon: Icon(icon),
+          label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          onPressed: onPressed,
+        );
+    Widget side(IconData icon, String tooltip, VoidCallback onPressed) =>
+        IconButton(
+          tooltip: tooltip,
+          icon: Icon(icon),
+          style: IconButton.styleFrom(
+            fixedSize: const Size.square(60),
+            backgroundColor: colors.surfaceContainerLow,
+            foregroundColor: colors.onSurface,
+            shape: shape,
+          ),
+          onPressed: onPressed,
+        );
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (running) ...[
+          side(AppIcons.stop, l10n.pomodoroStop, onStop),
+          SizedBox(width: context.space.md),
+        ],
+        Flexible(
+          child: !running
+              ? main(AppIcons.play, l10n.pomodoroStart, onStart)
+              : paused
+              ? main(AppIcons.play, l10n.pomodoroResume, onResume)
+              : main(AppIcons.pause, l10n.pomodoroPause, onPause),
         ),
+        if (running) ...[
+          SizedBox(width: context.space.md),
+          side(
+            AppIcons.skip,
+            l10n.pomodoroSkipTo(skipTo.labelFor(l10n).toLowerCase()),
+            () => onSkip(skipTo),
+          ),
+        ],
       ],
     );
   }
 }
 
-/// Tarefa do ciclo: ícone e título, com "Trocar".
-class _TaskRow extends ConsumerWidget {
-  const _TaskRow({required this.task, required this.onChange});
+/// Tarefa do ciclo, no centro; tocar troca.
+class _TaskButton extends StatelessWidget {
+  const _TaskButton({required this.task, required this.onChange});
 
   final Task? task;
   final VoidCallback onChange;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final task = this.task;
-    final resolver = ref.watch(appearanceResolverProvider);
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: task == null
-          ? const AppearanceBadge(colorKey: null, icon: AppIcons.task)
-          : AppearanceBadge(
-              colorKey: resolver.colorKeyOf(task),
-              icon: AppIcons.of(
-                resolver.iconKeyOf(task),
-                fallback: AppIcons.taskDefault(
-                  repeats: task.recurrenceRule != null,
+    return Tooltip(
+      message: l10n.pomodoroPickTask,
+      child: InkWell(
+        borderRadius: context.radius.lgAll,
+        onTap: onChange,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: context.space.md,
+            vertical: context.space.sm,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  task?.title ?? l10n.pomodoroNoTask,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: context.text.headlineMedium,
                 ),
               ),
-            ),
-      title: Text(
-        task?.title ?? l10n.pomodoroNoTask,
-        style: context.text.titleMedium,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
+              SizedBox(width: context.space.xs),
+              Icon(
+                AppIcons.dropdown,
+                size: AppIconSize.standard,
+                color: context.colors.onSurfaceVariant,
+              ),
+            ],
+          ),
+        ),
       ),
-      subtitle: Text(l10n.pomodoroLinkedTask),
-      trailing: TextButton(onPressed: onChange, child: Text(l10n.actionChange)),
     );
   }
 }

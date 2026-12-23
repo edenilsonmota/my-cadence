@@ -10,7 +10,6 @@ import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../shared/widgets/appearance_badge.dart';
 import '../../shared/widgets/empty_state.dart';
-import '../../shared/widgets/gradient_fab.dart';
 import '../../shared/widgets/skeleton.dart';
 import 'tags_logic.dart';
 import 'task_lists.dart';
@@ -146,7 +145,7 @@ class TagsPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navTags)),
-      floatingActionButton: GradientFab(
+      floatingActionButton: FloatingActionButton(
         tooltip: l10n.tagNew,
         onPressed: () => _createTag(context, ref, currentTags),
         child: const Icon(AppIcons.add),

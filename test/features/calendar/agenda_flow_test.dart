@@ -7,6 +7,7 @@ import 'package:my_cadence/data/repositories/pomodoro_repository.dart';
 import 'package:my_cadence/data/repositories/settings_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/features/calendar/calendar_providers.dart';
+import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -20,7 +21,7 @@ TasksRepository tasksOf(AppDatabase db) =>
 Future<void> goToAgenda(WidgetTester tester) async {
   await tester.tap(
     find.descendant(
-      of: find.byType(NavigationBar),
+      of: find.byType(CadenceNavigationBar),
       matching: find.text('Agenda'),
     ),
   );
@@ -81,7 +82,7 @@ void main() {
 
     expect(find.text('Novembro'), findsOneWidget);
     expect(find.text('Reunião'), findsOneWidget);
-    expect(find.text('14:00–15:00'), findsOneWidget);
+    expect(find.text('14:00'), findsOneWidget); // só a hora da grade
     expect(find.text('Aniversário'), findsOneWidget);
     expect(find.text('Correr'), findsNWidgets(3)); // real + 2 virtuais
     expect(find.text('Fora'), findsNothing);
@@ -178,12 +179,10 @@ void main() {
     await tester.longPressAt(Offset(grid.dx + 48 + 20, y));
     await settle(tester);
 
-    expect(find.text('Nova tarefa'), findsOneWidget);
-    expect(find.text('15:15'), findsOneWidget);
-    expect(find.text('16:15'), findsOneWidget);
+    expect(find.text('Hoje, das 15:15 às 16:15.'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'Ligar');
     await settle(tester);
-    await tester.tap(find.text('Salvar'));
+    await tester.tap(find.text('Criar tarefa').last);
     await settle(tester);
 
     final task = await taskNamed(tester, db, 'Ligar');

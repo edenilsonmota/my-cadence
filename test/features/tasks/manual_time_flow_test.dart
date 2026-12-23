@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/repositories/pomodoro_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
+import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -12,7 +13,7 @@ TasksRepository tasksOf(AppDatabase db) =>
 Future<void> openHub(WidgetTester tester, String title) async {
   await tester.tap(
     find.descendant(
-      of: find.byType(NavigationBar),
+      of: find.byType(CadenceNavigationBar),
       matching: find.text('Tarefas'),
     ),
   );

@@ -12,9 +12,7 @@ import '../../core/dates.dart';
 import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../shared/widgets/app_drawer.dart';
-import '../../shared/widgets/gradient_fab.dart';
 import '../../shared/widgets/tab_scaffold.dart';
-import '../sync/presentation/account_avatar.dart';
 import '../tasks/task_providers.dart';
 import 'calendar_entries.dart';
 import 'calendar_providers.dart';
@@ -72,33 +70,20 @@ class AgendaPage extends ConsumerWidget {
     final isTab = AppShell.isTab(context);
     return Scaffold(
       drawer: isTab ? const AppDrawer() : null,
-      appBar: AppBar(
-        titleSpacing: 0,
-        title: TextButton.icon(
-          style: TextButton.styleFrom(
-            foregroundColor: Theme.of(context).colorScheme.onSurface,
-            textStyle: Theme.of(context).textTheme.titleMedium,
-          ),
-          iconAlignment: IconAlignment.end,
-          icon: const Icon(AppIcons.dropdown),
-          label: Text(
-            title[0].toUpperCase() + title.substring(1),
-            maxLines: 1,
-            softWrap: false,
-          ),
-          onPressed: () async {
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: day,
-              firstDate: DateTime(2000),
-              lastDate: DateTime(2100),
-              helpText: l10n.agendaGoToDate,
-            );
-            if (picked != null) {
-              ref.read(calendarDayProvider.notifier).show(picked);
-            }
-          },
-        ),
+      appBar: TabAppBar(
+        title: title[0].toUpperCase() + title.substring(1),
+        onTitleTap: () async {
+          final picked = await showDatePicker(
+            context: context,
+            initialDate: day,
+            firstDate: DateTime(2000),
+            lastDate: DateTime(2100),
+            helpText: l10n.agendaGoToDate,
+          );
+          if (picked != null) {
+            ref.read(calendarDayProvider.notifier).show(picked);
+          }
+        },
         actions: [
           IconButton(
             tooltip: l10n.actionSearch,
@@ -111,13 +96,15 @@ class AgendaPage extends ConsumerWidget {
               if (found != null) openDay(found);
             },
           ),
-          IconButton(
-            tooltip: l10n.agendaGoToday,
-            icon: const Icon(AppIcons.goToday),
-            onPressed: () => ref
-                .read(calendarDayProvider.notifier)
-                .show(ref.read(todayProvider)),
-          ),
+          // Só quando se saiu de hoje, para o título ter espaço.
+          if (!isSameDay(day, ref.watch(todayProvider)))
+            IconButton(
+              tooltip: l10n.agendaGoToday,
+              icon: const Icon(AppIcons.goToday),
+              onPressed: () => ref
+                  .read(calendarDayProvider.notifier)
+                  .show(ref.read(todayProvider)),
+            ),
           PopupMenuButton<String>(
             tooltip: l10n.agendaView,
             icon: Icon(switch (mode) {
@@ -159,17 +146,17 @@ class AgendaPage extends ConsumerWidget {
               ),
             ],
           ),
-          if (isTab) const AccountAvatar(),
         ],
       ),
-      floatingActionButton: AboveNavBar(
-        child: GradientFab(
-          heroTag: null, // abas vivas no IndexedStack; ver CLAUDE.md
-          tooltip: l10n.tasksNew,
-          onPressed: () => context.push(Routes.newTask(date: day)),
-          child: const Icon(AppIcons.add),
-        ),
-      ),
+      // Na aba, criar fica no meio da barra.
+      floatingActionButton: isTab
+          ? null
+          : FloatingActionButton(
+              heroTag: null,
+              tooltip: l10n.tasksNew,
+              onPressed: () => context.push(Routes.newTask(date: day)),
+              child: const Icon(AppIcons.add),
+            ),
       bottomSheet: mode == CalendarMode.mes ? null : const _NextTaskSheet(),
       body: GestureDetector(
         // Deslizar para os lados troca de período.
@@ -179,13 +166,104 @@ class AgendaPage extends ConsumerWidget {
         },
         child: mode == CalendarMode.mes
             ? Padding(
-                // A grade do mês não rola: fica acima da barra flutuante.
+                // A grade do mês não rola: fica acima da área do sistema.
                 padding: EdgeInsets.only(
                   bottom: MediaQuery.paddingOf(context).bottom,
                 ),
                 child: MonthView(month: day, onOpenDay: openDay),
               )
-            : TimelineView(days: days, onOpenDay: openDay),
+            : Column(
+                children: [
+                  if (mode == CalendarMode.dia)
+                    _WeekStrip(
+                      selected: day,
+                      today: ref.watch(todayProvider),
+                      onSelect: ref.read(calendarDayProvider.notifier).show,
+                    ),
+                  Expanded(
+                    child: TimelineView(days: days, onOpenDay: openDay),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+/// A semana do dia aberto; tocar num dia vai para ele.
+class _WeekStrip extends StatelessWidget {
+  const _WeekStrip({
+    required this.selected,
+    required this.today,
+    required this.onSelect,
+  });
+
+  final DateTime selected;
+  final DateTime today;
+  final ValueChanged<DateTime> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final names = weekdaysShortFor(context.lang);
+    final monday = weekStart(selected);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        context.space.md,
+        0,
+        context.space.md,
+        context.space.sm,
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < 7; i++)
+            () {
+              final day = addDays(monday, i);
+              final on = isSameDay(day, selected);
+              final color = on
+                  ? colors.onPrimary
+                  : isSameDay(day, today)
+                  ? colors.primary
+                  : null;
+              return Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: on,
+                  child: Material(
+                    type: on ? MaterialType.canvas : MaterialType.transparency,
+                    color: on ? colors.primary : null,
+                    borderRadius: context.radius.lgAll,
+                    child: InkWell(
+                      borderRadius: context.radius.lgAll,
+                      onTap: () => onSelect(day),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          vertical: context.space.sm,
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              names[i],
+                              style: context.text.labelMedium!.copyWith(
+                                color: color ?? colors.onSurfaceVariant,
+                              ),
+                            ),
+                            SizedBox(height: context.space.xxs),
+                            Text(
+                              '${day.day}',
+                              style: context.text.titleMedium!.tabular.copyWith(
+                                color: color ?? colors.onSurface,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }(),
+        ],
       ),
     );
   }
@@ -221,7 +299,7 @@ class _NextTaskSheet extends ConsumerWidget {
       child: InkWell(
         onTap: () => context.push(Routes.task(next.task.id)),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 88, 10),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           child: Row(
             children: [
               Icon(AppIcons.time, size: 20, color: scheme.primary),

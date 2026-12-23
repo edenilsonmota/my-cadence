@@ -23,10 +23,10 @@ TextTheme buildTextTheme() {
       height: 1.1,
     ),
     displaySmall: TextStyle(
-      fontSize: 32,
-      fontWeight: FontWeight.w600,
-      letterSpacing: -0.4,
-      height: 1.15,
+      fontSize: 30,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.6,
+      height: 1.1,
     ),
     headlineLarge: TextStyle(
       fontSize: 28,
@@ -105,12 +105,11 @@ class AppTypography extends ThemeExtension<AppTypography> {
   final Color color;
   final Color muted;
 
-  /// Rótulo de seção: pequeno, caixa alta, espaçado ("HOJE").
+  /// Rótulo de seção ("Manhã", "Atrasadas · 2").
   TextStyle get section => TextStyle(
     fontFamily: AppFonts.ui,
-    fontSize: 11,
+    fontSize: 14,
     fontWeight: FontWeight.w600,
-    letterSpacing: 0.9,
     height: 1.3,
     color: muted,
   );
@@ -135,12 +134,23 @@ class AppTypography extends ThemeExtension<AppTypography> {
     fontFeatures: const [FontFeature.tabularFigures()],
   );
 
+  /// O número principal de uma tela (total de foco nas métricas).
+  TextStyle get hero => TextStyle(
+    fontFamily: AppFonts.ui,
+    fontSize: 52,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -2,
+    height: 1.05,
+    color: color,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
   /// Tempo do pomodoro.
   TextStyle get timer => TextStyle(
     fontFamily: AppFonts.ui,
     fontSize: 64,
-    fontWeight: FontWeight.w300,
-    letterSpacing: -1.5,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -2.5,
     height: 1,
     color: color,
     fontFeatures: const [FontFeature.tabularFigures()],

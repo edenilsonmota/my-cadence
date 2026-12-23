@@ -6,6 +6,7 @@ import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/features/tasks/alarm_diagnostics.dart';
 import 'package:my_cadence/features/tasks/daily_reminders.dart';
 import 'package:my_cadence/features/tasks/reminder_offsets.dart';
+import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
 
 import '../../helpers/fake_scheduler.dart';
 import '../../helpers/pump_app.dart';
@@ -75,7 +76,7 @@ void main() {
 
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationBar),
+        of: find.byType(CadenceNavigationBar),
         matching: find.text('Tarefas'),
       ),
     );
@@ -86,21 +87,16 @@ void main() {
     await settle(tester);
 
     // Marca um lembrete → banner de diagnóstico bloqueante aparece.
-    final chip = find.widgetWithText(FilterChip, 'Na hora');
-    await tester.dragUntilVisible(
-      chip,
-      find.byType(ListView).first,
-      const Offset(0, -200),
-    );
+    await tester.tap(find.text('Lembrar'));
     await settle(tester);
-    await tester.tap(chip);
+    await tester.tap(find.text('Na hora'));
     await settle(tester);
 
     final verDiag = find.text('Ver diagnóstico');
     await tester.dragUntilVisible(
       verDiag,
-      find.byType(ListView).first,
-      const Offset(0, -150),
+      find.byType(Scrollable).last,
+      const Offset(0, -100),
     );
     await settle(tester);
     expect(verDiag, findsOneWidget);
@@ -156,7 +152,7 @@ void main() {
       // Abre a tarefa e entra em Editar.
       await tester.tap(
         find.descendant(
-          of: find.byType(NavigationBar),
+          of: find.byType(CadenceNavigationBar),
           matching: find.text('Tarefas'),
         ),
       );
@@ -168,43 +164,15 @@ void main() {
       await tester.tap(find.byTooltip('Editar'));
       await settle(tester);
 
-      // Seleciona dois lembretes: "Na hora" e "1 dia antes".
-      final onTime = find.widgetWithText(FilterChip, 'Na hora');
-      await tester.dragUntilVisible(
-        onTime,
-        find.byType(ListView).first,
-        const Offset(0, -200),
-      );
-      await settle(tester);
-      await tester.tap(onTime);
-      await settle(tester);
-
-      final oneDay = find.widgetWithText(FilterChip, '1 dia antes');
-      await tester.ensureVisible(oneDay);
-      await tester.tap(oneDay);
-      await settle(tester);
-
-      // Troca o modo do lembrete para Alarme (só alarmes com hora têm Adiar).
-      final alarmMode = find.text('Alarme');
-      await tester.dragUntilVisible(
-        alarmMode,
-        find.byType(ListView).first,
-        const Offset(0, -150),
-      );
-      await settle(tester);
-      await tester.tap(alarmMode);
-      await settle(tester);
-
-      // Ativa "Insistir se atrasar": A cada 15 min.
-      final nag15 = find.widgetWithText(ChoiceChip, 'A cada 15 min');
-      await tester.dragUntilVisible(
-        nag15,
-        find.byType(ListView).first,
-        const Offset(0, -200),
-      );
-      await settle(tester);
-      await tester.tap(nag15);
-      await settle(tester);
+      // Dois lembretes, modo Alarme (só alarmes com hora têm Adiar) e
+      // insistir a cada 15 min.
+      await editTaskField(tester, 'Lembrar', () async {
+        for (final label in ['Na hora', '1 dia antes', 'Alarme', '15 min']) {
+          await tester.ensureVisible(find.text(label));
+          await tester.tap(find.text(label));
+          await settle(tester);
+        }
+      });
 
       await tester.tap(find.text('Salvar'));
       await settle(tester);

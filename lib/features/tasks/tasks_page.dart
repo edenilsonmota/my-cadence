@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/l10n/l10n.dart';
+import '../../app/router.dart';
 import '../../app/shell.dart';
 import '../../app/theme/app_theme.dart';
-import '../../data/db/enums.dart';
+import '../../core/dates.dart';
+import '../../data/db/database.dart';
 import '../../shared/widgets/app_drawer.dart';
 import '../../shared/widgets/empty_state.dart';
-import '../../shared/widgets/gradient_fab.dart';
+import '../../shared/widgets/form_controls.dart';
+import '../../shared/widgets/section_header.dart';
 import '../../shared/widgets/skeleton.dart';
 import '../../shared/widgets/tab_scaffold.dart';
 import '../../shared/widgets/tag_chip.dart';
-import '../sync/presentation/account_avatar.dart';
-import 'quick_add_sheet.dart';
 import 'task_lists.dart';
 import 'task_providers.dart';
 import 'widgets/task_tile.dart';
@@ -64,8 +66,12 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     final expandAll = filter.query.trim().isNotEmpty || filter.activeCount > 0;
     final isTab = AppShell.isTab(context);
 
+    final view = ref.watch(taskViewProvider);
+    final done = ref.watch(doneTasksProvider);
+
     return Scaffold(
-      appBar: AppBar(
+      appBar: TabAppBar(
+        title: l10n.navTasks,
         leading: _searching
             ? IconButton(
                 tooltip: l10n.tasksCloseSearch,
@@ -73,7 +79,7 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                 onPressed: _closeSearch,
               )
             : null,
-        title: _searching
+        titleWidget: _searching
             ? TextField(
                 controller: _search,
                 autofocus: true,
@@ -83,7 +89,7 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                 ),
                 onChanged: _setQuery,
               )
-            : Text(l10n.navTasks),
+            : null,
         actions: [
           if (!_searching)
             IconButton(
@@ -106,90 +112,197 @@ class _TasksPageState extends ConsumerState<TasksPage> {
               builder: (_) => const _FilterSheet(),
             ),
           ),
-          if (!_searching && isTab) const AccountAvatar(),
         ],
       ),
       drawer: isTab ? const AppDrawer() : null,
-      floatingActionButton: AboveNavBar(
-        child: GradientFab(
-          // Cada aba tem seu FAB vivo no IndexedStack: sem Hero, para não colidir.
-          heroTag: null,
-          tooltip: l10n.tasksNew,
-          onPressed: () => showQuickAdd(context),
-          child: const Icon(AppIcons.add),
-        ),
-      ),
-      body: tree.when(
-        loading: () => const SkeletonList(),
-        error: (_, _) =>
-            EmptyState(icon: AppIcons.error, message: l10n.tasksLoadError),
-        data: (nodes) {
-          if (nodes.isEmpty) {
-            return expandAll
-                ? EmptyState(
-                    icon: AppIcons.filterOff,
-                    message: l10n.tasksNoMatches,
-                    action: TextButton(
-                      onPressed: () {
-                        _closeSearch();
-                        ref.read(taskFilterProvider.notifier).clear();
-                      },
-                      child: Text(l10n.tasksClearFilters),
-                    ),
-                  )
-                : EmptyState(
-                    icon: AppIcons.tasks,
-                    message: l10n.tasksEmptyCreated,
-                    action: FilledButton.tonal(
-                      onPressed: () => showQuickAdd(context),
-                      child: Text(l10n.tasksCreate),
-                    ),
-                  );
-          }
-          final rows = <Widget>[];
-          void addRows(List<TaskNode> level, int depth) {
-            for (final node in level) {
-              final id = node.task.id;
-              final open = expandAll || _expanded.contains(id);
-              rows.add(
-                SwipeableTaskTile(
-                  key: ValueKey(id),
-                  tile: TaskTile(
-                    task: node.task,
-                    today: today,
-                    depth: depth,
-                    trailing: node.children.isEmpty || expandAll
-                        ? null
-                        : IconButton(
-                            tooltip: open
-                                ? l10n.tasksCollapseSubtasks
-                                : l10n.tasksExpandSubtasks,
-                            icon: Icon(
-                              open ? AppIcons.collapse : AppIcons.expand,
-                            ),
-                            onPressed: () => setState(
-                              () => open
-                                  ? _expanded.remove(id)
-                                  : _expanded.add(id),
-                            ),
-                          ),
-                  ),
-                ),
-              );
-              if (open) addRows(node.children, depth + 1);
-            }
-          }
-
-          addRows(nodes, 0);
-          return ListView(
-            padding: EdgeInsets.only(
-              bottom: 88 + MediaQuery.paddingOf(context).bottom,
+      floatingActionButton: isTab
+          ? null
+          : FloatingActionButton(
+              heroTag: null,
+              tooltip: l10n.tasksNew,
+              onPressed: () => context.push(Routes.newTask()),
+              child: const Icon(AppIcons.add),
             ),
-            children: rows,
-          );
-        },
+      body: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              context.space.xl,
+              context.space.xs,
+              context.space.xl,
+              context.space.sm,
+            ),
+            child: SegmentRow<TaskView>(
+              options: [
+                (TaskView.abertas, l10n.tasksOpen),
+                (TaskView.rotinas, l10n.statsRoutines),
+                (TaskView.feitas, l10n.tasksDone),
+              ],
+              selected: view,
+              onSelected: ref.read(taskViewProvider.notifier).set,
+            ),
+          ),
+          Expanded(
+            child: tree.when(
+              loading: () => const SkeletonList(),
+              error: (_, _) => EmptyState(
+                icon: AppIcons.error,
+                message: l10n.tasksLoadError,
+              ),
+              data: (nodes) {
+                final rows = switch (view) {
+                  TaskView.abertas => _openRows(
+                    nodes,
+                    today,
+                    filter,
+                    expandAll,
+                  ),
+                  TaskView.rotinas => _nodeRows(
+                    routineNodes(nodes),
+                    today,
+                    expandAll,
+                  ),
+                  TaskView.feitas => _doneRows(done, today),
+                };
+                if (rows.isEmpty) return _empty(context, view, expandAll);
+                return ListView(
+                  key: PageStorageKey(view),
+                  padding: EdgeInsets.only(
+                    bottom:
+                        context.space.xxxl +
+                        MediaQuery.paddingOf(context).bottom,
+                  ),
+                  children: rows,
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
+  }
+
+  Widget _empty(BuildContext context, TaskView view, bool filtering) {
+    final l10n = context.l10n;
+    if (filtering) {
+      return EmptyState(
+        icon: AppIcons.filterOff,
+        message: l10n.tasksNoMatches,
+        action: TextButton(
+          onPressed: () {
+            _closeSearch();
+            ref.read(taskFilterProvider.notifier).clear();
+          },
+          child: Text(l10n.tasksClearFilters),
+        ),
+      );
+    }
+    return EmptyState(
+      icon: view == TaskView.rotinas ? AppIcons.repeat : AppIcons.tasks,
+      message: switch (view) {
+        TaskView.abertas => l10n.tasksEmptyCreated,
+        TaskView.rotinas => l10n.tasksNoRoutines,
+        TaskView.feitas => l10n.tasksNoneDone,
+      },
+      action: view == TaskView.feitas
+          ? null
+          : FilledButton.tonal(
+              onPressed: () => context.push(Routes.newTask()),
+              child: Text(l10n.tasksCreate),
+            ),
+    );
+  }
+
+  /// Abertas por prazo; com outra ordenação escolhida, uma lista só.
+  List<Widget> _openRows(
+    List<TaskNode> nodes,
+    DateTime today,
+    TaskFilter filter,
+    bool expandAll,
+  ) {
+    if (filter.sort != TaskSort.manual && filter.sort != TaskSort.prazo) {
+      return _nodeRows(nodes, today, expandAll);
+    }
+    final l10n = context.l10n;
+    return [
+      for (final MapEntry(key: group, value: list) in groupByDue(
+        nodes,
+        today,
+      ).entries) ...[
+        SectionHeader(
+          switch (group) {
+            TaskGroup.atrasadas => l10n.todayOverdue,
+            TaskGroup.hoje => l10n.quickDateToday,
+            TaskGroup.proximas => l10n.tasksUpcoming,
+            TaskGroup.semData => l10n.todayUndated,
+            TaskGroup.pausadas => l10n.tasksPausedGroup,
+          },
+          color: group == TaskGroup.atrasadas
+              ? context.palette.late.strong
+              : null,
+        ),
+        ..._nodeRows(list, today, expandAll),
+      ],
+    ];
+  }
+
+  List<Widget> _nodeRows(
+    List<TaskNode> level,
+    DateTime today,
+    bool expandAll, [
+    int depth = 0,
+  ]) {
+    final l10n = context.l10n;
+    final rows = <Widget>[];
+    for (final node in level) {
+      final id = node.task.id;
+      final open = expandAll || _expanded.contains(id);
+      rows.add(
+        SwipeableTaskTile(
+          key: ValueKey(id),
+          tile: TaskTile(
+            task: node.task,
+            today: today,
+            depth: depth,
+            trailing: node.children.isEmpty || expandAll
+                ? null
+                : IconButton(
+                    tooltip: open
+                        ? l10n.tasksCollapseSubtasks
+                        : l10n.tasksExpandSubtasks,
+                    icon: Icon(open ? AppIcons.collapse : AppIcons.expand),
+                    onPressed: () => setState(
+                      () => open ? _expanded.remove(id) : _expanded.add(id),
+                    ),
+                  ),
+          ),
+        ),
+      );
+      if (open) {
+        rows.addAll(_nodeRows(node.children, today, expandAll, depth + 1));
+      }
+    }
+    return rows;
+  }
+
+  /// Feitas, com um título a cada dia de conclusão.
+  List<Widget> _doneRows(List<Task> tasks, DateTime today) {
+    final rows = <Widget>[];
+    DateTime? current;
+    for (final task in tasks) {
+      final day = startOfDay(task.completedAt ?? task.updatedAt);
+      if (day != current) {
+        current = day;
+        rows.add(SectionHeader(formatRelative(day, today, lang: context.lang)));
+      }
+      rows.add(
+        SwipeableTaskTile(
+          key: ValueKey(task.id),
+          tile: TaskTile(task: task, today: today),
+        ),
+      );
+    }
+    return rows;
   }
 }
 
@@ -237,21 +350,6 @@ class _FilterSheet extends ConsumerWidget {
                     onSelected: (_) =>
                         notifier.update((f) => f.copyWith(sort: sort)),
                   ),
-              ],
-            ),
-            _ChipGroup(
-              title: l10n.fieldStatus,
-              children: [
-                for (final status in TaskStatus.values)
-                  if (status != TaskStatus.pausada)
-                    FilterChip(
-                      label: Text(status.labelFor(l10n)),
-                      selected: filter.statuses.contains(status),
-                      onSelected: (_) => notifier.update(
-                        (f) =>
-                            f.copyWith(statuses: toggled(f.statuses, status)),
-                      ),
-                    ),
               ],
             ),
             _ChipGroup(

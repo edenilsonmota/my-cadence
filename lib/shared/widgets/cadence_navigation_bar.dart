@@ -5,76 +5,114 @@ import '../../app/nav_tabs.dart';
 import '../../app/theme/app_theme.dart';
 import 'nav_tab_icon.dart';
 
-/// Barra de navegação inferior compartilhada entre o shell e a prévia nos
-/// ajustes. Com 6 abas, reduz levemente o ícone e o rótulo para caber bem em
-/// telas estreitas (360 dp).
+/// Barra inferior do shell (e a prévia nos ajustes): as abas com o botão de
+/// criar tarefa no meio.
 class CadenceNavigationBar extends StatelessWidget {
   const CadenceNavigationBar({
     required this.tabs,
     required this.selectedIndex,
     required this.onDestinationSelected,
-    this.floating = false,
+    required this.onCreate,
     super.key,
   });
-
-  /// Dentro da pílula de vidro do shell: sem fundo próprio e mais baixa.
-  final bool floating;
 
   final List<NavTab> tabs;
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
+  final VoidCallback onCreate;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final compact = tabs.length > 5;
-    final bar = NavigationBar(
-      height: floating ? 64 : null,
-      backgroundColor: floating
-          ? context.colors.surface.withValues(alpha: 0)
-          : null,
-      elevation: floating ? 0 : null,
-      selectedIndex: selectedIndex,
-      onDestinationSelected: onDestinationSelected,
-      destinations: [
-        for (final tab in tabs)
-          NavigationDestination(
-            icon: NavTabIcon(tab),
-            selectedIcon: NavTabIcon(tab, active: true),
-            label: tab.labelFor(l10n),
-          ),
-      ],
+    final space = context.space;
+    final colors = context.colors;
+    final middle = (tabs.length + 1) ~/ 2;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: space.sm, vertical: space.sm),
+      child: Row(
+        children: [
+          for (final (i, tab) in tabs.indexed) ...[
+            if (i == middle)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: space.sm),
+                child: IconButton(
+                  tooltip: l10n.tasksNew,
+                  onPressed: onCreate,
+                  icon: const Icon(AppIcons.add, size: AppIconSize.action),
+                  style: IconButton.styleFrom(
+                    fixedSize: const Size(60, 52),
+                    backgroundColor: colors.primary,
+                    foregroundColor: colors.onPrimary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: context.radius.lgAll,
+                    ),
+                  ),
+                ),
+              ),
+            Expanded(
+              child: _Destination(
+                tab: tab,
+                label: tab.labelFor(l10n),
+                selected: i == selectedIndex,
+                onTap: () => onDestinationSelected(i),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
-    if (!compact) return bar;
+  }
+}
 
-    final base = Theme.of(context).navigationBarTheme;
-    final c = context.colors;
-    final micro = context.type.micro;
-    return NavigationBarTheme(
-      data: base.copyWith(
-        labelPadding: EdgeInsets.zero,
-        // Com 6 abas a vaga é mais estreita que a pílula padrão (64 dp).
-        indicatorShape: const CircleBorder(),
-        iconTheme: WidgetStateProperty.resolveWith(
-          (states) => IconThemeData(
-            size: AppIconSize.standard,
-            color: states.contains(WidgetState.selected)
-                ? c.onSecondaryContainer
-                : c.onSurfaceVariant,
-          ),
-        ),
-        labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => micro.copyWith(
-            fontWeight: states.contains(WidgetState.selected)
-                ? FontWeight.w600
-                : FontWeight.w500,
-            color: states.contains(WidgetState.selected)
-                ? c.onSurface
-                : c.onSurfaceVariant,
+class _Destination extends StatelessWidget {
+  const _Destination({
+    required this.tab,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final NavTab tab;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: context.radius.lgAll,
+        child: SizedBox(
+          height: 56,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconTheme.merge(
+                data: IconThemeData(
+                  size: AppIconSize.action,
+                  color: selected ? colors.primary : colors.onSurfaceVariant,
+                ),
+                child: NavTabIcon(tab, active: selected),
+              ),
+              SizedBox(height: context.space.xs),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textScaler: TextScaler.noScaling,
+                style: context.text.labelSmall!.copyWith(
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? colors.onSurface : colors.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
         ),
       ),
-      child: bar,
     );
   }
 }

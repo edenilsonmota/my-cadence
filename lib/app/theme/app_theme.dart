@@ -4,22 +4,22 @@ import 'package:flutter/material.dart';
 import 'package:material_color_utilities/material_color_utilities.dart';
 
 import 'components.dart';
-import 'glass.dart';
 import 'palette.dart';
+import 'surfaces.dart';
 import 'theme_settings.dart';
 import 'tokens.dart';
 import 'typography.dart';
 
 export 'app_icons.dart';
-export 'glass.dart';
 export 'icon_catalog.dart';
 export 'palette.dart';
+export 'surfaces.dart';
 export 'theme_settings.dart';
 export 'tokens.dart';
 export 'typography.dart';
 
 /// Cor de marca (usada como padrão de referência).
-const brandSeed = Color(0xFF5B9DFF);
+const brandSeed = Color(0xFF4FD0AE);
 
 /// Cor visual da bolinha no seletor de cor de destaque e do check sobre ela.
 extension AppAccentSwatch on AppAccentColor {
@@ -31,11 +31,11 @@ extension AppAccentSwatch on AppAccentColor {
 }
 
 /// Constrói o tema claro, escuro neutro ou escuro "Lights out" (preto puro OLED
-/// com alto contraste), aplicando [accent] apenas nos destaques e controles —
-/// sem tingir os fundos neutros.
+/// com alto contraste), aplicando [accent] apenas nos destaques e controles.
+/// Os fundos são neutros com um leve tom do verde da marca.
 ThemeData buildTheme(
   Brightness brightness, {
-  AppAccentColor accent = AppAccentColor.azul,
+  AppAccentColor accent = AppAccentColor.verde,
   bool lightsOut = false,
 }) {
   final isDark = brightness == Brightness.dark;
@@ -65,20 +65,20 @@ ThemeData buildTheme(
       onSecondary: const Color(0xFFFFFFFF),
       secondaryContainer: container,
       onSecondaryContainer: onContainer,
-      surface: const Color(0xFFFAFAFC),
-      surfaceDim: const Color(0xFFECECF0),
+      surface: const Color(0xFFFFFFFF),
+      surfaceDim: const Color(0xFFE9EFEC),
       surfaceBright: const Color(0xFFFFFFFF),
       surfaceContainerLowest: const Color(0xFFFFFFFF),
-      surfaceContainerLow: const Color(0xFFF3F3F6),
-      surfaceContainer: const Color(0xFFECECF0),
-      surfaceContainerHigh: const Color(0xFFE5E5EB),
-      surfaceContainerHighest: const Color(0xFFDDDDE4),
-      onSurface: const Color(0xFF141418),
-      onSurfaceVariant: const Color(0xFF555562),
-      outline: const Color(0xFF7A7A88),
-      outlineVariant: const Color(0xFFD6D6DF),
-      inverseSurface: const Color(0xFF1E1E24),
-      onInverseSurface: const Color(0xFFF5F5F8),
+      surfaceContainerLow: const Color(0xFFF0F4F2),
+      surfaceContainer: const Color(0xFFE9EFEC),
+      surfaceContainerHigh: const Color(0xFFDFE7E3),
+      surfaceContainerHighest: const Color(0xFFD5DFDA),
+      onSurface: const Color(0xFF111917),
+      onSurfaceVariant: const Color(0xFF53605B),
+      outline: const Color(0xFF74827C),
+      outlineVariant: const Color(0xFFCBD6D1),
+      inverseSurface: const Color(0xFF1A201E),
+      onInverseSurface: const Color(0xFFF1F5F3),
       inversePrimary: hctTone(math.max(hct.chroma, 52), 72),
     );
   } else if (highContrastDark) {
@@ -112,7 +112,7 @@ ThemeData buildTheme(
       inversePrimary: hctTone(math.max(hct.chroma, 48), 40),
     );
   } else {
-    final primary = hctTone(math.max(hct.chroma, 52), 70);
+    final primary = hctTone(math.max(math.min(hct.chroma, 60), 44), 79);
     final onPrimary = hctTone(math.min(hct.chroma, 36), 12);
     final container = hctTone(math.min(hct.chroma, 38), 24);
     final onContainer = hctTone(math.min(hct.chroma, 22), 92);
@@ -125,20 +125,20 @@ ThemeData buildTheme(
       onSecondary: onPrimary,
       secondaryContainer: container,
       onSecondaryContainer: onContainer,
-      surface: const Color(0xFF121214),
-      surfaceDim: const Color(0xFF0E0E10),
-      surfaceBright: const Color(0xFF2C2C30),
-      surfaceContainerLowest: const Color(0xFF0B0B0D),
-      surfaceContainerLow: const Color(0xFF17171A),
-      surfaceContainer: const Color(0xFF1D1D21),
-      surfaceContainerHigh: const Color(0xFF242429),
-      surfaceContainerHighest: const Color(0xFF2E2E34),
-      onSurface: const Color(0xFFF2F2F5),
-      onSurfaceVariant: const Color(0xFFA8A8B3),
-      outline: const Color(0xFF6E6E78),
-      outlineVariant: const Color(0xFF303038),
-      inverseSurface: const Color(0xFFF2F2F5),
-      onInverseSurface: const Color(0xFF17171A),
+      surface: const Color(0xFF101413),
+      surfaceDim: const Color(0xFF0C100F),
+      surfaceBright: const Color(0xFF2D3633),
+      surfaceContainerLowest: const Color(0xFF0B0F0E),
+      surfaceContainerLow: const Color(0xFF1A201E),
+      surfaceContainer: const Color(0xFF202725),
+      surfaceContainerHigh: const Color(0xFF28312E),
+      surfaceContainerHighest: const Color(0xFF313B38),
+      onSurface: const Color(0xFFF1F5F3),
+      onSurfaceVariant: const Color(0xFFA3B0AB),
+      outline: const Color(0xFF74827C),
+      outlineVariant: const Color(0xFF2F3936),
+      inverseSurface: const Color(0xFFF1F5F3),
+      onInverseSurface: const Color(0xFF1A201E),
       inversePrimary: hctTone(math.max(hct.chroma, 48), 42),
     );
   }
@@ -153,18 +153,7 @@ ThemeData buildTheme(
       const AppMotion(),
       AppPalette.of(brightness, lightsOut: highContrastDark),
       AppTypography(color: scheme.onSurface, muted: scheme.onSurfaceVariant),
-      AppGlass.of(
-        scheme,
-        lightsOut: highContrastDark,
-        // Fim do degradê: o mesmo destaque com o matiz girado e mais claro.
-        accentEnd: Color(
-          Hct.from(
-            (hct.hue + 28) % 360,
-            math.max(hct.chroma, 48),
-            isDark ? 78 : 52,
-          ).toInt(),
-        ),
-      ),
+      AppSurfaces.of(scheme),
     ],
   );
   return applyComponentThemes(typed);
@@ -176,7 +165,7 @@ extension ThemeTokens on BuildContext {
   AppRadius get radius => Theme.of(this).extension<AppRadius>()!;
   AppPalette get palette => Theme.of(this).extension<AppPalette>()!;
   AppTypography get type => Theme.of(this).extension<AppTypography>()!;
-  AppGlass get glass => Theme.of(this).extension<AppGlass>()!;
+  AppSurfaces get surfaces => Theme.of(this).extension<AppSurfaces>()!;
 
   /// Durações já respeitando "remover animações" do sistema.
   AppMotion get motion =>

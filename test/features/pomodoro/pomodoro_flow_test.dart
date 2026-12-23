@@ -6,6 +6,7 @@ import 'package:my_cadence/data/repositories/pomodoro_repository.dart';
 import 'package:my_cadence/data/repositories/settings_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/features/pomodoro/pomodoro_logic.dart';
+import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -15,7 +16,7 @@ TasksRepository tasksOf(AppDatabase db) =>
 Future<void> openHubAndStartFocus(WidgetTester tester, String title) async {
   await tester.tap(
     find.descendant(
-      of: find.byType(NavigationBar),
+      of: find.byType(CadenceNavigationBar),
       matching: find.text('Tarefas'),
     ),
   );
@@ -57,7 +58,7 @@ void main() {
     await tester.tap(find.text('Pausar'));
     await settle(tester);
     expect(find.text('Retomar'), findsOneWidget);
-    expect(find.text('Foco · pausado'), findsOneWidget);
+    expect(find.text('pausado'), findsOneWidget);
     expect(awake, [true, false]);
 
     now = DateTime(2026, 11, 23, 9, 20); // 10 min pausado: continua 15:00
@@ -71,17 +72,25 @@ void main() {
     await tester.tap(find.byTooltip('Voltar'));
     await settle(tester);
     expect(awake.last, isFalse);
-    expect(find.text('Foco · 15:00'), findsOneWidget);
+    expect(find.text('15:00'), findsOneWidget);
     expect(find.text('Estudar'), findsWidgets);
 
     // Toque no mini-player abre a tela.
-    await tester.tap(find.text('Foco · 15:00'));
+    await tester.tap(find.text('15:00'));
     await settle(tester);
     expect(
       find.descendant(of: find.byType(AppBar), matching: find.text('Pomodoro')),
       findsOneWidget,
     );
-    expect(find.text('Parar'), findsOneWidget);
+    expect(find.byTooltip('Parar'), findsOneWidget);
+    expect(find.text('Foco 1 de 4'), findsOneWidget);
+    expect(find.text('termina às 09:35'), findsOneWidget);
+
+    // Pular leva direto à pausa.
+    await tester.tap(find.byTooltip('Pular para pausa curta'));
+    await settle(tester);
+    expect(find.text('05:00'), findsOneWidget);
+    expect(find.text('Pausa curta'), findsOneWidget);
   });
 
   testWidgets(
@@ -158,16 +167,10 @@ void main() {
     expect(find.text('Foco concluído!'), findsOneWidget);
     expect(find.text('Concluir "Ligar"'), findsOneWidget);
     // O próximo foco já vem com a mesma tarefa.
-    expect(find.widgetWithText(ListTile, 'Ligar'), findsWidgets);
-    await tester.dragUntilVisible(
-      find.text('Tarefa vinculada'),
-      find.byType(ListView).first,
-      const Offset(0, -200),
-    );
     expect(
-      find.ancestor(
-        of: find.text('Tarefa vinculada'),
-        matching: find.widgetWithText(ListTile, 'Ligar'),
+      find.descendant(
+        of: find.byTooltip('Tarefa do foco'),
+        matching: find.text('Ligar'),
       ),
       findsOneWidget,
     );

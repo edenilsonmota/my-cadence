@@ -6,22 +6,16 @@ import '../../data/providers.dart';
 import '../tasks/task_providers.dart';
 import 'stats_logic.dart';
 
-/// Quantos intervalos o gráfico de foco mostra em cada agrupamento.
-const bucketCount = {Bucket.dia: 14, Bucket.semana: 12, Bucket.mes: 12};
-
-/// Semanas do heatmap de rotinas (cabe em 360 dp).
-const heatmapWeeks = 17;
-
-/// Agrupamento escolhido no gráfico de foco.
-final statsBucketProvider = NotifierProvider<StatsBucketNotifier, Bucket>(
-  StatsBucketNotifier.new,
+/// Período escolhido no topo das Métricas.
+final statsPeriodProvider = NotifierProvider<StatsPeriodNotifier, StatsPeriod>(
+  StatsPeriodNotifier.new,
 );
 
-class StatsBucketNotifier extends Notifier<Bucket> {
+class StatsPeriodNotifier extends Notifier<StatsPeriod> {
   @override
-  Bucket build() => Bucket.dia;
+  StatsPeriod build() => StatsPeriod.semana;
 
-  void set(Bucket b) => state = b;
+  void set(StatsPeriod p) => state = p;
 }
 
 enum FocusGroup { tarefa, tag }
@@ -32,12 +26,12 @@ final focusGroupProvider = NotifierProvider<FocusGroupNotifier, FocusGroup>(
 
 class FocusGroupNotifier extends Notifier<FocusGroup> {
   @override
-  FocusGroup build() => FocusGroup.tarefa;
+  FocusGroup build() => FocusGroup.tag;
 
   void set(FocusGroup g) => state = g;
 }
 
-/// Sessões dos últimos 12 meses (cobre todos os agrupamentos).
+/// Sessões dos últimos 12 meses (os 6 da tela e os 6 da comparação).
 final statsSessionsProvider = StreamProvider.autoDispose<List<PomodoroSession>>(
   (ref) {
     final today = ref.watch(todayProvider);
@@ -50,14 +44,15 @@ final statsSessionsProvider = StreamProvider.autoDispose<List<PomodoroSession>>(
   },
 );
 
-/// Conclusões de rotina no período do heatmap.
+/// Histórico das rotinas nos 6 meses da tela (e na semana atual, que pode
+/// começar antes ou terminar depois do mês).
 final statsCompletionsProvider =
     StreamProvider.autoDispose<List<TaskCompletion>>((ref) {
       final today = ref.watch(todayProvider);
       return ref
           .watch(tasksRepositoryProvider)
           .watchCompletionsBetween(
-            heatmapStart(today, heatmapWeeks),
-            addDays(today, 1),
+            periodRange(StatsPeriod.semestre, today).from,
+            addDays(today, 7),
           );
     });

@@ -9,20 +9,119 @@ import '../../app/theme/app_theme.dart';
 import '../../features/sync/presentation/account_avatar.dart';
 import 'app_drawer.dart';
 
-/// Scaffold padrão das telas principais: quando está como aba no shell, mostra
-/// o menu lateral e o avatar da conta; quando abre por cima do shell, mostra o
-/// botão de voltar.
+/// Topo das telas principais: título grande à esquerda. Na aba, a conta e o
+/// menu lateral ficam à direita; aberta por cima do shell, há o botão de
+/// voltar.
+class TabAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const TabAppBar({
+    required this.title,
+    this.subtitle,
+    this.onTitleTap,
+    this.leading,
+    this.titleWidget,
+    this.actions = const [],
+    super.key,
+  });
+
+  final String title;
+  final String? subtitle;
+
+  /// Tocar no título (a Agenda abre o calendário) mostra uma seta ao lado.
+  final VoidCallback? onTitleTap;
+
+  /// No lugar do título (campo de busca): esconde a conta e o menu.
+  final Widget? leading;
+  final Widget? titleWidget;
+  final List<Widget> actions;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(72);
+
+  @override
+  Widget build(BuildContext context) {
+    final isTab = AppShell.isTab(context);
+    final space = context.space;
+    return IconButtonTheme(
+      // Botões mais juntos: o título é grande e divide a linha com eles.
+      data: const IconButtonThemeData(
+        style: ButtonStyle(visualDensity: VisualDensity(horizontal: -1)),
+      ),
+      child: AppBar(
+        toolbarHeight: 72,
+        automaticallyImplyLeading: !isTab,
+        leading: leading,
+        titleSpacing: leading == null && isTab ? space.xl : 0,
+        actionsPadding: EdgeInsets.only(right: space.sm),
+        title: titleWidget ?? _title(context),
+        actions: [
+          ...actions,
+          if (isTab && titleWidget == null) ...[
+            const AccountAvatar(),
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+              icon: const Icon(AppIcons.menu),
+              onPressed: () => Scaffold.of(context).openDrawer(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _title(BuildContext context) {
+    final text = FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        children: [
+          Text(title, style: context.text.displaySmall),
+          if (onTitleTap != null) ...[
+            SizedBox(width: context.space.xs),
+            const Icon(AppIcons.dropdown, size: AppIconSize.standard),
+          ],
+        ],
+      ),
+    );
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        text,
+        if (subtitle != null)
+          Text(
+            subtitle!,
+            style: context.text.bodyMedium!.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
+          ),
+      ],
+    );
+    return onTitleTap == null
+        ? content
+        : InkWell(
+            onTap: onTitleTap,
+            borderRadius: context.radius.smAll,
+            child: content,
+          );
+  }
+}
+
+/// Scaffold padrão das telas principais, com [TabAppBar], busca e menu.
 class TabScaffold extends StatelessWidget {
   const TabScaffold({
     required this.title,
     required this.body,
+    this.subtitle,
     this.floatingActionButton,
     this.actions,
     super.key,
   });
 
   final String title;
+  final String? subtitle;
   final Widget body;
+
+  /// Só fora das abas: na aba, criar fica no meio da barra.
   final Widget? floatingActionButton;
   final List<Widget>? actions;
 
@@ -30,8 +129,9 @@ class TabScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final isTab = AppShell.isTab(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
+      appBar: TabAppBar(
+        title: title,
+        subtitle: subtitle,
         actions: [
           ...?actions,
           if (isTab)
@@ -40,32 +140,11 @@ class TabScaffold extends StatelessWidget {
               icon: const Icon(AppIcons.search),
               onPressed: () => context.push(Routes.search),
             ),
-          if (isTab) const AccountAvatar(),
         ],
       ),
       drawer: isTab ? const AppDrawer() : null,
       body: body,
-      floatingActionButton: floatingActionButton == null
-          ? null
-          : AboveNavBar(child: floatingActionButton!),
-    );
-  }
-}
-
-/// Sobe o FAB acima da barra flutuante do shell (o Scaffold só considera a
-/// área do sistema, não a barra que o conteúdo passa por baixo).
-class AboveNavBar extends StatelessWidget {
-  const AboveNavBar({required this.child, super.key});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final lift = AppShell.barInsetOf(context);
-    if (lift == 0) return child;
-    return Padding(
-      padding: EdgeInsets.only(bottom: lift),
-      child: child,
+      floatingActionButton: isTab ? null : floatingActionButton,
     );
   }
 }

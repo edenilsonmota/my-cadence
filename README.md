@@ -44,7 +44,7 @@ O login com Google precisa dos IDs do cliente OAuth ([docs/google-cloud.md](docs
 app funciona normalmente, só sem sincronização. Versões e APK assinado: [docs/RELEASE.md](docs/RELEASE.md).
 
 **Stack:** Flutter (Material 3 com sistema de design próprio, tema claro, escuro e Lights out), Riverpod, go_router,
-drift (SQLite), `flutter_local_notifications`, `google_sign_in` + Drive API, `fl_chart`, ícones Lucide e
+drift (SQLite), `flutter_local_notifications`, `google_sign_in` + Drive API, ícones Lucide e
 fonte Inter (OFL).
 
 Mais detalhes: [plano do projeto](docs/PLANO.md), [sincronização](docs/SINCRONIZACAO.md) e

@@ -34,7 +34,7 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 - Lógica pura (recorrência, ocorrências, layout do calendário, métricas) fica **sem Flutter** e tem
   teste unitário.
 - Rotas centralizadas em `lib/app/router.dart` (`Routes`). Barra de navegação ajustável (`lib/app/nav_tabs.dart`,
-  puro e testado; salvo em `device.navTabs`, não sincroniza): de 3 a 5 abas (padrão: todas) dentre Hoje, Tarefas,
+  puro e testado; salvo em `device.navTabs`, não sincroniza): de 3 a 4 abas (padrão: Hoje, Tarefas, Agenda e Métricas; o meio é do "+") dentre Hoje, Tarefas,
   Agenda, Pomodoro e Métricas; o restante e Ajustes ficam no menu lateral (`AppDrawer`) e abrem por cima do
   shell. `AppShell.isTab(context)` distingue tela em aba de tela empilhada; `openNavTab` troca para a aba ou empilha
   conforme a barra atual. `main.dart` e `pumpApp` carregam `device.navTabs` antes de criar o roteador
@@ -126,12 +126,15 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 - Lembretes são **derivados das tarefas**: `AlarmSync` (`features/tasks/alarms.dart`) observa todas as
   tarefas e agenda/cancela o que mudou; na abertura reagenda tudo. Não agendar notificação de tarefa
   em outro lugar.
-- Formulário (`task_form_page.dart`) em grupos: Quando, Lembretes, Detalhes. Repetir vem
-  primeiro: sem repetição há Início e Prazo; repetindo há só "Começa" (prazo da 1ª vez), "Horário" (início e
-  fim no mesmo dia; o rascunho grava início = dia do prazo + hora) e "Termina" (UNTIL). Rotina de dia inteiro
-  não tem início. Antecedências por modo (`reminder_offsets.dart`): com hora `timedReminderChoices`
-  (minutos), dia inteiro `allDayReminderChoices` (no dia, 1/2 dias, 1 semana, na hora do ajuste);
-  `TaskDraft.setAllDay` descarta as que não valem no modo novo. Prévia em `draftReminderTimes`.
+- Criar e editar é uma folha só (`task_sheet.dart`, `TaskSheetPage` nas rotas `newTask`/`editTask`): título + grade
+  de seis campos (`TaskField`); "Detalhes" vira lista com rótulo e valor; cada campo abre um painel só dele, com
+  controles de altura fixa (`shared/widgets/form_controls.dart`), uma frase embaixo dizendo o que vai acontecer
+  (`task_draft_text.dart`) e "Pronto", que volta para onde estava. Na folha rápida, Enter cria e deixa pronto para a
+  próxima; o botão cria e fecha. **Nada de chips que quebram linha com larguras diferentes** (era confuso).
+- Regras do rascunho em `task_draft.dart` (puro): `setDay`, `setBegin`, `setEnd`, `setRepeat`, `toggleWeekday`.
+  Início e fim ficam no mesmo dia; tarefa antiga com dias diferentes (`spansDays`) é preservada. Antecedências:
+  `timedReminderChoices` (na hora, 15 min, 1 h, 1 dia) e `allDayReminderChoices`; as já escolhidas fora da lista
+  continuam aparecendo. `TaskDraft.setAllDay` descarta as que não valem no modo novo.
 - A antecedência do lembrete conta do **início** quando ele tem hora (bloco da agenda avisa ao começar);
   senão, do prazo. Tarefa de dia inteiro lembra na hora do ajuste `tasks.allDayReminderHour`
   (padrão 9h; `AlarmSync.setAllDayHour`; o isolate das ações lê o mesmo ajuste) menos a antecedência.
@@ -188,12 +191,14 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 
 ## Métricas
 
-- Agregações puras em `features/stats/stats_logic.dart` (foco por dia/semana/mês, por tarefa/tag/tipo,
-  estimado × realizado somando subtarefas, heatmap de rotinas), com testes. Foco conta só sessões `foco`, pelo início, sem as pausas (`elapsed`).
+- Agregações puras em `features/stats/stats_logic.dart`, com testes. Um período (`StatsPeriod`: semana, mês, 6 meses)
+  no topo vale para a tela inteira; a comparação é com o período anterior **até o mesmo ponto** (`previousRange`).
+  Foco conta só sessões `foco`, pelo início, sem as pausas (`elapsed`). `routineRows` junta histórico e ocorrências
+  em aberto (em aberto antes de hoje = perdida).
 - Foco por tag: cada tag da tarefa recebe o tempo inteiro, e subtarefa herda as tags das tarefas acima
   (`tagsWithAncestors`).
-- Gráficos com `fl_chart` (`_Bars` em `stats_page.dart`). Nos testes há duas áreas roláveis (o heatmap
-  rola de lado): use `scrollable: find.byType(Scrollable).first`.
+- Gráfico próprio (`SimpleBarChart`, `shared/widgets/bar_chart.dart`), sem pacote. A meta diária é a linha tracejada
+  da semana.
 
 ## UI e testes
 
@@ -201,13 +206,17 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   `ref.read(xRepositoryProvider)`. O "hoje" vem de `todayProvider` (vira sozinho à meia-noite), nunca
   de `DateTime.now()` espalhado.
 - Lógica de tela que dá para testar sem Flutter fica em arquivo puro (ex.: `task_lists.dart`, `task_draft.dart`).
-- "Mais opções" da adição rápida abre o formulário com um `TaskDraft` no `extra` da rota (título, data,
-  tags, prioridade, ícone e cor), para não perder o que já foi escolhido.
+- `Routes.newTask` aceita um `TaskDraft` no `extra` da rota (texto compartilhado) para abrir já preenchida.
 - Rotas de tarefa: `Routes.task(id)` (hub, alvo dos deep links), `Routes.editTask(id)`, `Routes.newTask(...)`.
   Abrem no navegador raiz, por cima das abas.
 - Antes de abrir seletor de data/hora ou diálogo a partir de um formulário, tirar o foco do campo de
   texto (senão o foco volta ao campo ao fechar e o teclado sobe).
-- FABs das abas usam `heroTag: null` (as abas ficam vivas no `IndexedStack` e os Heroes colidiriam).
+- Nas abas, criar é o "+" do meio da barra (`CadenceNavigationBar`); o FAB só existe com a tela aberta fora da barra,
+  com `heroTag: null`. Topo das abas: `TabAppBar` (título grande, ações, conta e menu à direita).
+- Listas puras em `task_lists.dart`: Hoje por partes do dia (`groupByDayPart`), Tarefas em Abertas (`groupByDue`),
+  Rotinas e Feitas. `TaskTile` tem uma linha de detalhes em texto e a hora à esquerda só no Hoje.
+- Testes da folha da tarefa: `editTaskField(tester, 'Tags', ...)` (`pump_app.dart`). A fonte dos testes é larga: estouro
+  de largura neles é o mesmo que letra grande no aparelho; corrigir o layout, não o teste.
 - Testes de widget: `pumpApp(tester, seed: ..., today: ...)` de `test/helpers/pump_app.dart` (banco em
   memória, 360 dp, hoje fixo) e **`settle(tester)` no lugar de `pumpAndSettle`**, porque o banco só
   responde em tempo real. Ler o banco no teste com `tester.runAsync`.

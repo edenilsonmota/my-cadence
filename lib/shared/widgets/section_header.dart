@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
 
-/// Rótulo de seção: pequeno, caixa alta, espaçado ("HOJE · 3"), com uma
+/// Rótulo de seção ("Hoje · 3"), com uma
 /// ação opcional à direita.
 class SectionHeader extends StatelessWidget {
   const SectionHeader(
@@ -33,7 +33,7 @@ class SectionHeader extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              '${title.toUpperCase()}${detail == null ? '' : ' · $detail'}',
+              '$title${detail == null ? '' : ' · $detail'}',
               style: context.type.section.copyWith(color: color),
             ),
           ),

@@ -6,7 +6,7 @@ import '../../data/db/database.dart';
 
 /// Antecedências oferecidas para tarefa com hora (minutos antes do início
 /// ou do prazo; 0 = na hora).
-const timedReminderChoices = <int>[0, 5, 10, 15, 30, 60, 1440];
+const timedReminderChoices = <int>[0, 15, 60, 1440];
 
 /// Antecedências oferecidas para tarefa de dia inteiro, que lembra na hora
 /// do ajuste (`tasks.allDayReminderHour`): no dia, 1 e 2 dias antes, 1 semana.
@@ -22,8 +22,14 @@ List<int> reminderChoicesFor({
   return ({...base, ...selected}.toList()..sort());
 }
 
-/// Opções de intervalo para "Insistir se atrasar" (minutos; `null` = desligado).
-const nagIntervalChoices = <int?>[null, 5, 10, 15, 30];
+/// Opções de intervalo para "avisar de novo" (minutos; `null` = desligado).
+const nagIntervalChoices = <int?>[null, 5, 15, 30];
+
+/// As opções mais o intervalo já salvo, se for outro (10 min, de antes).
+List<int?> nagChoicesFor(int? selected) => [
+  null,
+  ...({...nagIntervalChoices.nonNulls, ?selected}.toList()..sort()),
+];
 
 /// Quantas repetições no máximo o modo "Insistir se atrasar" agenda após o
 /// horário da tarefa.

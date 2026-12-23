@@ -24,7 +24,7 @@ void main() {
     );
 
     expect(find.text('Treino'), findsOneWidget);
-    expect(find.text('Hoje, 09:00 – 10:30'), findsOneWidget);
+    expect(find.text('Até 10:30'), findsOneWidget);
   });
 
   testWidgets(

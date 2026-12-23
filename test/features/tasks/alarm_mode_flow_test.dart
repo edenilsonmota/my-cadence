@@ -4,6 +4,7 @@ import 'package:my_cadence/core/notifications.dart';
 import 'package:my_cadence/data/db/enums.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/features/tasks/alarms.dart';
+import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
 
 import '../../helpers/fake_scheduler.dart';
 import '../../helpers/pump_app.dart';
@@ -26,7 +27,7 @@ void main() {
       // Abre a tarefa e entra em Editar.
       await tester.tap(
         find.descendant(
-          of: find.byType(NavigationBar),
+          of: find.byType(CadenceNavigationBar),
           matching: find.text('Tarefas'),
         ),
       );
@@ -36,46 +37,25 @@ void main() {
       await tester.tap(find.byTooltip('Editar'));
       await settle(tester);
 
-      // Escolhe lembrete "Na hora".
-      final onTimeChip = find.widgetWithText(FilterChip, 'Na hora');
-      await tester.dragUntilVisible(
-        onTimeChip,
-        find.byType(ListView).first,
-        const Offset(0, -200),
-      );
-      await settle(tester);
-      await tester.tap(onTimeChip);
-      await settle(tester);
+      await editTaskField(tester, 'Lembrar', () async {
+        await tester.tap(find.text('Na hora'));
+        await settle(tester);
+        await tester.tap(find.text('Alarme'));
+        await settle(tester);
 
-      // Seletor Notificação / Alarme aparece; padrão é Notificação.
-      expect(find.text('Notificação'), findsOneWidget);
-      final alarmButton = find.descendant(
-        of: find.byType(SegmentedButton<ReminderMode>),
-        matching: find.text('Alarme'),
-      );
-      await tester.dragUntilVisible(
-        alarmButton,
-        find.byType(ListView).first,
-        const Offset(0, -150),
-      );
-      await settle(tester);
-      await tester.tap(alarmButton);
-      await settle(tester);
-
-      // Sem permissão de tela cheia: mostra aviso com botão para permitir.
-      final allowButton = find.text('Permitir tela cheia');
-      await tester.dragUntilVisible(
-        allowButton,
-        find.byType(ListView).first,
-        const Offset(0, -150),
-      );
-      await settle(tester);
-      expect(allowButton, findsOneWidget);
-
-      await tester.tap(allowButton);
-      await settle(tester);
-      expect(scheduler.fullScreenPermissionRequests, 1);
-      expect(allowButton, findsNothing);
+        // Sem permissão de tela cheia: mostra aviso com botão para permitir.
+        final allowButton = find.text('Permitir tela cheia');
+        await tester.dragUntilVisible(
+          allowButton,
+          find.byType(Scrollable).last,
+          const Offset(0, -100),
+        );
+        await settle(tester);
+        await tester.tap(allowButton);
+        await settle(tester);
+        expect(scheduler.fullScreenPermissionRequests, 1);
+        expect(allowButton, findsNothing);
+      });
 
       // Salva e confere no banco, no agendador e no hub.
       await tester.tap(find.text('Salvar'));

@@ -19,7 +19,6 @@
   "actionComplete": "Complete",
   "actionReopen": "Reopen",
   "actionDismiss": "Dismiss",
-  "actionChange": "Change",
   "actionDownload": "Download",
   "actionMoreOptions": "More options",
   "actionDecrease": "Decrease",
@@ -89,9 +88,6 @@
   "tasksLoadError": "Could not load tasks.",
   "tasksNew": "New task",
   "tasksCreate": "Create task",
-  "tasksNewSubtask": "New subtask",
-  "tasksEdit": "Edit task",
-  "tasksAdd": "Add task",
   "tasksSearchHint": "Search by title",
   "tasksCloseSearch": "Close search",
   "tasksFilterAndSort": "Filter and sort",
@@ -111,8 +107,8 @@
   "priorityHigh": "High",
   "reminderModeNotification": "Notification",
   "reminderModeAlarm": "Alarm",
-  "reminderModeNotificationHint": "Quiet notification in the status bar.",
-  "reminderModeAlarmHint": "Rings like an alarm clock (even on silent) until you respond.",
+  "reminderModeNotificationHint": "A quiet alert with the normal sound.",
+  "reminderModeAlarmHint": "Keeps ringing until you respond.",
   "reminderFullScreenBanner": "To appear on the lock screen, allow full-screen notifications in Android settings.",
   "reminderAllowFullScreen": "Allow full screen",
   "fieldTitle": "Title",
@@ -122,11 +118,10 @@
   "fieldStart": "Start",
   "fieldDue": "Due",
   "fieldNoDate": "No date",
-  "fieldDate": "Date",
   "fieldRepeat": "Repeat",
-  "repeatNo": "No",
-  "repeatDaily": "Daily",
-  "repeatWeekly": "Weekly",
+  "repeatNo": "No repeat",
+  "repeatDaily": "Every day",
+  "repeatWeekly": "Some days",
   "repeatEvery": "Every",
   "fieldAlarm": "Alarm",
   "fieldReminder": "Reminder",
@@ -141,8 +136,6 @@
   "fieldTags": "Tags",
   "tagNew": "New tag",
   "fieldIconAndColor": "Icon and color",
-  "appearanceCustom": "Custom",
-  "appearanceInherited": "Inherits from parent task, tag, or repetition",
   "quickDateToday": "Today",
   "quickDateTomorrow": "Tomorrow",
   "quickDateNextWeek": "In a week",
@@ -154,7 +147,6 @@
   "pomodoroResume": "Resume",
   "pomodoroStop": "Stop",
   "pomodoroNoTask": "No task",
-  "pomodoroLinkedTask": "Linked task",
   "pomodoroPickTask": "Focus task",
   "pomodoroPausedSuffix": "paused",
   "pomodoroFocusDone": "Focus complete!",
@@ -174,21 +166,8 @@
   "agendaMonth": "Month",
   "agendaCompletedPomodoros": "Completed pomodoros",
   "reviewNameLabel": "Name",
-  "statsFocusTime": "Focus time",
-  "statsThisWeek": "This week",
-  "statsThisMonth": "This month",
-  "statsDays": "Days",
-  "statsWeeks": "Weeks",
-  "statsMonths": "Months",
-  "statsNoFocusInPeriod": "No focus sessions recorded in these periods.",
   "statsStartFocus": "Start focus",
-  "statsFocusBy": "Focus by",
-  "statsGroupTask": "Task",
-  "statsGroupTag": "Tag",
   "statsNoFocusGroup": "No focus in this period.",
-  "statsRoutinesDone": "Completed routines",
-  "statsLess": "less",
-  "statsMore": "more",
   "accountTooltip": "Account and sync",
   "accountSyncing": "Syncing",
   "accountOffline": "Offline: will sync later",
@@ -209,9 +188,6 @@
   "tasksSortPriority": "Priority",
   "tasksSortNewest": "Newest",
   "tasksSortTitle": "Title",
-  "fieldStatus": "Status",
-  "taskTagSingle": "Tag",
-  "taskTagCount": "{count} tags",
   "taskLoadOneError": "Could not load task.",
   "taskNotFound": "Task not found.",
   "taskSingular": "Task",
@@ -235,14 +211,8 @@
   "routineNext": "Routine completed. Next: {when}.",
   "taskDeleted": "\"{title}\" deleted",
   "taskDeletedWithSubtasks": "\"{title}\" and {count} subtask(s) deleted",
-  "repeatIntervalSemantics": "Repeat interval",
-  "unitDay": "day",
-  "unitDays": "days",
-  "unitWeek": "week",
-  "unitWeeks": "weeks",
-  "fieldClearLabel": "Clear {label}",
   "reminderMinutesBefore": "{minutes} min before",
-  "hubAdd": "ADD",
+  "hubAdd": "Add",
   "hubFocusTimeValue": "Focus time: {duration}",
   "hubNoSessionsYet": "No sessions yet",
   "hubFocusSessions": "{count} focus {unit} (includes subtasks)",
@@ -255,22 +225,11 @@
   "agendaExpandAllDay": "Expand all-day",
   "agendaCollapseAllDay": "Collapse all-day",
   "agendaRoutineRescheduled": "Routine rescheduled (all occurrences).",
-  "statsSameAs": "same as {period}",
-  "statsVs": "{delta} vs {period}",
-  "statsYesterday": "yesterday",
-  "statsPrevious": "previous",
-  "statsFocusHoursPer": "Focus hours per {unit}",
-  "statsUnitDay": "day",
-  "statsUnitWeek": "week",
-  "statsUnitMonth": "month",
-  "statsFocusChartSemantics": "Focus hours chart",
   "statsDeletedTask": "Deleted task",
   "statsNoTag": "No tag",
   "statsDeletedTag": "Deleted tag",
-  "statsRoutineTotal": "{count} {unit} in the last {weeks} weeks",
   "unitCompletion": "completion",
   "unitCompletions": "completions",
-  "statsWeekOf": "Week of {date}",
   "settingsAlarmDiagnostics": "Alarm diagnostics",
   "settingsAlarmDiagnosticsOk": "All set to ring",
   "settingsAlarmDiagnosticsIssues": "{count, plural, =1{1 setting needs attention} other{{count} settings need attention}}",
@@ -313,9 +272,6 @@
   "settingsHourLabel": "Hour (h)",
   "fieldReminders": "Reminders",
   "fieldNagIfOverdue": "Keep reminding if overdue",
-  "nagOff": "Off",
-  "nagEveryMinutes": "Every {minutes} min",
-  "nagHint": "Repeats up to {max}× after the scheduled time until completed.",
   "nagHubDetail": "Every {minutes} min (up to {max}×)",
   "actionImport": "Import",
   "cardFront": "Front",
@@ -373,7 +329,7 @@
   "pickerIcon": "Icon",
   "pickerColor": "Color",
   "pickerUseDefault": "Use default",
-  "pickerColorSection": "COLOR",
+  "pickerColorSection": "Color",
   "pickerSearchIcon": "Search icon",
   "actionApply": "Apply",
   "timelineFocus": "Focus {range}",
@@ -381,30 +337,12 @@
   "fieldDetails": "Details",
   "repeatStarts": "Starts",
   "repeatEnds": "Ends",
-  "repeatNever": "Never",
-  "fieldTimeRange": "Time",
-  "timeRangeFrom": "Start",
-  "timeRangeTo": "End",
-  "repeatDatesHint": "“Starts” is the first time and “Ends” the last repetition.",
-  "datesHint": "Start is when you begin; due is when it must be done.",
-  "remindersNeedDate": "Set a date to get reminders.",
+  "remindersNeedDate": "Pick a day in When to get alerts.",
   "reminderOnTheDay": "On the day, at {hour}:00",
   "reminderDaysBefore": "{count, plural, =1{1 day before} other{{count} days before}}",
   "reminderWeeksBefore": "{count, plural, =1{1 week before} other{{count} weeks before}}",
-  "remindersBaseStart": "Counted from the start time.",
-  "remindersBaseDue": "Counted from the due time.",
-  "remindersBaseAllDay": "All-day tasks remind at {hour}:00 (change it in Settings).",
-  "remindersEachRepeat": "They apply to every repetition.",
-  "remindersPreview": "Will remind: {when}",
-  "remindersPreviewFirst": "First time: {when}",
-  "repeatTimeHint": "The time applies to every repetition.",
-  "formInfoTooltip": "How it works",
-  "formInfoDatesTitle": "Start and due",
-  "formInfoRepeatTitle": "Repetition",
-  "formInfoRemindersTitle": "Reminders",
-  "formInfoReminders": "With a time, they count from the start (or from the due time if there is no start). For all-day tasks, they ring at the hour set in Settings, on the day or days before. In a routine, they apply to every repetition.",
-  "formInfoModesTitle": "Notification or alarm",
-  "formInfoNagTitle": "Nag if overdue",
+  "remindersPreview": "Alerts: {when}.",
+  "remindersPreviewFirst": "First time: {when}.",
   "manualTimeLog": "Log time",
   "manualTimeTitle": "Log time spent",
   "manualTimeHint": "For when you worked without the pomodoro. It counts toward focus time and stats, but not as a completed pomodoro.",
@@ -415,7 +353,6 @@
   "manualTimeSaved": "{duration} logged.",
   "manualTimeEntries": "Manual entries",
   "manualTimeDelete": "Delete entry",
-  "statsTagHint": "A task with several tags counts its time in each; subtasks inherit the parent's tags.",
   "taskStatusPaused": "Paused",
   "rescheduleAction": "Reschedule",
   "rescheduleChoose": "Pick a date",
@@ -423,14 +360,9 @@
   "rescheduleResumesHint": "Rescheduling also resumes the paused task.",
   "pausedBanner": "Paused: it won't show in Today, overdue or reminders until resumed.",
   "actionResume": "Resume",
-  "fieldEstimatedTime": "Estimated time",
-  "estimateHours": "Hours",
-  "estimateHint": "Compared with the focus time done (pomodoros and logged time).",
+  "fieldEstimatedTime": "Expected time",
   "hubEstimatedTime": "Estimated × done: {done} of {estimated}",
-  "statsOfTime": "{done} of {total}",
-  "statsEstimatedVsDoneTime": "Time: estimated × done",
-  "statsNoEstimatedTime": "No task with an estimated time.",
-  "quickAddHint": "New task (#tag to label)",
+  "quickAddHint": "What needs doing?",
   "searchAllTooltip": "Search tasks",
   "searchHint": "Search tasks",
   "searchIntro": "Type at least 2 letters. The search looks at task titles and notes.",
@@ -479,15 +411,13 @@
   "trashKindTag": "Tag",
   "trashRestore": "Restore",
   "trashRestored": "\"{title}\" restored.",
-  "repeatSkipMissed": "Don't pile up missed days",
-  "repeatSkipMissedHint": "If missed, marks it as not completed and moves to the next occurrence.",
-  "repeatSkipMissedInfo": "By default, routines don't pile up: if a day passes without completing it, that occurrence is logged as not completed in the calendar and metrics, and the routine moves on. Turn it off to keep it in Overdue.",
+  "repeatSkipMissed": "Skip missed days",
+  "repeatSkipMissedHint": "Overdue tasks do not pile up",
   "routineMissedCount": "{count, plural, =1{1 missed} other{{count} missed}}",
   "routineMarkAsDone": "Mark as completed",
   "routineMissedDialogTitle": "Missed occurrence",
   "routineMissedDialogBody": "\"{title}\" wasn't completed on this day. You can mark it as completed or open the task.",
   "routineOpenTask": "Open task",
-  "statsRoutineSummary": "{done} completed · {missed} missed ({rate}%) in the last {weeks} weeks",
   "routineViewHistory": "View history",
   "routineDoneCount": "{count, plural, =1{1 completed} other{{count} completed}}",
   "routineHistorySearchHint": "Search by day (e.g. 11/26 or Thu)",
@@ -506,5 +436,314 @@
   "settingsDailyFocusGoal": "Focus goal (min/day)",
   "settingsDailyGoalOff": "Off",
   "dailyGoalFocusToday": "Focus today",
-  "countTags": "{count, plural, =1{1 tag} other{{count} tags}}"
+  "countTags": "{count, plural, =1{1 tag} other{{count} tags}}",
+  "notesHint": "Notes or links",
+  "fieldRemind": "Remind",
+  "fieldTimeShort": "Time",
+  "actionCollapse": "Collapse",
+  "actionDone": "Done",
+  "actionChoose": "Choose",
+  "whenNextMonday": "Next Monday",
+  "whenOtherDate": "Other date",
+  "allDayHint": "No set time",
+  "whenNoEnd": "No end",
+  "whenSpanStart": "Starts on another day",
+  "whenNoDateSentence": "Stays undated in the task list.",
+  "whenAllDaySentence": "{when}, all day.",
+  "@whenAllDaySentence": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "whenAtSentence": "{when} at {time}.",
+  "@whenAtSentence": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatWorkdays": "Weekdays",
+  "repeatEveryDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@repeatEveryDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatEveryWeeks": "{count, plural, =1{1 week} other{{count} weeks}}",
+  "@repeatEveryWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatHasEnd": "Has an end date",
+  "repeatEndsOff": "Repeats until you stop it",
+  "repeatEndsOn": "Ends on {date}",
+  "@repeatEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatOnce": "Happens only once.",
+  "repeatUpcoming": "Upcoming: {dates}.",
+  "@repeatUpcoming": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatUpcomingAt": "Upcoming: {dates}, at {time}.",
+  "@repeatUpcomingAt": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindHow": "How to alert",
+  "remindAgainEvery": "If I do not finish, alert again every",
+  "remindAgainNo": "No",
+  "minutesShort": "{minutes} min",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderSameDay": "On the day",
+  "remindersNone": "No alert",
+  "remindersNoneSentence": "No alerts for this task.",
+  "remindersCount": "{count, plural, =1{1 alert} other{{count} alerts}}",
+  "@remindersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@remindersPreview": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "@remindersPreviewFirst": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "tagsNoneSelected": "None",
+  "estimateOther": "Other time",
+  "statsPeriodWeek": "Week",
+  "statsPeriodMonth": "Month",
+  "statsPeriodHalfYear": "6 months",
+  "statsFocusWeek": "Focus this week",
+  "statsFocusMonth": "Focus this month",
+  "statsFocusHalfYear": "Focus in the last 6 months",
+  "statsPreviousWeek": "last week",
+  "statsPreviousMonth": "last month",
+  "statsPreviousHalfYear": "the 6 months before",
+  "statsMoreThan": "{time} more than {period} at this point",
+  "@statsMoreThan": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsLessThan": "{time} less than {period} at this point",
+  "@statsLessThan": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsSameThan": "Same as {period} at this point",
+  "@statsSameThan": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "statsGoalLine": "The line is your goal of {goal} a day: met on {done} of {days} days.",
+  "@statsGoalLine": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "statsWhereTime": "Where the time went",
+  "statsByTask": "By task",
+  "statsByTag": "By tag",
+  "statsOthers": "Others",
+  "statsRoutines": "Routines",
+  "statsRoutineOf": "{done} of {total}",
+  "@statsRoutineOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statsRoutineLegend": "Filled is done, faded is missed, outlined is still to come.",
+  "statsNoRoutines": "No routines in this period.",
+  "statsPlannedDone": "Planned and actual",
+  "statsTook": "took {done}, planned {planned}",
+  "@statsTook": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "planned": {
+        "type": "String"
+      }
+    }
+  },
+  "statsPlannedLegend": "The mark shows the planned time.",
+  "statsNoPlanned": "No task with planned time had focus in this period.",
+  "todayProgress": "{done} of {total} done, {left} to go",
+  "@todayProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "todayAllDone": "All done for today",
+  "todayMorning": "Morning",
+  "todayAfternoon": "Afternoon",
+  "todayEvening": "Evening",
+  "tasksOpen": "Open",
+  "tasksDone": "Done",
+  "tasksUpcoming": "Coming up",
+  "tasksPausedGroup": "Paused",
+  "tasksNoRoutines": "No routines yet.",
+  "tasksNoneDone": "No completed tasks yet.",
+  "taskSubtasksOf": "{done} of {total} subtasks",
+  "@taskSubtasksOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "taskExpected": "{time} planned",
+  "@taskExpected": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "taskPriorityMeta": "{label} priority",
+  "@taskPriorityMeta": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "pomodoroFocusOf": "Focus {n} of {total}",
+  "@pomodoroFocusOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pomodoroEndsAt": "ends at {time}",
+  "@pomodoroEndsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pomodoroSkipTo": "Skip to {kind}",
+  "@pomodoroSkipTo": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "taskFocused": "{time} focused",
+  "@taskFocused": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "taskUntil": "until {time}",
+  "@taskUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "whenFromToSentence": "{when}, {from} to {to}.",
+  "@whenFromToSentence": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  }
 }

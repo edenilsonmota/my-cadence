@@ -29,7 +29,7 @@ void main() {
 
       expect(_currentApp(tester).locale, const Locale('en'));
       expect(find.text('Settings'), findsOneWidget);
-      expect(find.text('APPEARANCE'), findsOneWidget);
+      expect(find.text('Appearance'), findsOneWidget);
       expect(find.text('Language'), findsOneWidget);
       expect(find.text('Navigation bar'), findsOneWidget);
 
@@ -41,7 +41,7 @@ void main() {
 
       expect(_currentApp(tester).locale, const Locale('es'));
       expect(find.text('Ajustes'), findsOneWidget);
-      expect(find.text('APARIENCIA'), findsOneWidget);
+      expect(find.text('Apariencia'), findsOneWidget);
       expect(find.text('Idioma'), findsOneWidget);
       expect(find.text('Barra de navegación'), findsOneWidget);
 

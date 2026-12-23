@@ -79,6 +79,7 @@ class _NavBarSettingsPageState extends ConsumerState<NavBarSettingsPage> {
                 tabs: tabs,
                 selectedIndex: previewSelected,
                 onDestinationSelected: (i) => setState(() => _previewIndex = i),
+                onCreate: () {},
               ),
             ),
           ),

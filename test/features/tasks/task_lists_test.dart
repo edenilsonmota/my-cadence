@@ -10,17 +10,70 @@ List<String> titles(List<TaskNode> nodes) => [
 
 void main() {
   group('sortToday', () {
-    test('dia inteiro por prioridade, depois por hora, concluídas no fim', () {
-      final day = DateTime(2026, 11, 23);
-      final sorted = sortToday([
-        makeTask('15h', dueAt: DateTime(2026, 11, 23, 15), hasTime: true),
-        makeTask('feita', dueAt: day, status: TaskStatus.feita, priority: 3),
-        makeTask('baixa', dueAt: day, priority: 1),
-        makeTask('9h', dueAt: DateTime(2026, 11, 23, 9), hasTime: true),
-        makeTask('alta', dueAt: day, priority: 3),
-      ]);
-      expect(sorted.map((t) => t.id), ['alta', 'baixa', '9h', '15h', 'feita']);
-    });
+    test(
+      'por hora e, depois, dia inteiro por prioridade com as feitas no fim',
+      () {
+        final day = DateTime(2026, 11, 23);
+        final sorted = sortToday([
+          makeTask('15h', dueAt: DateTime(2026, 11, 23, 15), hasTime: true),
+          makeTask('feita', dueAt: day, status: TaskStatus.feita, priority: 3),
+          makeTask('baixa', dueAt: day, priority: 1),
+          makeTask('9h', dueAt: DateTime(2026, 11, 23, 9), hasTime: true),
+          makeTask('alta', dueAt: day, priority: 3),
+        ]);
+        expect(sorted.map((t) => t.id), [
+          '9h',
+          '15h',
+          'alta',
+          'baixa',
+          'feita',
+        ]);
+      },
+    );
+  });
+
+  test('groupByDayPart separa pelo início e omite partes vazias', () {
+    DateTime at(int h, [int m = 0]) => DateTime(2026, 11, 23, h, m);
+    final groups = groupByDayPart([
+      makeTask('cedo', startAt: at(11, 59), dueAt: at(13), hasTime: true),
+      makeTask('noite', dueAt: at(18), hasTime: true),
+      makeTask('dia', dueAt: at(0)),
+    ]);
+    expect(
+      {for (final e in groups.entries) e.key: e.value.single.id},
+      {
+        DayPart.manha: 'cedo',
+        DayPart.noite: 'noite',
+        DayPart.diaInteiro: 'dia',
+      },
+    );
+  });
+
+  test('groupByDue separa por prazo e ordena por data', () {
+    final today = DateTime(2026, 11, 23);
+    TaskNode node(String id, DateTime? due, [TaskStatus? status]) => TaskNode(
+      makeTask(id, dueAt: due, status: status ?? TaskStatus.aFazer),
+      const [],
+      matches: true,
+    );
+    final groups = groupByDue([
+      node('depois', DateTime(2026, 11, 30)),
+      node('amanha', DateTime(2026, 11, 24)),
+      node('hoje', DateTime(2026, 11, 23, 23)),
+      node('ontem', DateTime(2026, 11, 22)),
+      node('livre', null),
+      node('parada', DateTime(2026, 11, 20), TaskStatus.pausada),
+    ], today);
+    expect(
+      {for (final e in groups.entries) e.key: titles(e.value)},
+      {
+        TaskGroup.atrasadas: ['ontem'],
+        TaskGroup.hoje: ['hoje'],
+        TaskGroup.proximas: ['amanha', 'depois'],
+        TaskGroup.semData: ['livre'],
+        TaskGroup.pausadas: ['parada'],
+      },
+    );
   });
 
   group('TaskFilter', () {

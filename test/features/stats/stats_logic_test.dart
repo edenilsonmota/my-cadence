@@ -50,19 +50,32 @@ void main() {
   final now = d(24, 12);
 
   group('períodos', () {
-    test('últimos dias, semanas e meses terminam no atual', () {
-      expect(lastBuckets(Bucket.dia, now, 3), [d(22), d(23), d(24)]);
-      expect(lastBuckets(Bucket.semana, now, 2), [d(16), d(23)]);
-      expect(lastBuckets(Bucket.mes, DateTime(2027, 1, 5), 3), [
-        DateTime(2026, 11),
-        DateTime(2026, 12),
-        DateTime(2027),
-      ]);
-    });
+    test(
+      'barras: dias da semana, semanas do mês cortadas nas pontas, meses',
+      () {
+        final week = periodBars(StatsPeriod.semana, now);
+        expect(week.map((b) => b.from), [for (var i = 23; i < 30; i++) d(i)]);
+        final month = periodBars(StatsPeriod.mes, now);
+        expect(month.first, (from: d(1), to: d(2))); // 1/11 é domingo
+        expect(month.last, (from: d(30), to: DateTime(2026, 12)));
+        expect(month, hasLength(6));
+        final half = periodBars(StatsPeriod.semestre, DateTime(2027, 2, 5));
+        expect(half.first.from, DateTime(2026, 9));
+        expect(half, hasLength(6));
+      },
+    );
 
-    test('nextBucket', () {
-      expect(nextBucket(Bucket.semana, d(23)), d(30));
-      expect(nextBucket(Bucket.mes, DateTime(2026, 12)), DateTime(2027));
+    test('o anterior vai só até o mesmo ponto do atual', () {
+      expect(previousRange(StatsPeriod.semana, now, now), (
+        from: d(16),
+        to: d(17, 12),
+      ));
+      // 31 de março não passa do fim de fevereiro.
+      final end = DateTime(2026, 3, 31, 12);
+      expect(previousRange(StatsPeriod.mes, end, end), (
+        from: DateTime(2026, 2),
+        to: DateTime(2026, 3),
+      ));
     });
   });
 
@@ -77,27 +90,16 @@ void main() {
       session(d(10, 9), 25), // semana anterior
     ];
 
-    test('por dia, semana e mês, só foco e sem pausas', () {
-      final days = lastBuckets(Bucket.dia, now, 3);
+    test('por barra, só foco e sem pausas', () {
+      final bars = periodBars(StatsPeriod.semana, now);
       expect(
-        focusPerBucket(sessions, Bucket.dia, days, now).map((x) => x.inMinutes),
-        [25, 0, 70],
+        bars
+            .take(3)
+            .map((b) => focusBetween(sessions, b.from, b.to, now).inMinutes),
+        [0, 70, 0],
       );
-      final weeks = lastBuckets(Bucket.semana, now, 3);
-      expect(
-        focusPerBucket(
-          sessions,
-          Bucket.semana,
-          weeks,
-          now,
-        ).map((x) => x.inMinutes),
-        [25, 25, 70],
-      );
-      final months = lastBuckets(Bucket.mes, now, 1);
-      expect(
-        focusPerBucket(sessions, Bucket.mes, months, now).single.inMinutes,
-        120,
-      );
+      final range = periodRange(StatsPeriod.mes, now);
+      expect(focusBetween(sessions, range.from, range.to, now).inMinutes, 120);
     });
 
     test('sessão em andamento conta até agora', () {
@@ -181,17 +183,31 @@ void main() {
     });
   });
 
-  test('heatmap de rotinas: semanas de seg a dom, futuro vazio', () {
-    final grid = routineHeatmap(
-      [done(d(16, 7)), done(d(24, 7)), done(d(24, 20)), done(d(1))],
-      now,
-      2,
+  test('rotinas: histórico mais as ocorrências em aberto', () {
+    final range = periodRange(StatsPeriod.semana, d(26));
+    final rows = routineRows(
+      [
+        // Em aberto desde quarta (25): perdida, e o resto está por vir.
+        makeTask('t', dueAt: d(25, 7), recurrenceRule: 'FREQ=DAILY'),
+        makeTask('solta', dueAt: d(25)),
+        makeTask('fora', dueAt: DateTime(2027), recurrenceRule: 'FREQ=DAILY'),
+      ],
+      [
+        done(d(23, 7)),
+        done(d(24, 7), status: OccurrenceStatus.naoConcluida),
+        done(d(20, 7)), // semana anterior
+      ],
+      range,
+      d(26),
     );
-    expect(heatmapStart(now, 2), d(16));
-    expect(grid, [
-      [1, 0, 0, 0, 0, 0, 0],
-      [0, 2, null, null, null, null, null],
-    ]);
+    final row = rows.single;
+    expect((row.done, row.missed), (1, 2));
+    expect(row.days, {
+      d(23): RoutineDay.feita,
+      d(24): RoutineDay.perdida,
+      d(25): RoutineDay.perdida,
+      for (var i = 26; i < 30; i++) d(i): RoutineDay.porVir,
+    });
   });
 
   test('variação em relação ao período anterior', () {

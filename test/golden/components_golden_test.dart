@@ -14,6 +14,8 @@ import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/features/tasks/task_providers.dart';
 import 'package:my_cadence/features/tasks/widgets/task_tile.dart';
 import 'package:my_cadence/shared/widgets/appearance_picker.dart';
+import 'package:my_cadence/shared/widgets/bar_chart.dart';
+import 'package:my_cadence/shared/widgets/form_controls.dart';
 import 'package:my_cadence/shared/widgets/metric_card.dart';
 import 'package:my_cadence/shared/widgets/tag_chip.dart';
 
@@ -167,6 +169,71 @@ void main() {
       await expectLater(
         find.byType(Scaffold),
         matchesGoldenFile('goldens/tag_metric_${b.name}.png'),
+      );
+    });
+
+    testWidgets('controles de formulário e barras (${b.name})', (tester) async {
+      await pumpComponent(
+        tester,
+        b,
+        ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            SegmentRow<int>(
+              options: const [
+                (0, 'Não repete'),
+                (1, 'Todo dia'),
+                (2, 'Alguns dias'),
+              ],
+              selected: 2,
+              onSelected: (_) {},
+            ),
+            const SizedBox(height: 12),
+            WeekdayRow(selected: const {1, 3, 5}, onToggle: (_) {}),
+            ChoiceRow(
+              label: '15 min antes',
+              detail: '14:45',
+              multiple: true,
+              selected: true,
+              onTap: () {},
+            ),
+            StepperRow(
+              label: 'Começa',
+              value: '15:00',
+              onDecrease: () {},
+              onIncrease: () {},
+            ),
+            SwitchRow(
+              label: 'Dia inteiro',
+              detail: 'Sem hora marcada',
+              value: true,
+              onChanged: (_) {},
+            ),
+            FieldValueRow(
+              icon: AppIcons.repeat,
+              label: 'Repetir',
+              value: 'Seg e sex',
+              active: true,
+              onTap: () {},
+            ),
+            const SizedBox(height: 20),
+            SimpleBarChart(
+              bars: const [
+                (value: 95, label: 'seg', semantics: ''),
+                (value: 125, label: 'ter', semantics: ''),
+                (value: 0, label: 'qua', semantics: ''),
+              ],
+              goal: 120,
+              selected: null,
+              onSelect: (_) {},
+            ),
+          ],
+        ),
+        size: const Size(360, 640),
+      );
+      await expectLater(
+        find.byType(Scaffold),
+        matchesGoldenFile('goldens/form_controls_${b.name}.png'),
       );
     });
 

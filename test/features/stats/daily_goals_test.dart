@@ -83,14 +83,16 @@ void main() {
 
     // Em Hoje: faixa discreta mostra o foco do dia.
     expect(find.text('Foco hoje'), findsOneWidget);
-    expect(find.text('30 min / 1 h 00 min'), findsOneWidget);
+    expect(find.text('30 min / 1 h'), findsOneWidget);
 
-    // A mesma faixa aparece na aba Métricas.
+    // Nas Métricas, a meta vira a linha do gráfico da semana.
     await tester.tap(find.text('Métricas'));
     await settle(tester);
 
-    expect(find.text('Foco hoje'), findsOneWidget);
-    expect(find.text('30 min / 1 h 00 min'), findsOneWidget);
+    expect(
+      find.text('A linha é sua meta de 1 h por dia: batida em 0 de 1 dias.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Ajustes permite configurar meta diária de foco', (tester) async {

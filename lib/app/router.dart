@@ -17,8 +17,8 @@ import '../features/stats/stats_page.dart';
 import '../features/tasks/routine_history_page.dart';
 import '../features/tasks/tags_page.dart';
 import '../features/tasks/task_draft.dart';
-import '../features/tasks/task_form_page.dart';
 import '../features/tasks/task_page.dart';
+import '../features/tasks/task_sheet.dart';
 import '../features/tasks/tasks_page.dart';
 import '../features/tasks/today_page.dart';
 import '../features/trash/trash_page.dart';
@@ -53,7 +53,7 @@ abstract final class Routes {
   static String pomodoro({String? taskId}) =>
       Uri(path: '/pomodoro', queryParameters: {'tarefa': ?taskId}).toString();
 
-  /// Formulário de nova tarefa, opcionalmente como subtarefa, com prazo hoje,
+  /// Folha de nova tarefa, opcionalmente como subtarefa, com prazo hoje,
   /// com prazo num dia ([date], dia inteiro) ou começando num horário ([at]).
   static String newTask({
     String? parentId,
@@ -172,20 +172,25 @@ GoRouter buildRouter({String initialLocation = Routes.today}) {
         builder: (_, state) =>
             PomodoroPage(taskId: state.uri.queryParameters['tarefa']),
       ),
-      // Tarefas abrem em tela cheia, por cima das abas. `nova` vem antes de
+      // Tarefas abrem por cima das abas. `nova` vem antes de
       // `:id` para não ser lida como id.
       GoRoute(
         path: '/tarefa/nova',
         parentNavigatorKey: rootKey,
-        builder: (_, state) => TaskFormPage(
-          parentId: state.uri.queryParameters['pai'],
-          dueToday: state.uri.queryParameters['prazo'] == 'hoje',
-          date: DateTime.tryParse(state.uri.queryParameters['data'] ?? ''),
-          startAt: DateTime.tryParse(state.uri.queryParameters['inicio'] ?? ''),
-          initialTitle: state.uri.queryParameters['titulo'],
-          initialDraft: state.extra is TaskDraft
-              ? state.extra! as TaskDraft
-              : null,
+        pageBuilder: (_, state) => TaskSheetPage(
+          key: state.pageKey,
+          child: TaskSheet(
+            parentId: state.uri.queryParameters['pai'],
+            dueToday: state.uri.queryParameters['prazo'] == 'hoje',
+            date: DateTime.tryParse(state.uri.queryParameters['data'] ?? ''),
+            startAt: DateTime.tryParse(
+              state.uri.queryParameters['inicio'] ?? '',
+            ),
+            initialTitle: state.uri.queryParameters['titulo'],
+            initialDraft: state.extra is TaskDraft
+                ? state.extra! as TaskDraft
+                : null,
+          ),
         ),
       ),
       GoRoute(
@@ -196,8 +201,10 @@ GoRouter buildRouter({String initialLocation = Routes.today}) {
           GoRoute(
             path: 'editar',
             parentNavigatorKey: rootKey,
-            builder: (_, state) =>
-                TaskFormPage(taskId: state.pathParameters['id']),
+            pageBuilder: (_, state) => TaskSheetPage(
+              key: state.pageKey,
+              child: TaskSheet(taskId: state.pathParameters['id']),
+            ),
           ),
           GoRoute(
             path: 'historico',

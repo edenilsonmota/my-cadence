@@ -15,7 +15,7 @@ class AppSpacing extends ThemeExtension<AppSpacing> {
   final double xxxl = 48;
 
   /// Margem lateral padrão das telas.
-  double get page => lg;
+  double get page => xl;
 
   @override
   AppSpacing copyWith() => this;
@@ -34,6 +34,9 @@ class AppRadius extends ThemeExtension<AppRadius> {
   final double md = 12;
   final double lg = 16;
   final double xl = 24;
+
+  /// Cantos de cima das folhas.
+  final double sheet = 28;
   final double pill = 999;
 
   BorderRadius get xsAll => BorderRadius.circular(xs);

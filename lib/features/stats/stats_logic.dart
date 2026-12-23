@@ -3,65 +3,73 @@ library;
 
 import '../../core/calendar_layout.dart';
 import '../../core/dates.dart';
+import '../../core/recurrence.dart';
 import '../../data/db/database.dart';
 import '../../data/db/enums.dart';
 import '../pomodoro/pomodoro_logic.dart';
 
 // ─── Períodos ────────────────────────────────────────────────────────────────
 
-/// Agrupamento do gráfico de foco.
-enum Bucket { dia, semana, mes }
+/// Período escolhido no topo da tela; vale para tudo nela.
+enum StatsPeriod { semana, mes, semestre }
 
-/// Início do intervalo que contém [time] no agrupamento [bucket].
-DateTime bucketStart(Bucket bucket, DateTime time) => switch (bucket) {
-  Bucket.dia => startOfDay(time),
-  Bucket.semana => weekStart(time),
-  Bucket.mes => DateTime(time.year, time.month),
+/// Intervalo `[from, to)`.
+typedef StatsRange = ({DateTime from, DateTime to});
+
+/// O período que contém [today]: a semana (de segunda), o mês ou os últimos
+/// seis meses.
+StatsRange periodRange(StatsPeriod period, DateTime today) => switch (period) {
+  StatsPeriod.semana => (
+    from: weekStart(today),
+    to: addDays(weekStart(today), 7),
+  ),
+  StatsPeriod.mes => (
+    from: DateTime(today.year, today.month),
+    to: DateTime(today.year, today.month + 1),
+  ),
+  StatsPeriod.semestre => (
+    from: DateTime(today.year, today.month - 5),
+    to: DateTime(today.year, today.month + 1),
+  ),
 };
 
-DateTime nextBucket(Bucket bucket, DateTime start) => switch (bucket) {
-  Bucket.dia => addDays(start, 1),
-  Bucket.semana => addDays(start, 7),
-  Bucket.mes => DateTime(start.year, start.month + 1),
-};
+/// O período anterior até o mesmo ponto em que o atual está em [now]: na
+/// quarta ao meio-dia, a semana passada até quarta ao meio-dia. Comparar com
+/// ela inteira daria sempre "a menos" no começo.
+StatsRange previousRange(StatsPeriod period, DateTime today, DateTime now) {
+  final current = periodRange(period, today);
+  final from = switch (period) {
+    StatsPeriod.semana => addDays(current.from, -7),
+    StatsPeriod.mes => DateTime(today.year, today.month - 1),
+    StatsPeriod.semestre => DateTime(today.year, today.month - 11),
+  };
+  final point = from.add(now.difference(current.from));
+  return (from: from, to: point.isAfter(current.from) ? current.from : point);
+}
 
-/// Os últimos [count] intervalos até o que contém [today], do mais antigo ao
-/// atual.
-List<DateTime> lastBuckets(Bucket bucket, DateTime today, int count) {
-  var start = bucketStart(bucket, today);
-  final result = [start];
-  for (var i = 1; i < count; i++) {
-    start = switch (bucket) {
-      Bucket.dia => addDays(start, -1),
-      Bucket.semana => addDays(start, -7),
-      Bucket.mes => DateTime(start.year, start.month - 1),
+/// Barras do gráfico: dias da semana, semanas do mês (cortadas nas pontas) ou
+/// meses.
+List<StatsRange> periodBars(StatsPeriod period, DateTime today) {
+  final range = periodRange(period, today);
+  final bars = <StatsRange>[];
+  var start = range.from;
+  while (start.isBefore(range.to)) {
+    var end = switch (period) {
+      StatsPeriod.semana => addDays(start, 1),
+      StatsPeriod.mes => addDays(weekStart(start), 7),
+      StatsPeriod.semestre => DateTime(start.year, start.month + 1),
     };
-    result.add(start);
+    if (end.isAfter(range.to)) end = range.to;
+    bars.add((from: start, to: end));
+    start = end;
   }
-  return result.reversed.toList();
+  return bars;
 }
 
 // ─── Foco ────────────────────────────────────────────────────────────────────
 
 Iterable<PomodoroSession> _focus(Iterable<PomodoroSession> sessions) =>
     sessions.where((s) => s.kind == PomodoroKind.foco);
-
-/// Tempo de foco em cada intervalo de [buckets] (pela hora de início da
-/// sessão, sem as pausas).
-List<Duration> focusPerBucket(
-  Iterable<PomodoroSession> sessions,
-  Bucket bucket,
-  List<DateTime> buckets,
-  DateTime now,
-) {
-  final index = {for (final (i, b) in buckets.indexed) b: i};
-  final totals = List.filled(buckets.length, Duration.zero);
-  for (final s in _focus(sessions)) {
-    final i = index[bucketStart(bucket, s.startedAt)];
-    if (i != null) totals[i] += elapsed(s, now);
-  }
-  return totals;
-}
 
 /// Foco total das sessões iniciadas em `[from, to)`.
 Duration focusBetween(
@@ -164,73 +172,67 @@ List<EstimateRow> estimatedVsDone(
 
 // ─── Rotinas ─────────────────────────────────────────────────────────────────
 
-/// Grade do heatmap: [weeks] semanas (colunas, de segunda a domingo) até a
-/// semana de [today]. Cada célula é o número de conclusões de rotina do dia
-/// (apenas `concluida`); dias depois de hoje ficam `null`.
-List<List<int?>> routineHeatmap(
-  Iterable<TaskCompletion> completions,
-  DateTime today,
-  int weeks,
-) => _routineGrid(
-  completions.where((c) => c.status == OccurrenceStatus.concluida),
-  today,
-  weeks,
-);
+/// Situação de uma rotina num dia: `null` = não era dia dela.
+enum RoutineDay { feita, perdida, porVir }
 
-/// Mesma grade do heatmap contando ocorrências fechadas como `naoConcluida`.
-List<List<int?>> routineMissedHeatmap(
-  Iterable<TaskCompletion> completions,
-  DateTime today,
-  int weeks,
-) => _routineGrid(
-  completions.where((c) => c.status == OccurrenceStatus.naoConcluida),
-  today,
-  weeks,
-);
+typedef RoutineRow = ({
+  Task task,
+  int done,
+  int missed,
+  Map<DateTime, RoutineDay> days,
+});
 
-List<List<int?>> _routineGrid(
+/// Cumprimento de cada rotina em [range]: o histórico ([completions]) mais as
+/// ocorrências em aberto a partir do prazo atual. Em aberto antes de [today]
+/// conta como perdida. Rotinas sem nada no período ficam de fora.
+List<RoutineRow> routineRows(
+  Iterable<Task> tasks,
   Iterable<TaskCompletion> completions,
+  StatsRange range,
   DateTime today,
-  int weeks,
 ) {
-  final counts = <DateTime, int>{};
+  final history = <String, List<TaskCompletion>>{};
   for (final c in completions) {
-    final day = startOfDay(c.occurrence);
-    counts[day] = (counts[day] ?? 0) + 1;
+    (history[c.taskId] ??= []).add(c);
   }
-  final last = startOfDay(today);
-  final first = addDays(weekStart(today), -7 * (weeks - 1));
-  return [
-    for (var w = 0; w < weeks; w++)
-      [
-        for (var d = 0; d < 7; d++)
-          switch (addDays(first, 7 * w + d)) {
-            final day when day.isAfter(last) => null,
-            final day => counts[day] ?? 0,
-          },
-      ],
-  ];
-}
-
-/// Resumo de cumprimento de rotinas: concluídas, não concluídas e taxa (0..1).
-({int done, int missed, double? rate}) routineSummary(
-  Iterable<TaskCompletion> completions,
-) {
-  var done = 0, missed = 0;
-  for (final c in completions) {
-    if (c.status == OccurrenceStatus.naoConcluida) {
-      missed++;
-    } else {
-      done++;
+  final day0 = startOfDay(today);
+  final rows = <RoutineRow>[];
+  for (final task in tasks) {
+    final rule = task.recurrenceRule == null
+        ? null
+        : RecurrenceRule.tryParse(task.recurrenceRule!);
+    if (rule == null) continue;
+    final days = <DateTime, RoutineDay>{};
+    if (task.status.isActive) {
+      DateTime? next = task.dueAt;
+      while (next != null && next.isBefore(range.to)) {
+        final day = startOfDay(next);
+        if (!day.isBefore(range.from)) {
+          days[day] = day.isBefore(day0)
+              ? RoutineDay.perdida
+              : RoutineDay.porVir;
+        }
+        next = rule.next(next);
+      }
     }
+    for (final c in history[task.id] ?? const <TaskCompletion>[]) {
+      final day = startOfDay(c.occurrence);
+      if (day.isBefore(range.from) || !day.isBefore(range.to)) continue;
+      days[day] = c.status == OccurrenceStatus.naoConcluida
+          ? RoutineDay.perdida
+          : RoutineDay.feita;
+    }
+    if (days.isEmpty) continue;
+    int count(RoutineDay d) => days.values.where((v) => v == d).length;
+    rows.add((
+      task: task,
+      done: count(RoutineDay.feita),
+      missed: count(RoutineDay.perdida),
+      days: days,
+    ));
   }
-  final total = done + missed;
-  return (done: done, missed: missed, rate: total == 0 ? null : done / total);
+  return rows;
 }
-
-/// Primeiro dia da grade de [routineHeatmap].
-DateTime heatmapStart(DateTime today, int weeks) =>
-    addDays(weekStart(today), -7 * (weeks - 1));
 
 // ─── Variação ────────────────────────────────────────────────────────────────
 

@@ -17,6 +17,14 @@ enum Repeat { nenhuma, diaria, semanal }
 /// Hora usada quando a tarefa deixa de ser "dia inteiro" sem hora escolhida.
 const defaultTime = (hour: 9, minute: 0);
 
+int clockMinutes(ClockTime t) => t.hour * 60 + t.minute;
+
+/// Hora a partir dos minutos do dia, presa entre 00:00 e 23:59.
+ClockTime clockFromMinutes(int minutes) {
+  final m = minutes.clamp(0, 1439);
+  return (hour: m ~/ 60, minute: m % 60);
+}
+
 class TaskDraft {
   TaskDraft({
     this.title = '',
@@ -97,6 +105,13 @@ class TaskDraft {
   void setAllDay(bool value) {
     if (value == allDay) return;
     allDay = value;
+    if (value) {
+      if (startDate == dueDate) startDate = null;
+    } else if (!repeats && startDate != null) {
+      startTime ??= defaultTime;
+    } else if (!repeats && startTime != null) {
+      startDate = dueDate;
+    }
     final valid = (value ? allDayReminderChoices : timedReminderChoices)
         .toSet();
     reminderOffsets = reminderOffsets.where(valid.contains).toSet();
@@ -107,6 +122,169 @@ class TaskDraft {
   ClockTime? startTime;
   DateTime? dueDate;
   ClockTime? dueTime;
+
+  // ── Quando ──
+
+  /// Dia da tarefa: o prazo, ou o início se só ele existe.
+  DateTime? get day => dueDate ?? startDate;
+
+  /// Hora em que começa (com um horário só, é ele).
+  ClockTime get begin => startTime ?? dueTime ?? defaultTime;
+
+  /// Hora em que termina; `null` = um horário só, sem fim.
+  ClockTime? get end {
+    if (startTime == null || dueTime == null) return null;
+    return !spansDays && dueTime == startTime ? null : dueTime;
+  }
+
+  /// Início e prazo em dias diferentes.
+  bool get spansDays =>
+      !repeats &&
+      startDate != null &&
+      dueDate != null &&
+      !isSameDay(startDate!, dueDate!);
+
+  /// Muda o dia. Sem dia não há hora, repetição nem lembrete; com início em
+  /// outro dia, a distância até o prazo é mantida. Na rotina de vários dias
+  /// da semana, vai para o primeiro dia dela a partir do escolhido.
+  void setDay(DateTime? value) {
+    if (value == null) {
+      if (repeats) _stopRepeating();
+      allDay = true;
+      startDate = dueDate = null;
+      startTime = dueTime = null;
+      reminderOffsets = {};
+      return;
+    }
+    var next = startOfDay(value);
+    if (repeat == Repeat.semanal && weekdays.isNotEmpty) {
+      if (weekdays.length == 1) {
+        weekdays = {next.weekday};
+      } else {
+        while (!weekdays.contains(next.weekday)) {
+          next = addDays(next, 1);
+        }
+      }
+    }
+    if (repeats) {
+      startDate = null;
+    } else if (startDate != null && dueDate != null) {
+      // Diferença em UTC: não depende do horário de verão.
+      final span = DateTime.utc(dueDate!.year, dueDate!.month, dueDate!.day)
+          .difference(
+            DateTime.utc(startDate!.year, startDate!.month, startDate!.day),
+          )
+          .inDays;
+      startDate = addDays(next, -span);
+    } else if (startDate != null) {
+      startDate = null;
+      dueTime = startTime ?? dueTime;
+      startTime = null;
+    }
+    dueDate = next;
+    if (until != null && until!.isBefore(next)) until = null;
+  }
+
+  /// Muda a hora de começar; com fim no mesmo dia, a duração é mantida.
+  void setBegin(ClockTime value) {
+    if (spansDays) {
+      startTime = value;
+    } else if (end case final oldEnd?) {
+      final duration = clockMinutes(oldEnd) - clockMinutes(begin);
+      startTime = value;
+      dueTime = clockFromMinutes(clockMinutes(value) + duration);
+    } else {
+      dueDate ??= startDate;
+      startDate = null;
+      startTime = null;
+      dueTime = value;
+    }
+  }
+
+  /// Muda a hora de terminar; `null` (ou antes de começar) tira o fim.
+  void setEnd(ClockTime? value) {
+    if (spansDays) {
+      if (value != null) dueTime = value;
+      return;
+    }
+    final from = begin;
+    dueDate ??= startDate;
+    if (value == null || clockMinutes(value) <= clockMinutes(from)) {
+      startDate = null;
+      startTime = null;
+      dueTime = from;
+    } else {
+      startDate = repeats ? null : dueDate;
+      startTime = from;
+      dueTime = value;
+    }
+  }
+
+  /// Traz o início para o dia do prazo.
+  void clearSpan() {
+    startDate = null;
+    startTime = null;
+  }
+
+  // ── Repetir ──
+
+  /// Dias marcados na tela: "todo dia" marca os sete; a cada 2 dias ou mais,
+  /// nenhum, porque os dias variam.
+  Set<int> get shownWeekdays => switch (repeat) {
+    Repeat.nenhuma => {},
+    Repeat.diaria => interval == 1 ? {1, 2, 3, 4, 5, 6, 7} : {},
+    Repeat.semanal =>
+      weekdays.isEmpty && day != null ? {day!.weekday} : weekdays,
+  };
+
+  void setRepeat(Repeat value, {required DateTime today}) {
+    if (value == repeat) return;
+    if (value == Repeat.nenhuma) return _stopRepeating();
+    dueDate = startOfDay(day ?? today);
+    startDate = null;
+    repeat = value;
+    interval = 1;
+    weekdays = value == Repeat.semanal ? {dueDate!.weekday} : {};
+  }
+
+  /// Marca ou desmarca um dia: nenhum = não repete; os sete = todo dia.
+  void toggleWeekday(int weekday, {required DateTime today}) {
+    final next = {...shownWeekdays};
+    if (!next.remove(weekday)) next.add(weekday);
+    if (next.isEmpty) return _stopRepeating();
+    if (next.length == 7) return setRepeat(Repeat.diaria, today: today);
+    final keepInterval = repeat == Repeat.semanal ? interval : 1;
+    setRepeat(Repeat.semanal, today: today);
+    dueDate ??= startOfDay(day ?? today);
+    interval = keepInterval;
+    weekdays = next;
+    // A primeira vez cai sempre num dos dias marcados.
+    var first = dueDate!;
+    while (!next.contains(first.weekday)) {
+      first = addDays(first, 1);
+    }
+    dueDate = first;
+  }
+
+  void _stopRepeating() {
+    repeat = Repeat.nenhuma;
+    interval = 1;
+    weekdays = {};
+    until = null;
+    startDate = !allDay && startTime != null ? dueDate : null;
+  }
+
+  /// Próximas datas (a primeira é a da própria tarefa).
+  List<DateTime> upcoming(DateTime now, {int count = 3}) {
+    final rule = recurrence;
+    final result = <DateTime>[];
+    DateTime? next = toFields(now).dueAt;
+    while (next != null && result.length < count) {
+      result.add(next);
+      next = rule?.next(next);
+    }
+    return result;
+  }
 
   Repeat repeat;
   int interval;

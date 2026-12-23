@@ -32,8 +32,7 @@ class EmptyState extends StatelessWidget {
               width: 64,
               height: 64,
               decoration: BoxDecoration(
-                gradient: context.glass.card,
-                border: Border.all(color: context.glass.border),
+                color: colors.surfaceContainerLow,
                 shape: BoxShape.circle,
               ),
               child: Icon(

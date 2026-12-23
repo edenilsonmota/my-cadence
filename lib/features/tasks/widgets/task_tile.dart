@@ -9,13 +9,14 @@ import '../../../app/l10n/l10n.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/dates.dart';
+import '../../../core/recurrence.dart';
 import '../../../data/db/database.dart';
 import '../../../data/db/enums.dart';
 import '../../../data/providers.dart';
-import '../../../shared/widgets/appearance_badge.dart';
+import '../../../shared/widgets/form_controls.dart';
 import '../../../shared/widgets/pressable.dart';
 import '../hub/hub_stats.dart' show formatDuration;
-import '../reminder_offsets.dart';
+import '../task_lists.dart';
 import '../task_providers.dart';
 
 /// Conclui ou reabre a tarefa. Rotina concluída avança para a próxima
@@ -83,15 +84,16 @@ Future<void> deleteWithUndo(
     );
 }
 
-/// Item de tarefa: checkbox circular na cor da tarefa, ícone no quadrado
-/// suave, título e uma linha de metadados (só o que existe).
+/// Item de tarefa: marcador, título e uma linha de detalhes (tags, repetição,
+/// subtarefas). A data fica à direita ou, em Hoje, a hora numa coluna à
+/// esquerda.
 class TaskTile extends ConsumerStatefulWidget {
   const TaskTile({
     required this.task,
     required this.today,
     this.depth = 0,
     this.trailing,
-    this.showOverdue = true,
+    this.showTimeColumn = false,
     super.key,
   });
 
@@ -102,8 +104,8 @@ class TaskTile extends ConsumerStatefulWidget {
   final int depth;
   final Widget? trailing;
 
-  /// Destaca o prazo em cor de perigo quando já passou.
-  final bool showOverdue;
+  /// Mostra a hora (ou o dia, se atrasada) numa coluna à esquerda.
+  final bool showTimeColumn;
 
   @override
   ConsumerState<TaskTile> createState() => _TaskTileState();
@@ -128,124 +130,122 @@ class _TaskTileState extends ConsumerState<TaskTile> {
   @override
   Widget build(BuildContext context) {
     final task = widget.task;
-    final colors = context.colors;
-    final space = context.space;
-    final palette = context.palette;
-    final resolver = ref.watch(appearanceResolverProvider);
-    final metrics = ref.watch(taskMetricsProvider)[task.id];
-    final tones = palette.byName(resolver.colorKeyOf(task));
-    final icon = AppIcons.of(
-      resolver.iconKeyOf(task),
-      fallback: AppIcons.taskDefault(repeats: task.recurrenceRule != null),
-    );
-    final overdue =
-        widget.showOverdue &&
-        !_done &&
-        task.dueAt != null &&
-        task.dueAt!.isBefore(widget.today);
-
     final l10n = context.l10n;
     final lang = context.lang;
-    final scheduleLabel = formatTaskSchedule(
-      startAt: task.startAt,
-      dueAt: task.dueAt,
-      hasTime: task.hasTime,
-      today: widget.today,
-      lang: lang,
+    final colors = context.colors;
+    final space = context.space;
+    final metrics = ref.watch(taskMetricsProvider)[task.id];
+    final tags = ref.watch(tagNamesByTaskProvider)[task.id] ?? const [];
+    final rule = task.recurrenceRule == null
+        ? null
+        : RecurrenceRule.tryParse(task.recurrenceRule!);
+
+    final moment = taskMoment(task);
+    final overdue =
+        !_done && task.dueAt != null && task.dueAt!.isBefore(widget.today);
+    final sameDay = moment != null && isSameDay(moment, widget.today);
+    final time = task.hasTime && moment != null ? formatTime(moment) : null;
+    final day = moment == null
+        ? null
+        : formatShortDay(moment, widget.today, lang: lang);
+    final when = widget.showTimeColumn
+        ? (sameDay ? time : day)
+        : sameDay || overdue
+        ? (sameDay ? time ?? day : day)
+        : [?day, ?time].join(', ');
+    final whenStyle = context.text.bodyMedium!.tabular.copyWith(
+      color: overdue ? context.palette.late.strong : colors.onSurfaceVariant,
+      fontWeight: overdue && !widget.showTimeColumn ? FontWeight.w600 : null,
     );
-    final meta = <Widget>[
-      if (scheduleLabel != null)
-        _Meta(
-          icon: task.hasTime ? AppIcons.time : AppIcons.date,
-          text: scheduleLabel,
-          color: overdue ? palette.danger.strong : null,
-        ),
-      if (task.recurrenceRule != null) const _Meta(icon: AppIcons.repeat),
-      if (effectiveReminderOffsets(task).isNotEmpty)
-        const _Meta(icon: AppIcons.alarm),
+
+    final details = [
+      if (task.hasTime &&
+          task.startAt != null &&
+          task.dueAt != null &&
+          task.dueAt!.isAfter(task.startAt!) &&
+          isSameDay(task.startAt!, task.dueAt!))
+        l10n.taskUntil(formatTime(task.dueAt!)),
+      if (task.status == TaskStatus.fazendo ||
+          task.status == TaskStatus.pausada)
+        task.status.labelFor(l10n),
+      ...tags,
+      if (rule != null) lowerFirst(rule.describe(lang: lang)),
       if (metrics != null && metrics.subtasks > 0)
-        _Meta(
-          icon: AppIcons.subtask,
-          text: '${metrics.subtasksDone}/${metrics.subtasks}',
-        ),
+        l10n.taskSubtasksOf(metrics.subtasksDone, metrics.subtasks),
       if (metrics != null && metrics.focus.inMinutes > 0)
-        _Meta(icon: AppIcons.pomodoro, text: formatDuration(metrics.focus)),
-      if (task.status == TaskStatus.fazendo)
-        _Meta(icon: AppIcons.play, text: task.status.labelFor(l10n)),
-      if (task.status == TaskStatus.pausada)
-        _Meta(icon: AppIcons.pause, text: task.status.labelFor(l10n)),
-    ];
-    final flag = switch (task.priority) {
-      3 => palette.danger.strong,
-      2 => palette.warning.strong,
-      1 => colors.onSurfaceVariant,
-      _ => null,
-    };
+        l10n.taskFocused(formatDuration(metrics.focus))
+      else if (task.estimatedMinutes case final minutes?)
+        l10n.taskExpected(formatDuration(Duration(minutes: minutes))),
+      if (task.priority >= 2)
+        l10n.taskPriorityMeta(lowerFirst(priorityLabel(task.priority, l10n))),
+    ].join(', ');
+    final detailLine = upperFirst(details);
 
     return Pressable(
       child: InkWell(
         onTap: () => context.push(Routes.task(task.id)),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
-            space.xs + 24.0 * widget.depth,
-            space.sm,
-            space.sm,
-            space.sm,
+            // O marcador tem 44 de toque e 24 visíveis: 10 de folga.
+            (widget.showTimeColumn ? space.xl : space.xl - 10) +
+                24.0 * widget.depth,
+            space.xs,
+            widget.trailing == null ? space.xl : space.sm,
+            space.xs,
           ),
           child: Row(
             children: [
-              _CircleCheck(done: _done, color: tones.strong, onTap: _toggle),
-              SizedBox(width: space.xs),
-              Opacity(
-                opacity: _done ? 0.5 : 1,
-                child: AppearanceBadge(
-                  colorKey: resolver.colorKeyOf(task),
-                  icon: icon,
-                  size: AppIconSize.meta,
-                ),
-              ),
-              SizedBox(width: space.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AnimatedDefaultTextStyle(
-                      duration: context.motion.base,
-                      style: context.text.bodyLarge!.copyWith(
-                        fontWeight: FontWeight.w500,
-                        color: _done
-                            ? colors.onSurfaceVariant
-                            : colors.onSurface,
-                        decoration: _done ? TextDecoration.lineThrough : null,
-                        decorationColor: colors.onSurfaceVariant,
-                      ),
-                      child: Text(
-                        task.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (meta.isNotEmpty) ...[
-                      SizedBox(height: space.xxs),
-                      Wrap(
-                        spacing: space.md,
-                        runSpacing: space.xxs,
-                        children: meta,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              if (flag != null)
-                Padding(
-                  padding: EdgeInsets.only(left: space.sm),
-                  child: Icon(
-                    AppIcons.priority,
-                    size: AppIconSize.meta,
-                    color: flag,
-                    semanticLabel: l10n.fieldPriority,
+              if (widget.showTimeColumn)
+                SizedBox(
+                  width: 46,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(when ?? '', style: whenStyle),
                   ),
                 ),
+              _Check(done: _done, onTap: _toggle),
+              SizedBox(width: space.xs),
+              Expanded(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 50),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AnimatedDefaultTextStyle(
+                        duration: context.motion.base,
+                        style: context.text.titleMedium!.copyWith(
+                          color: _done
+                              ? colors.onSurfaceVariant
+                              : colors.onSurface,
+                          decoration: _done ? TextDecoration.lineThrough : null,
+                          decorationColor: colors.onSurfaceVariant,
+                        ),
+                        child: Text(
+                          task.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (details.isNotEmpty)
+                        Text(
+                          detailLine,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.text.bodyMedium!.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              if (!widget.showTimeColumn && when != null) ...[
+                SizedBox(width: space.md),
+                Text(when, style: whenStyle),
+              ],
               ?widget.trailing,
             ],
           ),
@@ -255,84 +255,34 @@ class _TaskTileState extends ConsumerState<TaskTile> {
   }
 }
 
-/// Checkbox redondo na cor da tarefa, com o check animado.
-class _CircleCheck extends StatelessWidget {
-  const _CircleCheck({
-    required this.done,
-    required this.color,
-    required this.onTap,
-  });
+String upperFirst(String s) =>
+    s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+/// "Todo dia" → "todo dia", para seguir uma vírgula.
+String lowerFirst(String s) =>
+    s.isEmpty ? s : s[0].toLowerCase() + s.substring(1);
+
+/// Marcador de concluir, com área de toque de 44 dp.
+class _Check extends StatelessWidget {
+  const _Check({required this.done, required this.onTap});
 
   final bool done;
-  final Color color;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final motion = context.motion;
-    return Semantics(
-      checked: done,
-      button: true,
-      label: done ? l10n.actionReopen : l10n.actionComplete,
-      child: InkResponse(
-        onTap: onTap,
-        radius: 22,
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Center(
-            child: AnimatedContainer(
-              duration: motion.base,
-              curve: motion.standard,
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: done ? color : null,
-                border: Border.all(color: color, width: 2),
-              ),
-              child: AnimatedScale(
-                scale: done ? 1 : 0,
-                duration: motion.base,
-                curve: motion.enter,
-                child: Icon(
-                  AppIcons.check,
-                  size: AppIconSize.meta,
-                  color: context.colors.surface,
-                ),
-              ),
-            ),
-          ),
-        ),
+  Widget build(BuildContext context) => Semantics(
+    checked: done,
+    button: true,
+    label: done ? context.l10n.actionReopen : context.l10n.actionComplete,
+    child: InkResponse(
+      onTap: onTap,
+      radius: 22,
+      child: SizedBox.square(
+        dimension: 44,
+        child: Center(child: CheckMark(selected: done)),
       ),
-    );
-  }
-}
-
-class _Meta extends StatelessWidget {
-  const _Meta({required this.icon, this.text, this.color});
-
-  final IconData icon;
-  final String? text;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = context.text.bodySmall!.copyWith(
-      color: color ?? context.colors.onSurfaceVariant,
-    );
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: AppIconSize.meta - 2, color: style.color),
-        if (text != null) ...[
-          SizedBox(width: context.space.xs),
-          Text(text!, style: style),
-        ],
-      ],
-    );
-  }
+    ),
+  );
 }
 
 /// [TaskTile] com deslizar: para a direita conclui/reabre, para a esquerda

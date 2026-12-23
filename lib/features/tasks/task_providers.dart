@@ -86,6 +86,42 @@ class TaskFilterNotifier extends Notifier<TaskFilter> {
   void clear() => state = TaskFilter(sort: state.sort);
 }
 
+/// O que a aba Tarefas mostra (abertas, rotinas ou feitas).
+final taskViewProvider = NotifierProvider<TaskViewNotifier, TaskView>(
+  TaskViewNotifier.new,
+);
+
+class TaskViewNotifier extends Notifier<TaskView> {
+  @override
+  TaskView build() => TaskView.abertas;
+
+  void set(TaskView view) => state = view;
+}
+
+/// Tarefas feitas, já filtradas.
+final doneTasksProvider = Provider.autoDispose<List<Task>>(
+  (ref) => doneTasks(
+    ref.watch(allTasksProvider).value ?? const [],
+    ref.watch(taskFilterProvider),
+    ref.watch(tagIdsByTaskProvider).value ?? const {},
+  ),
+);
+
+/// Nomes das tags de cada tarefa, em ordem alfabética.
+final tagNamesByTaskProvider = Provider.autoDispose<Map<String, List<String>>>((
+  ref,
+) {
+  final names = {
+    for (final t in ref.watch(tagsProvider).value ?? const <Tag>[])
+      t.id: t.name,
+  };
+  final links = ref.watch(tagIdsByTaskProvider).value ?? const {};
+  return {
+    for (final MapEntry(:key, :value) in links.entries)
+      key: [for (final id in value) ?names[id]]..sort(),
+  };
+});
+
 /// Árvore da aba Tarefas, já filtrada e ordenada.
 final taskTreeProvider = Provider.autoDispose<AsyncValue<List<TaskNode>>>((
   ref,

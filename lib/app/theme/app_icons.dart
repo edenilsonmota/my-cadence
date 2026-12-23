@@ -81,6 +81,7 @@ abstract final class AppIcons {
   static const play = _I.play;
   static const pause = _I.pause;
   static const stop = _I.square;
+  static const skip = _I.skipForward;
   static const breakTime = _I.coffee;
 
   // ─── Conta e sincronização ──────────────────────────────────────────────

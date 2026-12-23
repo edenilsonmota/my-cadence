@@ -214,12 +214,6 @@ abstract class AppLocalizations {
   /// **'Dispensar'**
   String get actionDismiss;
 
-  /// No description provided for @actionChange.
-  ///
-  /// In pt, this message translates to:
-  /// **'Trocar'**
-  String get actionChange;
-
   /// No description provided for @actionDownload.
   ///
   /// In pt, this message translates to:
@@ -634,24 +628,6 @@ abstract class AppLocalizations {
   /// **'Criar tarefa'**
   String get tasksCreate;
 
-  /// No description provided for @tasksNewSubtask.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nova subtarefa'**
-  String get tasksNewSubtask;
-
-  /// No description provided for @tasksEdit.
-  ///
-  /// In pt, this message translates to:
-  /// **'Editar tarefa'**
-  String get tasksEdit;
-
-  /// No description provided for @tasksAdd.
-  ///
-  /// In pt, this message translates to:
-  /// **'Adicionar tarefa'**
-  String get tasksAdd;
-
   /// No description provided for @tasksSearchHint.
   ///
   /// In pt, this message translates to:
@@ -769,13 +745,13 @@ abstract class AppLocalizations {
   /// No description provided for @reminderModeNotificationHint.
   ///
   /// In pt, this message translates to:
-  /// **'Aviso discreto na barra de notificações.'**
+  /// **'Um aviso discreto, com o som normal.'**
   String get reminderModeNotificationHint;
 
   /// No description provided for @reminderModeAlarmHint.
   ///
   /// In pt, this message translates to:
-  /// **'Toca como despertador (mesmo no silencioso) até você interagir.'**
+  /// **'Toca sem parar até você responder.'**
   String get reminderModeAlarmHint;
 
   /// No description provided for @reminderFullScreenBanner.
@@ -832,12 +808,6 @@ abstract class AppLocalizations {
   /// **'Sem data'**
   String get fieldNoDate;
 
-  /// No description provided for @fieldDate.
-  ///
-  /// In pt, this message translates to:
-  /// **'Data'**
-  String get fieldDate;
-
   /// No description provided for @fieldRepeat.
   ///
   /// In pt, this message translates to:
@@ -847,19 +817,19 @@ abstract class AppLocalizations {
   /// No description provided for @repeatNo.
   ///
   /// In pt, this message translates to:
-  /// **'Não'**
+  /// **'Não repete'**
   String get repeatNo;
 
   /// No description provided for @repeatDaily.
   ///
   /// In pt, this message translates to:
-  /// **'Diária'**
+  /// **'Todo dia'**
   String get repeatDaily;
 
   /// No description provided for @repeatWeekly.
   ///
   /// In pt, this message translates to:
-  /// **'Semanal'**
+  /// **'Alguns dias'**
   String get repeatWeekly;
 
   /// No description provided for @repeatEvery.
@@ -946,18 +916,6 @@ abstract class AppLocalizations {
   /// **'Ícone e cor'**
   String get fieldIconAndColor;
 
-  /// No description provided for @appearanceCustom.
-  ///
-  /// In pt, this message translates to:
-  /// **'Personalizado'**
-  String get appearanceCustom;
-
-  /// No description provided for @appearanceInherited.
-  ///
-  /// In pt, this message translates to:
-  /// **'Herda da tarefa mãe, da tag ou da repetição'**
-  String get appearanceInherited;
-
   /// No description provided for @quickDateToday.
   ///
   /// In pt, this message translates to:
@@ -1023,12 +981,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Sem tarefa'**
   String get pomodoroNoTask;
-
-  /// No description provided for @pomodoroLinkedTask.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tarefa vinculada'**
-  String get pomodoroLinkedTask;
 
   /// No description provided for @pomodoroPickTask.
   ///
@@ -1144,95 +1096,17 @@ abstract class AppLocalizations {
   /// **'Nome'**
   String get reviewNameLabel;
 
-  /// No description provided for @statsFocusTime.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tempo de foco'**
-  String get statsFocusTime;
-
-  /// No description provided for @statsThisWeek.
-  ///
-  /// In pt, this message translates to:
-  /// **'Esta semana'**
-  String get statsThisWeek;
-
-  /// No description provided for @statsThisMonth.
-  ///
-  /// In pt, this message translates to:
-  /// **'Este mês'**
-  String get statsThisMonth;
-
-  /// No description provided for @statsDays.
-  ///
-  /// In pt, this message translates to:
-  /// **'Dias'**
-  String get statsDays;
-
-  /// No description provided for @statsWeeks.
-  ///
-  /// In pt, this message translates to:
-  /// **'Semanas'**
-  String get statsWeeks;
-
-  /// No description provided for @statsMonths.
-  ///
-  /// In pt, this message translates to:
-  /// **'Meses'**
-  String get statsMonths;
-
-  /// No description provided for @statsNoFocusInPeriod.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhum foco registrado nestes períodos.'**
-  String get statsNoFocusInPeriod;
-
   /// No description provided for @statsStartFocus.
   ///
   /// In pt, this message translates to:
   /// **'Iniciar foco'**
   String get statsStartFocus;
 
-  /// No description provided for @statsFocusBy.
-  ///
-  /// In pt, this message translates to:
-  /// **'Foco por'**
-  String get statsFocusBy;
-
-  /// No description provided for @statsGroupTask.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tarefa'**
-  String get statsGroupTask;
-
-  /// No description provided for @statsGroupTag.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tag'**
-  String get statsGroupTag;
-
   /// No description provided for @statsNoFocusGroup.
   ///
   /// In pt, this message translates to:
   /// **'Nenhum foco no período.'**
   String get statsNoFocusGroup;
-
-  /// No description provided for @statsRoutinesDone.
-  ///
-  /// In pt, this message translates to:
-  /// **'Rotinas concluídas'**
-  String get statsRoutinesDone;
-
-  /// No description provided for @statsLess.
-  ///
-  /// In pt, this message translates to:
-  /// **'menos'**
-  String get statsLess;
-
-  /// No description provided for @statsMore.
-  ///
-  /// In pt, this message translates to:
-  /// **'mais'**
-  String get statsMore;
 
   /// No description provided for @accountTooltip.
   ///
@@ -1353,24 +1227,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Título'**
   String get tasksSortTitle;
-
-  /// No description provided for @fieldStatus.
-  ///
-  /// In pt, this message translates to:
-  /// **'Status'**
-  String get fieldStatus;
-
-  /// No description provided for @taskTagSingle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tag'**
-  String get taskTagSingle;
-
-  /// No description provided for @taskTagCount.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count} tags'**
-  String taskTagCount(int count);
 
   /// No description provided for @taskLoadOneError.
   ///
@@ -1510,42 +1366,6 @@ abstract class AppLocalizations {
   /// **'\"{title}\" e {count} subtarefa(s) excluídas'**
   String taskDeletedWithSubtasks(String title, int count);
 
-  /// No description provided for @repeatIntervalSemantics.
-  ///
-  /// In pt, this message translates to:
-  /// **'Intervalo da repetição'**
-  String get repeatIntervalSemantics;
-
-  /// No description provided for @unitDay.
-  ///
-  /// In pt, this message translates to:
-  /// **'dia'**
-  String get unitDay;
-
-  /// No description provided for @unitDays.
-  ///
-  /// In pt, this message translates to:
-  /// **'dias'**
-  String get unitDays;
-
-  /// No description provided for @unitWeek.
-  ///
-  /// In pt, this message translates to:
-  /// **'semana'**
-  String get unitWeek;
-
-  /// No description provided for @unitWeeks.
-  ///
-  /// In pt, this message translates to:
-  /// **'semanas'**
-  String get unitWeeks;
-
-  /// No description provided for @fieldClearLabel.
-  ///
-  /// In pt, this message translates to:
-  /// **'Limpar {label}'**
-  String fieldClearLabel(String label);
-
   /// No description provided for @reminderMinutesBefore.
   ///
   /// In pt, this message translates to:
@@ -1555,7 +1375,7 @@ abstract class AppLocalizations {
   /// No description provided for @hubAdd.
   ///
   /// In pt, this message translates to:
-  /// **'ADICIONAR'**
+  /// **'Adicionar'**
   String get hubAdd;
 
   /// No description provided for @hubFocusTimeValue.
@@ -1630,60 +1450,6 @@ abstract class AppLocalizations {
   /// **'Rotina reagendada (todas as ocorrências).'**
   String get agendaRoutineRescheduled;
 
-  /// No description provided for @statsSameAs.
-  ///
-  /// In pt, this message translates to:
-  /// **'igual a {period}'**
-  String statsSameAs(String period);
-
-  /// No description provided for @statsVs.
-  ///
-  /// In pt, this message translates to:
-  /// **'{delta} vs {period}'**
-  String statsVs(String delta, String period);
-
-  /// No description provided for @statsYesterday.
-  ///
-  /// In pt, this message translates to:
-  /// **'ontem'**
-  String get statsYesterday;
-
-  /// No description provided for @statsPrevious.
-  ///
-  /// In pt, this message translates to:
-  /// **'anterior'**
-  String get statsPrevious;
-
-  /// No description provided for @statsFocusHoursPer.
-  ///
-  /// In pt, this message translates to:
-  /// **'Horas de foco por {unit}'**
-  String statsFocusHoursPer(String unit);
-
-  /// No description provided for @statsUnitDay.
-  ///
-  /// In pt, this message translates to:
-  /// **'dia'**
-  String get statsUnitDay;
-
-  /// No description provided for @statsUnitWeek.
-  ///
-  /// In pt, this message translates to:
-  /// **'semana'**
-  String get statsUnitWeek;
-
-  /// No description provided for @statsUnitMonth.
-  ///
-  /// In pt, this message translates to:
-  /// **'mês'**
-  String get statsUnitMonth;
-
-  /// No description provided for @statsFocusChartSemantics.
-  ///
-  /// In pt, this message translates to:
-  /// **'Gráfico de horas de foco'**
-  String get statsFocusChartSemantics;
-
   /// No description provided for @statsDeletedTask.
   ///
   /// In pt, this message translates to:
@@ -1702,12 +1468,6 @@ abstract class AppLocalizations {
   /// **'Tag excluída'**
   String get statsDeletedTag;
 
-  /// No description provided for @statsRoutineTotal.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count} {unit} nas últimas {weeks} semanas'**
-  String statsRoutineTotal(int count, String unit, int weeks);
-
   /// No description provided for @unitCompletion.
   ///
   /// In pt, this message translates to:
@@ -1719,12 +1479,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'conclusões'**
   String get unitCompletions;
-
-  /// No description provided for @statsWeekOf.
-  ///
-  /// In pt, this message translates to:
-  /// **'Semana de {date}'**
-  String statsWeekOf(String date);
 
   /// No description provided for @settingsAlarmDiagnostics.
   ///
@@ -1977,24 +1731,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Insistir se atrasar'**
   String get fieldNagIfOverdue;
-
-  /// No description provided for @nagOff.
-  ///
-  /// In pt, this message translates to:
-  /// **'Não'**
-  String get nagOff;
-
-  /// No description provided for @nagEveryMinutes.
-  ///
-  /// In pt, this message translates to:
-  /// **'A cada {minutes} min'**
-  String nagEveryMinutes(int minutes);
-
-  /// No description provided for @nagHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Repete até {max}× após o horário enquanto a tarefa não for concluída.'**
-  String nagHint(int max);
 
   /// No description provided for @nagHubDetail.
   ///
@@ -2341,7 +2077,7 @@ abstract class AppLocalizations {
   /// No description provided for @pickerColorSection.
   ///
   /// In pt, this message translates to:
-  /// **'COR'**
+  /// **'Cor'**
   String get pickerColorSection;
 
   /// No description provided for @pickerSearchIcon.
@@ -2386,46 +2122,10 @@ abstract class AppLocalizations {
   /// **'Termina'**
   String get repeatEnds;
 
-  /// No description provided for @repeatNever.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nunca'**
-  String get repeatNever;
-
-  /// No description provided for @fieldTimeRange.
-  ///
-  /// In pt, this message translates to:
-  /// **'Horário'**
-  String get fieldTimeRange;
-
-  /// No description provided for @timeRangeFrom.
-  ///
-  /// In pt, this message translates to:
-  /// **'Início'**
-  String get timeRangeFrom;
-
-  /// No description provided for @timeRangeTo.
-  ///
-  /// In pt, this message translates to:
-  /// **'Fim'**
-  String get timeRangeTo;
-
-  /// No description provided for @repeatDatesHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'“Começa” é a primeira vez e “Termina”, a última repetição.'**
-  String get repeatDatesHint;
-
-  /// No description provided for @datesHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Início é quando você começa; prazo é quando precisa estar pronta.'**
-  String get datesHint;
-
   /// No description provided for @remindersNeedDate.
   ///
   /// In pt, this message translates to:
-  /// **'Defina uma data para receber lembretes.'**
+  /// **'Escolha um dia em Quando para poder receber avisos.'**
   String get remindersNeedDate;
 
   /// No description provided for @reminderOnTheDay.
@@ -2446,89 +2146,17 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 semana antes} other{{count} semanas antes}}'**
   String reminderWeeksBefore(int count);
 
-  /// No description provided for @remindersBaseStart.
-  ///
-  /// In pt, this message translates to:
-  /// **'Contados a partir do início.'**
-  String get remindersBaseStart;
-
-  /// No description provided for @remindersBaseDue.
-  ///
-  /// In pt, this message translates to:
-  /// **'Contados a partir do prazo.'**
-  String get remindersBaseDue;
-
-  /// No description provided for @remindersBaseAllDay.
-  ///
-  /// In pt, this message translates to:
-  /// **'Dia inteiro lembra às {hour}h (muda em Ajustes).'**
-  String remindersBaseAllDay(int hour);
-
-  /// No description provided for @remindersEachRepeat.
-  ///
-  /// In pt, this message translates to:
-  /// **'Valem para cada repetição.'**
-  String get remindersEachRepeat;
-
   /// No description provided for @remindersPreview.
   ///
   /// In pt, this message translates to:
-  /// **'Vai avisar: {when}'**
+  /// **'Avisos: {when}.'**
   String remindersPreview(String when);
 
   /// No description provided for @remindersPreviewFirst.
   ///
   /// In pt, this message translates to:
-  /// **'Primeira vez: {when}'**
+  /// **'Na primeira vez: {when}.'**
   String remindersPreviewFirst(String when);
-
-  /// No description provided for @repeatTimeHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'O horário vale para todas as repetições.'**
-  String get repeatTimeHint;
-
-  /// No description provided for @formInfoTooltip.
-  ///
-  /// In pt, this message translates to:
-  /// **'Como funciona'**
-  String get formInfoTooltip;
-
-  /// No description provided for @formInfoDatesTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Início e prazo'**
-  String get formInfoDatesTitle;
-
-  /// No description provided for @formInfoRepeatTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Repetição'**
-  String get formInfoRepeatTitle;
-
-  /// No description provided for @formInfoRemindersTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Lembretes'**
-  String get formInfoRemindersTitle;
-
-  /// No description provided for @formInfoReminders.
-  ///
-  /// In pt, this message translates to:
-  /// **'Com hora, contam a partir do início (ou do prazo, se não houver início). Em dia inteiro, tocam na hora definida em Ajustes, no próprio dia ou dias antes. Numa rotina, valem para cada repetição.'**
-  String get formInfoReminders;
-
-  /// No description provided for @formInfoModesTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Notificação ou alarme'**
-  String get formInfoModesTitle;
-
-  /// No description provided for @formInfoNagTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Insistir se atrasar'**
-  String get formInfoNagTitle;
 
   /// No description provided for @manualTimeLog.
   ///
@@ -2590,12 +2218,6 @@ abstract class AppLocalizations {
   /// **'Excluir registro'**
   String get manualTimeDelete;
 
-  /// No description provided for @statsTagHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tarefa com várias tags conta o tempo em cada uma; subtarefa herda as tags da mãe.'**
-  String get statsTagHint;
-
   /// No description provided for @taskStatusPaused.
   ///
   /// In pt, this message translates to:
@@ -2641,20 +2263,8 @@ abstract class AppLocalizations {
   /// No description provided for @fieldEstimatedTime.
   ///
   /// In pt, this message translates to:
-  /// **'Tempo estimado'**
+  /// **'Tempo previsto'**
   String get fieldEstimatedTime;
-
-  /// No description provided for @estimateHours.
-  ///
-  /// In pt, this message translates to:
-  /// **'Horas'**
-  String get estimateHours;
-
-  /// No description provided for @estimateHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Comparado com o tempo de foco feito (pomodoros e tempo registrado).'**
-  String get estimateHint;
 
   /// No description provided for @hubEstimatedTime.
   ///
@@ -2662,28 +2272,10 @@ abstract class AppLocalizations {
   /// **'Estimado × feito: {done} de {estimated}'**
   String hubEstimatedTime(String done, String estimated);
 
-  /// No description provided for @statsOfTime.
-  ///
-  /// In pt, this message translates to:
-  /// **'{done} de {total}'**
-  String statsOfTime(String done, String total);
-
-  /// No description provided for @statsEstimatedVsDoneTime.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tempo: estimado × feito'**
-  String get statsEstimatedVsDoneTime;
-
-  /// No description provided for @statsNoEstimatedTime.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhuma tarefa com tempo estimado.'**
-  String get statsNoEstimatedTime;
-
   /// No description provided for @quickAddHint.
   ///
   /// In pt, this message translates to:
-  /// **'Nova tarefa (#tag para marcar)'**
+  /// **'O que precisa fazer?'**
   String get quickAddHint;
 
   /// No description provided for @searchAllTooltip.
@@ -2977,20 +2569,14 @@ abstract class AppLocalizations {
   /// No description provided for @repeatSkipMissed.
   ///
   /// In pt, this message translates to:
-  /// **'Não acumular atrasos'**
+  /// **'Pular os dias perdidos'**
   String get repeatSkipMissed;
 
   /// No description provided for @repeatSkipMissedHint.
   ///
   /// In pt, this message translates to:
-  /// **'Se não concluir no dia, registra como não concluída e avança para a próxima.'**
+  /// **'Não acumula tarefas atrasadas'**
   String get repeatSkipMissedHint;
-
-  /// No description provided for @repeatSkipMissedInfo.
-  ///
-  /// In pt, this message translates to:
-  /// **'Por padrão, rotinas não acumulam atrasos: se um dia passar sem concluir, a ocorrência fica marcada como não concluída no calendário e nas métricas, e a rotina avança para a próxima data. Desative para mantê-la em Atrasadas.'**
-  String get repeatSkipMissedInfo;
 
   /// No description provided for @routineMissedCount.
   ///
@@ -3021,12 +2607,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Abrir tarefa'**
   String get routineOpenTask;
-
-  /// No description provided for @statsRoutineSummary.
-  ///
-  /// In pt, this message translates to:
-  /// **'{done} concluídas · {missed} não concluídas ({rate}%) nas últimas {weeks} semanas'**
-  String statsRoutineSummary(int done, int missed, int rate, int weeks);
 
   /// No description provided for @routineViewHistory.
   ///
@@ -3141,6 +2721,474 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count, plural, =1{1 tag} other{{count} tags}}'**
   String countTags(int count);
+
+  /// No description provided for @notesHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Notas ou links'**
+  String get notesHint;
+
+  /// No description provided for @fieldRemind.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrar'**
+  String get fieldRemind;
+
+  /// No description provided for @fieldTimeShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tempo'**
+  String get fieldTimeShort;
+
+  /// No description provided for @actionCollapse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recolher'**
+  String get actionCollapse;
+
+  /// No description provided for @actionDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronto'**
+  String get actionDone;
+
+  /// No description provided for @actionChoose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher'**
+  String get actionChoose;
+
+  /// No description provided for @whenNextMonday.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima segunda'**
+  String get whenNextMonday;
+
+  /// No description provided for @whenOtherDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outra data'**
+  String get whenOtherDate;
+
+  /// No description provided for @allDayHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem hora marcada'**
+  String get allDayHint;
+
+  /// No description provided for @whenNoEnd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem fim'**
+  String get whenNoEnd;
+
+  /// No description provided for @whenSpanStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Início em outro dia'**
+  String get whenSpanStart;
+
+  /// No description provided for @whenNoDateSentence.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fica sem data, na lista de tarefas.'**
+  String get whenNoDateSentence;
+
+  /// No description provided for @whenAllDaySentence.
+  ///
+  /// In pt, this message translates to:
+  /// **'{when}, o dia inteiro.'**
+  String whenAllDaySentence(String when);
+
+  /// No description provided for @whenAtSentence.
+  ///
+  /// In pt, this message translates to:
+  /// **'{when} às {time}.'**
+  String whenAtSentence(String when, String time);
+
+  /// No description provided for @repeatWorkdays.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dias úteis'**
+  String get repeatWorkdays;
+
+  /// No description provided for @repeatEveryDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 dia} other{{count} dias}}'**
+  String repeatEveryDays(int count);
+
+  /// No description provided for @repeatEveryWeeks.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 semana} other{{count} semanas}}'**
+  String repeatEveryWeeks(int count);
+
+  /// No description provided for @repeatHasEnd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tem data para acabar'**
+  String get repeatHasEnd;
+
+  /// No description provided for @repeatEndsOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Repete até você parar'**
+  String get repeatEndsOff;
+
+  /// No description provided for @repeatEndsOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termina em {date}'**
+  String repeatEndsOn(String date);
+
+  /// No description provided for @repeatOnce.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acontece uma vez só.'**
+  String get repeatOnce;
+
+  /// No description provided for @repeatUpcoming.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximas: {dates}.'**
+  String repeatUpcoming(String dates);
+
+  /// No description provided for @repeatUpcomingAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximas: {dates}, às {time}.'**
+  String repeatUpcomingAt(String dates, String time);
+
+  /// No description provided for @remindHow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como avisar'**
+  String get remindHow;
+
+  /// No description provided for @remindAgainEvery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se eu não concluir, avisar de novo a cada'**
+  String get remindAgainEvery;
+
+  /// No description provided for @remindAgainNo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não'**
+  String get remindAgainNo;
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'{minutes} min'**
+  String minutesShort(int minutes);
+
+  /// No description provided for @reminderSameDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'No dia'**
+  String get reminderSameDay;
+
+  /// No description provided for @remindersNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem aviso'**
+  String get remindersNone;
+
+  /// No description provided for @remindersNoneSentence.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum aviso para esta tarefa.'**
+  String get remindersNoneSentence;
+
+  /// No description provided for @remindersCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 aviso} other{{count} avisos}}'**
+  String remindersCount(int count);
+
+  /// No description provided for @tagsNoneSelected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma'**
+  String get tagsNoneSelected;
+
+  /// No description provided for @estimateOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outro tempo'**
+  String get estimateOther;
+
+  /// No description provided for @statsPeriodWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'Semana'**
+  String get statsPeriodWeek;
+
+  /// No description provided for @statsPeriodMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mês'**
+  String get statsPeriodMonth;
+
+  /// No description provided for @statsPeriodHalfYear.
+  ///
+  /// In pt, this message translates to:
+  /// **'6 meses'**
+  String get statsPeriodHalfYear;
+
+  /// No description provided for @statsFocusWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foco nesta semana'**
+  String get statsFocusWeek;
+
+  /// No description provided for @statsFocusMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foco neste mês'**
+  String get statsFocusMonth;
+
+  /// No description provided for @statsFocusHalfYear.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foco nos últimos 6 meses'**
+  String get statsFocusHalfYear;
+
+  /// No description provided for @statsPreviousWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'na semana passada'**
+  String get statsPreviousWeek;
+
+  /// No description provided for @statsPreviousMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'no mês passado'**
+  String get statsPreviousMonth;
+
+  /// No description provided for @statsPreviousHalfYear.
+  ///
+  /// In pt, this message translates to:
+  /// **'nos 6 meses anteriores'**
+  String get statsPreviousHalfYear;
+
+  /// No description provided for @statsMoreThan.
+  ///
+  /// In pt, this message translates to:
+  /// **'{time} a mais que {period} até aqui'**
+  String statsMoreThan(String time, String period);
+
+  /// No description provided for @statsLessThan.
+  ///
+  /// In pt, this message translates to:
+  /// **'{time} a menos que {period} até aqui'**
+  String statsLessThan(String time, String period);
+
+  /// No description provided for @statsSameThan.
+  ///
+  /// In pt, this message translates to:
+  /// **'O mesmo que {period} até aqui'**
+  String statsSameThan(String period);
+
+  /// No description provided for @statsGoalLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'A linha é sua meta de {goal} por dia: batida em {done} de {days} dias.'**
+  String statsGoalLine(String goal, int done, int days);
+
+  /// No description provided for @statsWhereTime.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde foi o tempo'**
+  String get statsWhereTime;
+
+  /// No description provided for @statsByTask.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por tarefa'**
+  String get statsByTask;
+
+  /// No description provided for @statsByTag.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por tag'**
+  String get statsByTag;
+
+  /// No description provided for @statsOthers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outros'**
+  String get statsOthers;
+
+  /// No description provided for @statsRoutines.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rotinas'**
+  String get statsRoutines;
+
+  /// No description provided for @statsRoutineOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {total}'**
+  String statsRoutineOf(int done, int total);
+
+  /// No description provided for @statsRoutineLegend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cheio é feito, apagado é perdido, contorno é o que ainda vem.'**
+  String get statsRoutineLegend;
+
+  /// No description provided for @statsNoRoutines.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma rotina neste período.'**
+  String get statsNoRoutines;
+
+  /// No description provided for @statsPlannedDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Previsto e realizado'**
+  String get statsPlannedDone;
+
+  /// No description provided for @statsTook.
+  ///
+  /// In pt, this message translates to:
+  /// **'levou {done}, previsto {planned}'**
+  String statsTook(String done, String planned);
+
+  /// No description provided for @statsPlannedLegend.
+  ///
+  /// In pt, this message translates to:
+  /// **'O traço marca o tempo previsto.'**
+  String get statsPlannedLegend;
+
+  /// No description provided for @statsNoPlanned.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma tarefa com tempo previsto teve foco neste período.'**
+  String get statsNoPlanned;
+
+  /// No description provided for @todayProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {total} feitas, faltam {left}'**
+  String todayProgress(int done, int total, int left);
+
+  /// No description provided for @todayAllDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo feito por hoje'**
+  String get todayAllDone;
+
+  /// No description provided for @todayMorning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manhã'**
+  String get todayMorning;
+
+  /// No description provided for @todayAfternoon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tarde'**
+  String get todayAfternoon;
+
+  /// No description provided for @todayEvening.
+  ///
+  /// In pt, this message translates to:
+  /// **'Noite'**
+  String get todayEvening;
+
+  /// No description provided for @tasksOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abertas'**
+  String get tasksOpen;
+
+  /// No description provided for @tasksDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Feitas'**
+  String get tasksDone;
+
+  /// No description provided for @tasksUpcoming.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próximos dias'**
+  String get tasksUpcoming;
+
+  /// No description provided for @tasksPausedGroup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausadas'**
+  String get tasksPausedGroup;
+
+  /// No description provided for @tasksNoRoutines.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma rotina ainda.'**
+  String get tasksNoRoutines;
+
+  /// No description provided for @tasksNoneDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma tarefa feita ainda.'**
+  String get tasksNoneDone;
+
+  /// No description provided for @taskSubtasksOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {total} subtarefas'**
+  String taskSubtasksOf(int done, int total);
+
+  /// No description provided for @taskExpected.
+  ///
+  /// In pt, this message translates to:
+  /// **'{time} previsto'**
+  String taskExpected(String time);
+
+  /// No description provided for @taskPriorityMeta.
+  ///
+  /// In pt, this message translates to:
+  /// **'prioridade {label}'**
+  String taskPriorityMeta(String label);
+
+  /// No description provided for @pomodoroFocusOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foco {n} de {total}'**
+  String pomodoroFocusOf(int n, int total);
+
+  /// No description provided for @pomodoroEndsAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'termina às {time}'**
+  String pomodoroEndsAt(String time);
+
+  /// No description provided for @pomodoroSkipTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pular para {kind}'**
+  String pomodoroSkipTo(String kind);
+
+  /// No description provided for @taskFocused.
+  ///
+  /// In pt, this message translates to:
+  /// **'{time} de foco'**
+  String taskFocused(String time);
+
+  /// No description provided for @taskUntil.
+  ///
+  /// In pt, this message translates to:
+  /// **'até {time}'**
+  String taskUntil(String time);
+
+  /// No description provided for @whenFromToSentence.
+  ///
+  /// In pt, this message translates to:
+  /// **'{when}, das {from} às {to}.'**
+  String whenFromToSentence(String when, String from, String to);
 }
 
 class _AppLocalizationsDelegate

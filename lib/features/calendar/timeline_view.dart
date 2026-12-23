@@ -209,11 +209,13 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
 
     return Column(
       children: [
-        _DaysHeader(
-          days: widget.days,
-          today: today,
-          onOpenDay: widget.onOpenDay,
-        ),
+        // Um dia só: a faixa da semana, acima, já mostra qual é.
+        if (widget.days.length > 1)
+          _DaysHeader(
+            days: widget.days,
+            today: today,
+            onOpenDay: widget.onOpenDay,
+          ),
         _AllDayStrip(
           days: widget.days,
           entries: list,
@@ -418,8 +420,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
   }
 }
 
-/// Bloco de uma tarefa: fundo claro, barra colorida à esquerda e título na
-/// cor da barra.
+/// Bloco de uma tarefa, cheio na cor dela; feita ou perdida fica apagado.
 class _Block extends StatelessWidget {
   const _Block({
     required this.entry,
@@ -447,11 +448,21 @@ class _Block extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = tones.onTint;
+    final colors = context.colors;
+    final done = entry.done;
+    final text = done
+        ? colors.onSurfaceVariant
+        : entry.missed
+        ? tones.onTint
+        : colors.surface;
+    final fill = done
+        ? colors.surfaceContainerHigh
+        : entry.missed
+        ? tones.tint
+        : tones.strong;
     final start = timeOverride?.start ?? entry.start;
     final end = timeOverride?.end ?? entry.end;
-    final done = entry.done;
-    final titleStyle = Theme.of(context).textTheme.labelMedium!.copyWith(
+    final titleStyle = context.text.labelLarge!.copyWith(
       color: text,
       fontWeight: FontWeight.w600,
       decoration: done ? TextDecoration.lineThrough : null,
@@ -462,15 +473,17 @@ class _Block extends StatelessWidget {
       builder: (context, box) {
         final roomy = box.maxHeight >= 34;
         return Material(
-          color: tones.tint,
+          color: fill,
           elevation: elevated ? 4 : 0,
-          borderRadius: context.radius.xsAll,
+          borderRadius: context.radius.smAll,
           clipBehavior: Clip.antiAlias,
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border(left: BorderSide(color: tones.strong, width: 3)),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              box.maxWidth >= 120 ? 10 : 5,
+              roomy ? 5 : 1,
+              2,
+              0,
             ),
-            padding: const EdgeInsets.fromLTRB(4, 1, 2, 0),
             // Bloco curto (15 min) é mais baixo que uma linha de texto: o
             // conteúdo pode passar da altura e é recortado pelo Material.
             child: OverflowBox(
@@ -484,7 +497,9 @@ class _Block extends StatelessWidget {
                   Row(
                     children: [
                       // Ícone da tarefa quando cabe; rotina mostra o de repetir.
-                      if (box.maxWidth >= 56)
+                      if (entry.missed ||
+                          entry.isRoutine && box.maxWidth >= 56 ||
+                          box.maxWidth >= 160)
                         Padding(
                           padding: const EdgeInsets.only(right: 3),
                           child: Icon(
@@ -508,8 +523,12 @@ class _Block extends StatelessWidget {
                     ],
                   ),
                   if (roomy)
+                    // Coluna estreita: só o início, para não passar por cima
+                    // da alça.
                     Text(
-                      '${formatTime(start)}–${formatTime(end)}',
+                      box.maxWidth >= 120
+                          ? '${formatTime(start)}–${formatTime(end)}'
+                          : formatTime(start),
                       maxLines: 1,
                       overflow: TextOverflow.clip,
                       style: Theme.of(context).textTheme.labelSmall!
@@ -533,14 +552,7 @@ class _Block extends StatelessWidget {
               ? ', não concluída'
               : ''}',
       excludeSemantics: true,
-      child: Opacity(
-        opacity: done
-            ? 0.55
-            : entry.missed
-            ? 0.78
-            : 1,
-        child: block,
-      ),
+      child: block,
     );
     if (onTap == null) return content;
 
@@ -567,13 +579,15 @@ class _Block extends StatelessWidget {
             // Alça visual do redimensionamento.
             if (onDragStart != null && box.maxHeight >= 2 * _resizeZone)
               Align(
-                alignment: Alignment.bottomCenter,
+                alignment: box.maxWidth >= 120
+                    ? Alignment.bottomCenter
+                    : Alignment.bottomRight,
                 child: Container(
                   width: 16,
                   height: 3,
-                  margin: const EdgeInsets.only(bottom: 3),
+                  margin: const EdgeInsets.fromLTRB(0, 0, 5, 4),
                   decoration: BoxDecoration(
-                    color: tones.strong.withValues(alpha: 0.5),
+                    color: text.withValues(alpha: 0.4),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -788,20 +802,28 @@ class EntryChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final effective = entry.missed ? context.palette.danger : tones;
-    final text = effective.onTint;
+    final colors = context.colors;
+    final text = entry.done
+        ? colors.onSurfaceVariant
+        : entry.missed
+        ? effective.onTint
+        : colors.surface;
     final base = dense ? context.type.micro : context.text.labelSmall!;
     final chip = Material(
-      color: effective.tint,
+      color: entry.done
+          ? colors.surfaceContainerHigh
+          : entry.missed
+          ? effective.tint
+          : effective.strong,
       borderRadius: context.radius.xsAll,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: dense ? null : () => _openCalendarEntry(context, ref, entry),
-        child: Container(
-          decoration: BoxDecoration(
-            border: Border(left: BorderSide(color: effective.strong, width: 3)),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: dense ? 3 : 6,
+            vertical: dense ? 0 : 3,
           ),
-          alignment: Alignment.centerLeft,
-          padding: EdgeInsets.symmetric(horizontal: 3, vertical: dense ? 0 : 1),
           child: Row(
             children: [
               if (entry.missed)
@@ -833,14 +855,7 @@ class EntryChip extends ConsumerWidget {
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
-      child: Opacity(
-        opacity: entry.done
-            ? 0.55
-            : entry.missed
-            ? 0.78
-            : 1,
-        child: dense ? SizedBox(height: denseHeight - 2, child: chip) : chip,
-      ),
+      child: dense ? SizedBox(height: denseHeight - 2, child: chip) : chip,
     );
   }
 }
@@ -864,23 +879,38 @@ class _NowLine extends ConsumerWidget {
     final i = days.indexWhere((d) => isSameDay(d, now));
     // Sempre posicionado: um filho solto faria o Stack medir 0 de largura.
     if (i < 0) return const Positioned(left: 0, top: 0, child: SizedBox());
-    // Linha da hora atual na cor de destaque do tema.
-    final color = Theme.of(context).colorScheme.primary;
+    final color = context.palette.late.strong;
     final top = minutesFrom(days[i], now) * hourHeight / 60;
     return Positioned(
-      left: _gutter + i * dayWidth - 4,
-      width: dayWidth + 4,
-      top: top - 4,
-      height: 8,
+      left: 0,
+      right: 0,
+      top: top - 10,
+      height: 20,
       child: IgnorePointer(
         child: Row(
           children: [
+            // A hora de agora, por cima da coluna das horas.
             Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              width: _gutter - 4,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: context.radius.smAll,
+              ),
+              child: Text(
+                formatTime(now),
+                style: context.text.labelMedium!.tabular.copyWith(
+                  color: context.colors.surface,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
-            Expanded(child: Container(height: 2, color: color)),
+            SizedBox(width: 4 + i * dayWidth),
+            SizedBox(
+              width: dayWidth,
+              height: 2,
+              child: ColoredBox(color: color),
+            ),
           ],
         ),
       ),

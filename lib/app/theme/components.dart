@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'glass.dart';
+import 'surfaces.dart';
 import 'tokens.dart';
 
 /// Temas dos componentes: plano, com cantos e espaços dos tokens, sem o
@@ -11,8 +11,8 @@ ThemeData applyComponentThemes(ThemeData base) {
   const r = AppRadius();
   const s = AppSpacing();
   final md = RoundedRectangleBorder(borderRadius: r.mdAll);
-  // Aresta de vidro das superfícies que flutuam (folhas, diálogos, menus).
-  final edge = BorderSide(color: base.extension<AppGlass>()!.border);
+  // Contorno fino de diálogos e menus.
+  final edge = BorderSide(color: base.extension<AppSurfaces>()!.border);
   const buttonPadding = EdgeInsets.symmetric(horizontal: 20, vertical: 12);
   const buttonSize = Size(64, 44);
 
@@ -30,42 +30,16 @@ ThemeData applyComponentThemes(ThemeData base) {
     ),
     appBarTheme: AppBarThemeData(
       elevation: 0,
-      // Ao rolar: só uma leve mudança de superfície, sem sombra.
-      scrolledUnderElevation: 2,
+      // Ao rolar, o topo continua da cor do fundo.
+      scrolledUnderElevation: 0,
       shadowColor: Colors.transparent,
       backgroundColor: c.surface,
       foregroundColor: c.onSurface,
       centerTitle: false,
       titleSpacing: s.lg,
-      titleTextStyle: t.titleLarge!.copyWith(color: c.onSurface),
+      titleTextStyle: t.headlineSmall!.copyWith(color: c.onSurface),
       iconTheme: IconThemeData(color: c.onSurface, size: 22),
       actionsIconTheme: IconThemeData(color: c.onSurfaceVariant, size: 22),
-    ),
-    navigationBarTheme: NavigationBarThemeData(
-      height: 68,
-      elevation: 0,
-      backgroundColor: c.surfaceContainerLow,
-      indicatorColor: c.secondaryContainer,
-      indicatorShape: RoundedRectangleBorder(borderRadius: r.pillAll),
-      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-      iconTheme: WidgetStateProperty.resolveWith(
-        (states) => IconThemeData(
-          size: 22,
-          color: states.contains(WidgetState.selected)
-              ? c.onSecondaryContainer
-              : c.onSurfaceVariant,
-        ),
-      ),
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => t.labelSmall!.copyWith(
-          fontWeight: states.contains(WidgetState.selected)
-              ? FontWeight.w600
-              : FontWeight.w500,
-          color: states.contains(WidgetState.selected)
-              ? c.onSurface
-              : c.onSurfaceVariant,
-        ),
-      ),
     ),
     navigationDrawerTheme: NavigationDrawerThemeData(
       backgroundColor: c.surfaceContainerLow,
@@ -125,9 +99,11 @@ ThemeData applyComponentThemes(ThemeData base) {
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
         shape: md,
-        side: BorderSide(color: c.outlineVariant),
-        selectedBackgroundColor: c.secondaryContainer,
-        selectedForegroundColor: c.onSecondaryContainer,
+        side: BorderSide.none,
+        backgroundColor: c.surfaceContainerLow,
+        selectedBackgroundColor: c.surfaceContainerHighest,
+        foregroundColor: c.onSurfaceVariant,
+        selectedForegroundColor: c.onSurface,
         textStyle: t.labelLarge,
         // Quatro opções cabem em 360 dp sem quebrar ("Nenhuma").
         padding: EdgeInsets.symmetric(horizontal: s.xs),
@@ -194,8 +170,7 @@ ThemeData applyComponentThemes(ThemeData base) {
       showDragHandle: true,
       dragHandleColor: c.outlineVariant,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(r.xl)),
-        side: edge,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(r.sheet)),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(

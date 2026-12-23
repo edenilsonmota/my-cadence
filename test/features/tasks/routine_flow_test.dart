@@ -61,7 +61,7 @@ void main() {
       const Offset(0, -200),
     );
 
-    expect(find.text('HISTÓRICO'), findsOneWidget);
+    expect(find.text('Histórico'), findsOneWidget);
     expect(find.text('3 dias seguidos'), findsOneWidget);
     expect(find.text('3 conclusões no total'), findsOneWidget);
     expect(find.text('Todo dia'), findsOneWidget);
@@ -75,21 +75,14 @@ void main() {
 
     await tester.tap(find.byTooltip('Nova tarefa'));
     await settle(tester);
-    // Adição rápida → formulário completo.
-    await tester.tap(find.text('Mais opções'));
+    await tester.enterText(find.byType(TextField).first, 'Ligar');
     await settle(tester);
-    await tester.enterText(find.widgetWithText(TextField, 'Título'), 'Ligar');
-    // Rola até os chips de lembrete ficarem visíveis na tela.
-    final onTimeChip = find.widgetWithText(FilterChip, 'No dia, às 9h');
-    await tester.dragUntilVisible(
-      onTimeChip,
-      find.byType(ListView).first,
-      const Offset(0, -200),
+    await editTaskField(
+      tester,
+      'Lembrar',
+      () => tester.tap(find.text('No dia')),
     );
-    await settle(tester);
-    await tester.tap(onTimeChip);
-    await settle(tester);
-    await tester.tap(find.text('Salvar'));
+    await tester.tap(find.text('Criar tarefa').last);
     await settle(tester);
 
     expect(scheduler.permissionRequests, 1);

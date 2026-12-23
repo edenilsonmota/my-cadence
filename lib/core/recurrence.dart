@@ -175,7 +175,7 @@ class RecurrenceRule {
         final names = weekdaysShortFor(lang);
         buffer.write(': ');
         buffer.write(
-          _joinList([for (final d in _sortedDays) names[d - 1]], lang),
+          joinList([for (final d in _sortedDays) names[d - 1]], lang),
         );
       }
     }
@@ -239,7 +239,8 @@ DateTime _parseUntil(String value, String rule) {
 
 String _two(int n) => n.toString().padLeft(2, '0');
 
-String _joinList(List<String> items, String lang) {
+/// "seg, qua e sex" no idioma [lang].
+String joinList(List<String> items, String lang) {
   if (items.length <= 1) return items.join();
   final conj = switch (lang) {
     'en' => 'and',

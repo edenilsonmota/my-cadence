@@ -5,9 +5,9 @@ library;
 /// Chave em `AppSettings` (prefixo `device.` → não sincroniza entre aparelhos).
 const navTabsSettingKey = 'device.navTabs';
 
-/// A barra de navegação aceita de 3 a 5 abas (padrão: 5).
+/// A barra de navegação aceita 3 ou 4 abas (o botão de criar fica no meio).
 const minNavTabs = 3;
-const maxNavTabs = 5;
+const maxNavTabs = 4;
 
 /// Telas que podem ficar na barra de navegação ou no menu lateral.
 ///
@@ -48,7 +48,6 @@ const defaultNavTabs = <NavTab>[
   NavTab.today,
   NavTab.tasks,
   NavTab.agenda,
-  NavTab.pomodoro,
   NavTab.stats,
 ];
 
@@ -63,7 +62,8 @@ bool isValidNavTabs(List<NavTab> tabs) =>
 /// Normaliza uma sequência de chaves vindas dos ajustes:
 /// - ignora chaves desconhecidas ou vazias;
 /// - remove duplicadas (mantendo a primeira ocorrência);
-/// - limita ao máximo de [maxNavTabs];
+/// - acima de [maxNavTabs], tira primeiro o Pomodoro (barras salvas quando
+///   cabiam 5) e depois o excesso do fim;
 /// - se sobrar menos que [minNavTabs], volta para [defaultNavTabs].
 List<NavTab> normalizeNavTabs(Iterable<String> keys) {
   final result = <NavTab>[];
@@ -72,7 +72,10 @@ List<NavTab> normalizeNavTabs(Iterable<String> keys) {
     final tab = _tabsByName[raw.trim()];
     if (tab == null || !seen.add(tab)) continue;
     result.add(tab);
-    if (result.length == maxNavTabs) break;
+  }
+  if (result.length > maxNavTabs) result.remove(NavTab.pomodoro);
+  if (result.length > maxNavTabs) {
+    result.removeRange(maxNavTabs, result.length);
   }
   if (result.length < minNavTabs) {
     return List<NavTab>.unmodifiable(defaultNavTabs);

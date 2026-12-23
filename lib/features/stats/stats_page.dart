@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -11,36 +10,50 @@ import '../../app/nav_tabs_providers.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/dates.dart';
 import '../../data/db/database.dart';
-import '../../shared/widgets/metric_card.dart';
-import '../../shared/widgets/share_row.dart';
+import '../../shared/widgets/bar_chart.dart';
+import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/tab_scaffold.dart';
 import '../tasks/hub/hub_stats.dart' show formatDuration;
 import '../tasks/task_providers.dart';
-import 'daily_goals_strip.dart';
+import 'daily_goals.dart';
+import 'daily_goals_providers.dart';
 import 'stats_logic.dart';
 import 'stats_providers.dart';
 
-/// Métricas: foco e rotinas.
+/// Métricas: um período no topo vale para a tela inteira.
 class StatsPage extends ConsumerWidget {
   const StatsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final space = context.space;
+    final period = ref.watch(statsPeriodProvider);
     return TabScaffold(
-      title: context.l10n.navStats,
+      title: l10n.navStats,
       body: ListView(
         padding: EdgeInsets.fromLTRB(
-          16,
-          8,
-          16,
-          32 + MediaQuery.paddingOf(context).bottom,
+          space.xl,
+          space.sm,
+          space.xl,
+          space.xxxl + MediaQuery.paddingOf(context).bottom,
         ),
-        children: const [
-          DailyGoalsStrip(padding: EdgeInsets.only(top: 8)),
-          _FocusSection(),
-          _FocusBySection(),
-          _EstimateSection(),
-          _RoutineSection(),
+        children: [
+          SegmentRow<StatsPeriod>(
+            options: [
+              (StatsPeriod.semana, l10n.statsPeriodWeek),
+              (StatsPeriod.mes, l10n.statsPeriodMonth),
+              (StatsPeriod.semestre, l10n.statsPeriodHalfYear),
+            ],
+            selected: period,
+            onSelected: ref.read(statsPeriodProvider.notifier).set,
+          ),
+          SizedBox(height: space.xl),
+          // Outro período = outras barras: a escolhida não vale mais.
+          _Focus(period: period, key: ValueKey(period)),
+          const _WhereTime(),
+          const _Routines(),
+          const _Planned(),
         ],
       ),
     );
@@ -49,323 +62,206 @@ class StatsPage extends ConsumerWidget {
 
 // ─── Peças comuns ────────────────────────────────────────────────────────────
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
+class _Title extends StatelessWidget {
+  const _Title(this.text, {this.action});
 
   final String text;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 24, bottom: 8),
-    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
-  );
-}
-
-/// Indicador da linha de resumo.
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label, this.delta});
-
-  final String value;
-  final String label;
-  final ({String text, bool? up})? delta;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: context.space.xs),
-      child: MetricCard(
-        value: value,
-        label: label,
-        delta: delta?.text,
-        deltaUp: delta?.up,
+    padding: EdgeInsets.only(top: context.space.xxxl),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        children: [
+          Expanded(child: Text(text, style: context.text.titleLarge)),
+          ?action,
+        ],
       ),
     ),
   );
 }
 
-/// Sem dados: frase e, se houver, a ação (nunca um gráfico vazio).
-class _Empty extends StatelessWidget {
-  const _Empty(this.text, {this.action, this.onAction});
+class _Note extends StatelessWidget {
+  const _Note(this.text);
 
   final String text;
-  final String? action;
-  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(vertical: context.space.lg),
-    child: Column(
-      children: [
-        Text(
-          text,
-          textAlign: TextAlign.center,
-          style: context.text.bodyMedium!.copyWith(
-            color: context.colors.onSurfaceVariant,
-          ),
-        ),
-        if (action != null)
-          TextButton(onPressed: onAction, child: Text(action!)),
-      ],
+    padding: EdgeInsets.only(top: context.space.md),
+    child: Text(
+      text,
+      style: context.text.bodyMedium!.copyWith(
+        color: context.colors.onSurfaceVariant,
+      ),
     ),
   );
 }
 
-/// Gráfico de barras simples: um valor por rótulo, com dica ao tocar.
-class _Bars extends StatelessWidget {
-  const _Bars({
-    required this.values,
-    required this.labels,
-    required this.tooltip,
-    this.labelEvery = 1,
-    this.semanticLabel,
-  });
+// ─── Foco ────────────────────────────────────────────────────────────────────
 
-  final List<double> values;
-  final List<String> labels;
+class _Focus extends ConsumerStatefulWidget {
+  const _Focus({required this.period, super.key});
 
-  /// Texto da dica da barra `i`.
-  final String Function(int i) tooltip;
+  final StatsPeriod period;
 
-  /// Mostra um rótulo a cada N barras (os demais ficam vazios).
-  final int labelEvery;
+  @override
+  ConsumerState<_Focus> createState() => _FocusState();
+}
 
-  final String? semanticLabel;
+class _FocusState extends ConsumerState<_Focus> {
+  /// Barra tocada: o número grande passa a ser o dela.
+  int? _selected;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final maxValue = values.fold<double>(0, math.max);
-    final small = Theme.of(context).textTheme.labelSmall!
-        .copyWith(color: scheme.onSurfaceVariant);
-    return Semantics(
-      label: semanticLabel,
-      child: SizedBox(
-        height: 160,
-        child: BarChart(
-          BarChartData(
-            maxY: maxValue == 0 ? 1 : maxValue * 1.15,
-            alignment: BarChartAlignment.spaceAround,
-            borderData: FlBorderData(show: false),
-            gridData: FlGridData(
-              drawVerticalLine: false,
-              getDrawingHorizontalLine: (_) => FlLine(
-                color: scheme.outlineVariant.withValues(alpha: 0.5),
-                strokeWidth: 1,
-              ),
-            ),
-            titlesData: FlTitlesData(
-              leftTitles: AxisTitles(
-                sideTitles: SideTitles(
-                  showTitles: true,
-                  reservedSize: 30,
-                  getTitlesWidget: (value, meta) => SideTitleWidget(
-                    meta: meta,
-                    space: 4,
-                    // O topo (máximo com folga) fica sem rótulo.
-                    child: Text(
-                      value == meta.max ? '' : _axisLabel(value),
-                      style: small,
-                    ),
-                  ),
-                ),
-              ),
-              rightTitles: const AxisTitles(),
-              topTitles: const AxisTitles(),
-              bottomTitles: AxisTitles(
-                sideTitles: SideTitles(
-                  showTitles: true,
-                  reservedSize: 22,
-                  getTitlesWidget: (value, meta) {
-                    final i = value.toInt();
-                    final show =
-                        i >= 0 &&
-                        i < labels.length &&
-                        (labels.length - 1 - i) % labelEvery == 0;
-                    return SideTitleWidget(
-                      meta: meta,
-                      space: 4,
-                      child: Text(show ? labels[i] : '', style: small),
-                    );
-                  },
-                ),
-              ),
-            ),
-            barTouchData: BarTouchData(
-              touchTooltipData: BarTouchTooltipData(
-                getTooltipColor: (_) => scheme.inverseSurface,
-                getTooltipItem: (group, _, _, _) => BarTooltipItem(
-                  tooltip(group.x),
-                  context.text.labelMedium!.copyWith(
-                    color: scheme.onInverseSurface,
-                  ),
-                ),
-              ),
-            ),
-            barGroups: [
-              for (final (i, v) in values.indexed)
-                BarChartGroupData(
-                  x: i,
-                  barRods: [
-                    BarChartRodData(
-                      toY: v,
-                      // Degradê da cor de destaque, como luz no vidro.
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          scheme.primary,
-                          scheme.primary.withValues(alpha: 0.25),
-                        ],
-                      ),
-                      width: math.max(4, math.min(18, 220 / values.length)),
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(6),
-                      ),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// "2", "1,5" (vírgula decimal, sem zeros sobrando).
-String _axisLabel(double v) {
-  if (v == v.roundToDouble()) return '${v.toInt()}';
-  return v.toStringAsFixed(1).replaceAll('.', ',');
-}
-
-/// Linha com rótulo, barra proporcional e valor.
-// ─── Foco ────────────────────────────────────────────────────────────────────
-
-class _FocusSection extends ConsumerWidget {
-  const _FocusSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final lang = context.lang;
-    final months = monthsShortFor(lang);
+    final space = context.space;
+    final colors = context.colors;
+    final period = widget.period;
     final sessions = ref.watch(statsSessionsProvider).value ?? const [];
-    final bucket = ref.watch(statsBucketProvider);
     final today = ref.watch(todayProvider);
     final now = ref.watch(clockProvider)();
+    final goals = ref.watch(dailyGoalsProvider).value ?? const DailyGoals();
 
-    final buckets = lastBuckets(bucket, today, bucketCount[bucket]!);
-    final totals = focusPerBucket(sessions, bucket, buckets, now);
-    Duration total(Bucket b) {
-      final start = bucketStart(b, today);
-      return focusBetween(sessions, start, nextBucket(b, start), now);
-    }
-
-    /// Variação em relação ao período anterior (ontem, semana, mês).
-    ({String text, bool? up}) delta(Bucket b, String vs) {
-      final start = bucketStart(b, today);
-      final previous = lastBuckets(b, today, 2).first;
-      final d = durationDelta(
-        total(b),
-        focusBetween(sessions, previous, start, now),
-      );
-      return (
-        text: d.up == null ? l10n.statsSameAs(vs) : l10n.statsVs(d.text, vs),
-        up: d.up,
-      );
-    }
-
-    String label(DateTime start) => switch (bucket) {
-      Bucket.dia => '${start.day}',
-      Bucket.semana => '${start.day}/${start.month}',
-      Bucket.mes => months[start.month - 1],
+    final range = periodRange(period, today);
+    final bars = periodBars(period, today);
+    final totals = [
+      for (final b in bars) focusBetween(sessions, b.from, b.to, now),
+    ];
+    final total = focusBetween(sessions, range.from, range.to, now);
+    final before = previousRange(period, today, now);
+    final delta = durationDelta(
+      total,
+      focusBetween(sessions, before.from, before.to, now),
+    );
+    final vs = switch (period) {
+      StatsPeriod.semana => l10n.statsPreviousWeek,
+      StatsPeriod.mes => l10n.statsPreviousMonth,
+      StatsPeriod.semestre => l10n.statsPreviousHalfYear,
     };
-    String tip(int i) {
-      final start = buckets[i];
-      final when = switch (bucket) {
-        Bucket.dia => formatDate(start, today, lang: lang),
-        Bucket.semana => l10n.statsWeekOf('${start.day}/${two(start.month)}'),
-        Bucket.mes => '${months[start.month - 1]} ${start.year}',
-      };
-      return '$when\n${formatDuration(totals[i])}';
-    }
+    // "+15 min" → "15 min": o sinal vira "a mais" ou "a menos".
+    final amount = delta.up == null ? '' : delta.text.substring(1);
 
+    String barLabel(StatsRange b) => switch (period) {
+      StatsPeriod.semana => weekdaysShortFor(lang)[b.from.weekday - 1],
+      StatsPeriod.mes => switch (addDays(b.to, -1)) {
+        final last when isSameDay(last, b.from) => '${last.day}',
+        final last => '${b.from.day}–${last.day}',
+      },
+      StatsPeriod.semestre => monthsShortFor(lang)[b.from.month - 1],
+    };
+    String barName(StatsRange b) => switch (period) {
+      StatsPeriod.semana => formatDate(b.from, today, lang: lang),
+      StatsPeriod.mes =>
+        '${barLabel(b)} ${monthsShortFor(lang)[b.from.month - 1]}',
+      StatsPeriod.semestre =>
+        '${monthNamesFor(lang)[b.from.month - 1]} ${b.from.year}',
+    };
+
+    final selected = _selected;
+    final goal = period == StatsPeriod.semana && goals.hasFocus
+        ? goals.focusMinutes
+        : null;
+    final daysSoFar = today.weekday;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionTitle(l10n.statsFocusTime),
-        Row(
-          children: [
-            _Stat(
-              value: formatDuration(total(Bucket.dia)),
-              label: l10n.navToday,
-              delta: delta(Bucket.dia, l10n.statsYesterday),
-            ),
-            _Stat(
-              value: formatDuration(total(Bucket.semana)),
-              label: l10n.statsThisWeek,
-              delta: delta(Bucket.semana, l10n.statsPrevious),
-            ),
-            _Stat(
-              value: formatDuration(total(Bucket.mes)),
-              label: l10n.statsThisMonth,
-              delta: delta(Bucket.mes, l10n.statsPrevious),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        SegmentedButton<Bucket>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(value: Bucket.dia, label: Text(l10n.statsDays)),
-            ButtonSegment(value: Bucket.semana, label: Text(l10n.statsWeeks)),
-            ButtonSegment(value: Bucket.mes, label: Text(l10n.statsMonths)),
-          ],
-          selected: {bucket},
-          onSelectionChanged: (s) =>
-              ref.read(statsBucketProvider.notifier).set(s.single),
-        ),
-        const SizedBox(height: 12),
         Text(
-          l10n.statsFocusHoursPer(switch (bucket) {
-            Bucket.dia => l10n.statsUnitDay,
-            Bucket.semana => l10n.statsUnitWeek,
-            Bucket.mes => l10n.statsUnitMonth,
-          }),
-          style: Theme.of(context).textTheme.labelLarge,
-        ),
-        const SizedBox(height: 8),
-        if (totals.every((t) => t.inMinutes == 0))
-          _Empty(
-            l10n.statsNoFocusInPeriod,
-            action: l10n.statsStartFocus,
-            onAction: () =>
-                openNavTab(context, ref.read(navTabsProvider), NavTab.pomodoro),
-          )
-        else
-          _Bars(
-            values: [for (final t in totals) t.inMinutes / 60],
-            labels: [for (final b in buckets) label(b)],
-            labelEvery: bucket == Bucket.mes ? 2 : 3,
-            tooltip: tip,
-            semanticLabel: l10n.statsFocusChartSemantics,
+          selected != null
+              ? barName(bars[selected])
+              : switch (period) {
+                  StatsPeriod.semana => l10n.statsFocusWeek,
+                  StatsPeriod.mes => l10n.statsFocusMonth,
+                  StatsPeriod.semestre => l10n.statsFocusHalfYear,
+                },
+          style: context.text.bodyLarge!.copyWith(
+            color: colors.onSurfaceVariant,
           ),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            formatDuration(selected != null ? totals[selected] : total),
+            style: context.type.hero,
+          ),
+        ),
+        SizedBox(height: space.xs),
+        Text(
+          switch (delta.up) {
+            true => l10n.statsMoreThan(amount, vs),
+            false => l10n.statsLessThan(amount, vs),
+            null => l10n.statsSameThan(vs),
+          },
+          style: context.text.titleSmall!.copyWith(
+            color: delta.up ?? false ? colors.primary : colors.onSurfaceVariant,
+          ),
+        ),
+        SizedBox(height: space.xl),
+        if (total.inMinutes == 0)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.tonalIcon(
+              icon: const Icon(AppIcons.play),
+              label: Text(l10n.statsStartFocus),
+              onPressed: () => openNavTab(
+                context,
+                ref.read(navTabsProvider),
+                NavTab.pomodoro,
+              ),
+            ),
+          )
+        else ...[
+          SimpleBarChart(
+            bars: [
+              for (final (i, b) in bars.indexed)
+                (
+                  value: totals[i].inMinutes.toDouble(),
+                  label: barLabel(b),
+                  semantics: '${barName(b)}: ${formatDuration(totals[i])}',
+                ),
+            ],
+            goal: goal?.toDouble(),
+            selected: selected,
+            onSelect: (i) =>
+                setState(() => _selected = _selected == i ? null : i),
+          ),
+          if (goal != null)
+            _Note(
+              l10n.statsGoalLine(
+                formatDuration(Duration(minutes: goal)),
+                totals.where((t) => t.inMinutes >= goal).length,
+                daysSoFar,
+              ),
+            ),
+        ],
       ],
     );
   }
 }
 
-class _FocusBySection extends ConsumerWidget {
-  const _FocusBySection();
+// ─── Onde foi o tempo ────────────────────────────────────────────────────────
+
+class _WhereTime extends ConsumerWidget {
+  const _WhereTime();
+
+  static const _maxRows = 5;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final space = context.space;
+    final colors = context.colors;
+    final palette = context.palette;
     final sessions = ref.watch(statsSessionsProvider).value ?? const [];
-    final bucket = ref.watch(statsBucketProvider);
     final group = ref.watch(focusGroupProvider);
     final today = ref.watch(todayProvider);
     final now = ref.watch(clockProvider)();
+    final range = periodRange(ref.watch(statsPeriodProvider), today);
     final tasks = {
       for (final t in ref.watch(allTasksProvider).value ?? const <Task>[])
         t.id: t,
@@ -375,20 +271,22 @@ class _FocusBySection extends ConsumerWidget {
     };
     final links = ref.watch(tagIdsByTaskProvider).value ?? const {};
     final parentOf = {for (final t in tasks.values) t.id: t.parentId};
+    final resolver = ref.watch(appearanceResolverProvider);
 
-    // Mesmo período do gráfico acima.
-    final from = lastBuckets(bucket, today, bucketCount[bucket]!).first;
-    final inPeriod = [
-      for (final s in sessions)
-        if (!s.startedAt.isBefore(from)) s,
-    ];
-    final rows = focusBy(inPeriod, (s) {
-      final id = s.taskId;
-      return switch (group) {
-        FocusGroup.tarefa => [id],
-        FocusGroup.tag => tagsWithAncestors(id, parentOf, links),
-      };
-    }, now);
+    final all = focusBy(
+      [
+        for (final s in sessions)
+          if (!s.startedAt.isBefore(range.from) &&
+              s.startedAt.isBefore(range.to))
+            s,
+      ],
+      (s) => switch (group) {
+        FocusGroup.tarefa => [s.taskId],
+        FocusGroup.tag => tagsWithAncestors(s.taskId, parentOf, links),
+      },
+      now,
+    ).where((r) => r.total.inMinutes > 0).toList();
+    final sum = all.fold(Duration.zero, (a, r) => a + r.total);
 
     String name(String? key) => switch (group) {
       FocusGroup.tarefa when key == null => l10n.pomodoroNoTask,
@@ -396,93 +294,111 @@ class _FocusBySection extends ConsumerWidget {
       FocusGroup.tag when key == null => l10n.statsNoTag,
       FocusGroup.tag => tags[key]?.name ?? l10n.statsDeletedTag,
     };
+    Color colorOf(String? key) {
+      final colorKey = switch (group) {
+        FocusGroup.tarefa when tasks[key] != null => resolver.colorKeyOf(
+          tasks[key]!,
+        ),
+        FocusGroup.tag => tags[key]?.colorKey,
+        _ => null,
+      };
+      return colorKey == null
+          ? colors.outline
+          : palette.byName(colorKey).strong;
+    }
 
-    final top = rows.take(8).toList();
-    final max = top.isEmpty ? Duration.zero : top.first.total;
-    final palette = context.palette;
-    final resolver = ref.watch(appearanceResolverProvider);
-    Color? colorOf(String? key) => switch (group) {
-      _ when key == null => context.colors.outline,
-      FocusGroup.tarefa when tasks[key] != null =>
-        palette.byName(resolver.colorKeyOf(tasks[key]!)).strong,
-      FocusGroup.tag when tags[key] != null =>
-        palette.byName(tags[key]!.colorKey).strong,
-      _ => null,
-    };
+    final rows = [
+      for (final r in all.take(_maxRows))
+        (label: name(r.key), total: r.total, color: colorOf(r.key)),
+      if (all.length > _maxRows)
+        (
+          label: l10n.statsOthers,
+          total: all.skip(_maxRows).fold(Duration.zero, (a, r) => a + r.total),
+          color: colors.outlineVariant,
+        ),
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionTitle(l10n.statsFocusBy),
-        SegmentedButton<FocusGroup>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(
-              value: FocusGroup.tarefa,
-              label: Text(l10n.statsGroupTask),
-            ),
-            ButtonSegment(
-              value: FocusGroup.tag,
-              label: Text(l10n.statsGroupTag),
-            ),
-          ],
-          selected: {group},
-          onSelectionChanged: (s) =>
-              ref.read(focusGroupProvider.notifier).set(s.single),
-        ),
-        if (group == FocusGroup.tag)
-          Padding(
-            padding: EdgeInsets.only(top: context.space.xs),
+        _Title(
+          l10n.statsWhereTime,
+          action: TextButton(
+            onPressed: () => ref
+                .read(focusGroupProvider.notifier)
+                .set(
+                  group == FocusGroup.tag ? FocusGroup.tarefa : FocusGroup.tag,
+                ),
             child: Text(
-              l10n.statsTagHint,
-              style: context.text.bodySmall!.copyWith(
-                color: context.colors.onSurfaceVariant,
-              ),
+              group == FocusGroup.tag ? l10n.statsByTask : l10n.statsByTag,
             ),
           ),
-        const SizedBox(height: 8),
-        if (top.isEmpty)
-          _Empty(l10n.statsNoFocusGroup)
-        else
-          for (final r in top)
-            ShareRow(
-              label: name(r.key),
-              value: formatDuration(r.total),
-              color: colorOf(r.key),
-              fraction: max == Duration.zero
-                  ? 0
-                  : r.total.inSeconds / max.inSeconds,
-            ),
-      ],
-    );
-  }
-}
-
-class _EstimateSection extends ConsumerWidget {
-  const _EstimateSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final sessions = ref.watch(statsSessionsProvider).value ?? const [];
-    final tasks = ref.watch(allTasksProvider).value ?? const <Task>[];
-    final now = ref.watch(clockProvider)();
-    final rows = estimatedVsDone(tasks, sessions, now).take(10).toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SectionTitle(l10n.statsEstimatedVsDoneTime),
+        ),
         if (rows.isEmpty)
-          _Empty(l10n.statsNoEstimatedTime)
-        else
-          for (final r in rows)
-            ShareRow(
-              label: r.task.title,
-              value: l10n.statsOfTime(
-                formatDuration(r.done),
-                formatDuration(r.estimated),
-              ),
-              fraction: (r.done.inSeconds / r.estimated.inSeconds).clamp(0, 1),
+          _Note(l10n.statsNoFocusGroup)
+        else ...[
+          SizedBox(height: space.sm),
+          ExcludeSemantics(
+            child: Row(
+              children: [
+                for (final (i, r) in rows.indexed) ...[
+                  if (i > 0) SizedBox(width: space.xs),
+                  Expanded(
+                    // Fatia mínima para continuar visível.
+                    flex: math.max(
+                      20,
+                      r.total.inSeconds * 1000 ~/ sum.inSeconds,
+                    ),
+                    child: Container(
+                      height: 20,
+                      decoration: BoxDecoration(
+                        color: r.color,
+                        borderRadius: context.radius.smAll,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
+          ),
+          SizedBox(height: space.sm),
+          for (final r in rows)
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Row(
+                children: [
+                  Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: r.color,
+                      borderRadius: context.radius.xsAll,
+                    ),
+                  ),
+                  SizedBox(width: space.md),
+                  Expanded(
+                    child: Text(
+                      r.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.bodyLarge,
+                    ),
+                  ),
+                  Text(
+                    '${(r.total.inSeconds * 100 / sum.inSeconds).round()}%',
+                    style: context.text.bodyLarge!.tabular.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  SizedBox(width: space.lg),
+                  Text(
+                    formatDuration(r.total),
+                    style: context.text.titleMedium!.tabular,
+                  ),
+                ],
+              ),
+            ),
+        ],
       ],
     );
   }
@@ -490,119 +406,216 @@ class _EstimateSection extends ConsumerWidget {
 
 // ─── Rotinas ─────────────────────────────────────────────────────────────────
 
-class _RoutineSection extends ConsumerWidget {
-  const _RoutineSection();
+class _Routines extends ConsumerWidget {
+  const _Routines();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final lang = context.lang;
-    final weekdays = weekdaysShortFor(lang);
-    final completions = ref.watch(statsCompletionsProvider).value ?? const [];
+    final space = context.space;
     final today = ref.watch(todayProvider);
-    final grid = routineHeatmap(completions, today, heatmapWeeks);
-    final missedGrid = routineMissedHeatmap(completions, today, heatmapWeeks);
-    final summary = routineSummary(completions);
-    final start = heatmapStart(today, heatmapWeeks);
-    final scheme = Theme.of(context).colorScheme;
-    final small = context.type.micro;
-    // Tons de uma única cor, do claro ao forte.
-    final heat = context.palette.of(PaletteKey.verde);
-    final danger = context.palette.danger;
-    final total = summary.done;
+    final period = ref.watch(statsPeriodProvider);
+    final range = periodRange(period, today);
+    final rows = routineRows(
+      ref.watch(allTasksProvider).value ?? const <Task>[],
+      ref.watch(statsCompletionsProvider).value ?? const [],
+      range,
+      today,
+    );
+    final week = period == StatsPeriod.semana;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Title(l10n.statsRoutines),
+        if (rows.isEmpty) _Note(l10n.statsNoRoutines),
+        for (final row in rows) ...[
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  row.task.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.bodyLarge,
+                ),
+              ),
+              SizedBox(width: space.md),
+              if (row.done + row.missed > 0)
+                Text(
+                  l10n.statsRoutineOf(row.done, row.done + row.missed),
+                  style: context.text.titleMedium!.tabular,
+                ),
+            ],
+          ),
+          SizedBox(height: space.sm),
+          if (week)
+            Row(
+              children: [
+                for (var i = 0; i < 7; i++) ...[
+                  if (i > 0) SizedBox(width: space.xs),
+                  Expanded(
+                    child: _RoutineCell(row.days[addDays(range.from, i)]),
+                  ),
+                ],
+              ],
+            )
+          else
+            LinearProgressIndicator(
+              value: row.done + row.missed == 0
+                  ? 0
+                  : row.done / (row.done + row.missed),
+              minHeight: 14,
+              borderRadius: context.radius.xsAll,
+              backgroundColor: context.colors.surfaceContainerHigh,
+            ),
+          SizedBox(height: space.lg),
+        ],
+        if (rows.isNotEmpty && week) _Note(l10n.statsRoutineLegend),
+      ],
+    );
+  }
+}
 
-    Color? colorOf(int? count, {int missed = 0}) {
-      if (count == null) return null; // dia futuro
-      if (count == 0) {
-        return missed > 0 ? danger.tint : scheme.surfaceContainerHighest;
-      }
-      return Color.lerp(heat.tint, heat.strong, math.min(count, 4) / 4)!;
-    }
+class _RoutineCell extends StatelessWidget {
+  const _RoutineCell(this.state);
 
-    Widget cell(Color? color, {String? tip}) {
-      final box = Container(
-        width: 13,
-        height: 13,
-        margin: const EdgeInsets.all(1.5),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: context.radius.xsAll,
-        ),
-      );
-      return tip == null ? box : Tooltip(message: tip, child: box);
-    }
+  final RoutineDay? state;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      height: 14,
+      decoration: BoxDecoration(
+        color: switch (state) {
+          RoutineDay.feita => colors.primary,
+          RoutineDay.perdida => colors.surfaceContainerHigh,
+          _ => null,
+        },
+        border: state == RoutineDay.porVir
+            ? Border.all(color: colors.outline, width: 1.5)
+            : null,
+        borderRadius: context.radius.xsAll,
+      ),
+    );
+  }
+}
+
+// ─── Previsto e realizado ────────────────────────────────────────────────────
+
+class _Planned extends ConsumerWidget {
+  const _Planned();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final space = context.space;
+    final colors = context.colors;
+    final late = context.palette.late.strong;
+    final sessions = ref.watch(statsSessionsProvider).value ?? const [];
+    final tasks = ref.watch(allTasksProvider).value ?? const <Task>[];
+    final now = ref.watch(clockProvider)();
+    final range = periodRange(
+      ref.watch(statsPeriodProvider),
+      ref.watch(todayProvider),
+    );
+    // Só as que tiveram foco no período; o tempo mostrado é o total delas.
+    final active = {
+      for (final r in estimatedVsDone(tasks, [
+        for (final s in sessions)
+          if (!s.startedAt.isBefore(range.from)) s,
+      ], now))
+        if (r.done.inMinutes > 0) r.task.id,
+    };
+    final rows = [
+      for (final r in estimatedVsDone(tasks, sessions, now))
+        if (active.contains(r.task.id)) r,
+    ].take(8).toList();
+    final muted = context.text.bodyMedium!.tabular.copyWith(
+      color: colors.onSurfaceVariant,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionTitle(l10n.statsRoutinesDone),
-        Text(
-          summary.missed > 0
-              ? l10n.statsRoutineSummary(
-                  summary.done,
-                  summary.missed,
-                  ((summary.rate ?? 0) * 100).round(),
-                  heatmapWeeks,
-                )
-              : l10n.statsRoutineTotal(
-                  total,
-                  total == 1 ? l10n.unitCompletion : l10n.unitCompletions,
-                  heatmapWeeks,
-                ),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          reverse: true, // começa mostrando a semana atual
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Column(
-                children: [
-                  for (var d = 0; d < 7; d++)
-                    SizedBox(
-                      height: 16,
-                      width: 28,
-                      child: Text(d.isEven ? weekdays[d] : '', style: small),
-                    ),
-                ],
-              ),
-              for (final (w, week) in grid.indexed)
-                Column(
-                  children: [
-                    for (final (d, count) in week.indexed)
-                      () {
-                        final missed = missedGrid[w][d] ?? 0;
-                        final date = formatDate(
-                          addDays(start, 7 * w + d),
-                          today,
-                          lang: lang,
-                        );
-                        return cell(
-                          colorOf(count, missed: missed),
-                          tip: count == null
-                              ? null
-                              : missed > 0
-                              ? '$date: $count · ${l10n.routineMissedCount(missed)}'
-                              : '$date: $count',
-                        );
-                      }(),
-                  ],
-                ),
-            ],
+        _Title(l10n.statsPlannedDone),
+        if (rows.isEmpty) _Note(l10n.statsNoPlanned),
+        for (final r in rows) ...[
+          Text(
+            r.task.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.text.bodyLarge,
           ),
-        ),
-        const SizedBox(height: 6),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
+          Text(
+            l10n.statsTook(formatDuration(r.done), formatDuration(r.estimated)),
+            style: muted.copyWith(color: r.done > r.estimated ? late : null),
+          ),
+          SizedBox(height: space.sm),
+          _PlannedBar(
+            done: r.done,
+            planned: r.estimated,
+            color: r.done > r.estimated ? late : colors.primary,
+          ),
+          SizedBox(height: space.lg),
+        ],
+        if (rows.isNotEmpty) _Note(l10n.statsPlannedLegend),
+      ],
+    );
+  }
+}
+
+/// Barra do tempo feito com um traço no tempo previsto.
+class _PlannedBar extends StatelessWidget {
+  const _PlannedBar({
+    required this.done,
+    required this.planned,
+    required this.color,
+  });
+
+  final Duration done;
+  final Duration planned;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = math.max(done.inSeconds, planned.inSeconds) * 1.05;
+    return LayoutBuilder(
+      builder: (context, box) => SizedBox(
+        height: 22,
+        child: Stack(
+          alignment: Alignment.centerLeft,
           children: [
-            Text(l10n.statsLess, style: small),
-            for (final c in [0, 1, 2, 3, 4]) cell(colorOf(c)),
-            Text(l10n.statsMore, style: small),
+            Container(
+              height: 14,
+              decoration: BoxDecoration(
+                color: context.colors.surfaceContainer,
+                borderRadius: context.radius.xsAll,
+              ),
+            ),
+            Container(
+              height: 14,
+              width: box.maxWidth * done.inSeconds / scale,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: context.radius.xsAll,
+              ),
+            ),
+            Positioned(
+              left: box.maxWidth * planned.inSeconds / scale - 1.5,
+              top: 0,
+              bottom: 0,
+              child: Container(
+                width: 3,
+                decoration: BoxDecoration(
+                  color: context.colors.onSurface,
+                  borderRadius: context.radius.xsAll,
+                ),
+              ),
+            ),
           ],
         ),
-      ],
+      ),
     );
   }
 }

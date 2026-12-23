@@ -190,13 +190,73 @@ void main() {
     expect(reminderChoicesFor(allDay: true), [0, 1440, 2880, 10080]);
     expect(reminderChoicesFor(allDay: false, selected: [45]), [
       0,
-      5,
-      10,
       15,
-      30,
       45,
       60,
       1440,
     ]);
+  });
+
+  group('campos da folha', () {
+    final monday = DateTime(2026, 11, 23);
+
+    test('mudar o dia leva o início e o fim juntos', () {
+      final d = TaskDraft(dueDate: monday)
+        ..setAllDay(false)
+        ..setBegin((hour: 9, minute: 0))
+        ..setEnd((hour: 10, minute: 30))
+        ..setDay(DateTime(2026, 11, 25));
+      final f = (d..title = 'x').toFields(now);
+      expect(f.startAt, DateTime(2026, 11, 25, 9));
+      expect(f.dueAt, DateTime(2026, 11, 25, 10, 30));
+    });
+
+    test('fim igual ou antes do início vira "sem fim"', () {
+      final d = TaskDraft(dueDate: monday)
+        ..setAllDay(false)
+        ..setBegin((hour: 9, minute: 0))
+        ..setEnd((hour: 8, minute: 0));
+      expect(d.end, isNull);
+      expect(d.begin, (hour: 9, minute: 0));
+    });
+
+    test('escolher dias da semana leva a primeira vez ao próximo deles', () {
+      final d = TaskDraft(dueDate: monday)
+        ..setRepeat(Repeat.semanal, today: monday)
+        ..toggleWeekday(DateTime.wednesday, today: monday)
+        ..toggleWeekday(DateTime.monday, today: monday);
+      expect(d.shownWeekdays, {DateTime.wednesday});
+      expect(d.day, DateTime(2026, 11, 25));
+      expect(d.upcoming(monday), [
+        DateTime(2026, 11, 25),
+        DateTime(2026, 12, 2),
+        DateTime(2026, 12, 9),
+      ]);
+      // Sem nenhum dia, deixa de repetir.
+      d.toggleWeekday(DateTime.wednesday, today: monday);
+      expect(d.repeats, isFalse);
+    });
+
+    test('os sete dias marcados viram "todo dia"', () {
+      final d = TaskDraft(dueDate: monday)
+        ..setRepeat(Repeat.semanal, today: monday);
+      for (var w = DateTime.tuesday; w <= DateTime.sunday; w++) {
+        d.toggleWeekday(w, today: monday);
+      }
+      expect(d.repeat, Repeat.diaria);
+    });
+
+    test('início e fim em dias diferentes são preservados', () {
+      final task = makeTask(
+        'viagem',
+        startAt: DateTime(2026, 11, 23, 8),
+        dueAt: DateTime(2026, 11, 26, 18),
+        hasTime: true,
+      );
+      final d = TaskDraft.fromTask(task, const {});
+      expect(d.spansDays, isTrue);
+      final f = d.toFields(now);
+      expect((f.startAt, f.dueAt), (task.startAt, task.dueAt));
+    });
   });
 }

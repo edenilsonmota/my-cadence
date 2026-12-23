@@ -9,6 +9,7 @@ import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/db/enums.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/data/repositories/templates_repository.dart';
+import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -22,7 +23,10 @@ Future<T> read<T>(WidgetTester tester, Future<T> Function() query) async =>
 
 Future<void> goTo(WidgetTester tester, String tab) async {
   await tester.tap(
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)),
+    find.descendant(
+      of: find.byType(CadenceNavigationBar),
+      matching: find.text(tab),
+    ),
   );
   await settle(tester);
 }
@@ -78,7 +82,7 @@ void main() {
     expect(find.text('Em espera'), findsNothing); // nem nas atrasadas
     await goTo(tester, 'Tarefas');
     expect(find.text('Em espera'), findsOneWidget);
-    expect(find.text('Pausada'), findsOneWidget);
+    expect(find.text('Pausadas'), findsOneWidget);
   });
 
   testWidgets('reagendar pelo hub mantém a hora', (tester) async {
@@ -114,7 +118,7 @@ void main() {
       'Verbos #estudos #Inglês',
     );
     await settle(tester);
-    await tester.tap(find.byTooltip('Adicionar tarefa'));
+    await tester.tap(find.text('Criar tarefa').last);
     await settle(tester);
 
     final task = await taskNamed(tester, db, 'Verbos');
@@ -133,22 +137,14 @@ void main() {
     await openHub(tester, 'TCC');
     await tester.tap(find.byTooltip('Editar'));
     await settle(tester);
-    await tester.dragUntilVisible(
-      find.widgetWithText(ChoiceChip, '30 min'),
-      find.byType(ListView).first,
-      const Offset(0, -200),
-    );
-    await settle(tester);
-    // Horas: o primeiro "+" logo acima dos chips de minutos.
-    final hoursRow = find
-        .ancestor(of: find.text('Horas'), matching: find.byType(Row))
-        .first;
-    await tester.tap(
-      find.descendant(of: hoursRow, matching: find.byIcon(AppIcons.add)),
-    );
-    await settle(tester);
-    await tester.tap(find.widgetWithText(ChoiceChip, '30 min'));
-    await settle(tester);
+    await editTaskField(tester, 'Tempo previsto', () async {
+      await tester.tap(find.text('1 h'));
+      await settle(tester);
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byIcon(AppIcons.add).last);
+        await settle(tester);
+      }
+    });
     await tester.tap(find.text('Salvar'));
     await settle(tester);
     expect((await taskNamed(tester, db, 'TCC')).estimatedMinutes, 90);
@@ -188,7 +184,7 @@ void main() {
       },
     );
     unawaited(
-      GoRouter.of(tester.element(find.byType(NavigationBar)))
+      GoRouter.of(tester.element(find.byType(CadenceNavigationBar)))
           .push(Routes.weekReview),
     );
     await settle(tester);

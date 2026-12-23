@@ -117,6 +117,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
   Tones get success => of(PaletteKey.verde);
   Tones get warning => of(PaletteKey.ambar);
   Tones get danger => of(PaletteKey.vermelho);
+
+  /// Atrasado ou acima do previsto: chama atenção sem parecer erro.
+  Tones get late => of(PaletteKey.laranja);
   Tones get info => of(PaletteKey.azul);
 
   @override

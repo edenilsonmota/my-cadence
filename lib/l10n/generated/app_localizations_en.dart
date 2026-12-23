@@ -67,9 +67,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionDismiss => 'Dismiss';
 
   @override
-  String get actionChange => 'Change';
-
-  @override
   String get actionDownload => 'Download';
 
   @override
@@ -298,15 +295,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasksCreate => 'Create task';
 
   @override
-  String get tasksNewSubtask => 'New subtask';
-
-  @override
-  String get tasksEdit => 'Edit task';
-
-  @override
-  String get tasksAdd => 'Add task';
-
-  @override
   String get tasksSearchHint => 'Search by title';
 
   @override
@@ -367,11 +355,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderModeNotificationHint =>
-      'Quiet notification in the status bar.';
+      'A quiet alert with the normal sound.';
 
   @override
-  String get reminderModeAlarmHint =>
-      'Rings like an alarm clock (even on silent) until you respond.';
+  String get reminderModeAlarmHint => 'Keeps ringing until you respond.';
 
   @override
   String get reminderFullScreenBanner =>
@@ -402,19 +389,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldNoDate => 'No date';
 
   @override
-  String get fieldDate => 'Date';
-
-  @override
   String get fieldRepeat => 'Repeat';
 
   @override
-  String get repeatNo => 'No';
+  String get repeatNo => 'No repeat';
 
   @override
-  String get repeatDaily => 'Daily';
+  String get repeatDaily => 'Every day';
 
   @override
-  String get repeatWeekly => 'Weekly';
+  String get repeatWeekly => 'Some days';
 
   @override
   String get repeatEvery => 'Every';
@@ -459,13 +443,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldIconAndColor => 'Icon and color';
 
   @override
-  String get appearanceCustom => 'Custom';
-
-  @override
-  String get appearanceInherited =>
-      'Inherits from parent task, tag, or repetition';
-
-  @override
   String get quickDateToday => 'Today';
 
   @override
@@ -497,9 +474,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pomodoroNoTask => 'No task';
-
-  @override
-  String get pomodoroLinkedTask => 'Linked task';
 
   @override
   String get pomodoroPickTask => 'Focus task';
@@ -569,50 +543,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewNameLabel => 'Name';
 
   @override
-  String get statsFocusTime => 'Focus time';
-
-  @override
-  String get statsThisWeek => 'This week';
-
-  @override
-  String get statsThisMonth => 'This month';
-
-  @override
-  String get statsDays => 'Days';
-
-  @override
-  String get statsWeeks => 'Weeks';
-
-  @override
-  String get statsMonths => 'Months';
-
-  @override
-  String get statsNoFocusInPeriod =>
-      'No focus sessions recorded in these periods.';
-
-  @override
   String get statsStartFocus => 'Start focus';
 
   @override
-  String get statsFocusBy => 'Focus by';
-
-  @override
-  String get statsGroupTask => 'Task';
-
-  @override
-  String get statsGroupTag => 'Tag';
-
-  @override
   String get statsNoFocusGroup => 'No focus in this period.';
-
-  @override
-  String get statsRoutinesDone => 'Completed routines';
-
-  @override
-  String get statsLess => 'less';
-
-  @override
-  String get statsMore => 'more';
 
   @override
   String get accountTooltip => 'Account and sync';
@@ -673,17 +607,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tasksSortTitle => 'Title';
-
-  @override
-  String get fieldStatus => 'Status';
-
-  @override
-  String get taskTagSingle => 'Tag';
-
-  @override
-  String taskTagCount(int count) {
-    return '$count tags';
-  }
 
   @override
   String get taskLoadOneError => 'Could not load task.';
@@ -769,32 +692,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get repeatIntervalSemantics => 'Repeat interval';
-
-  @override
-  String get unitDay => 'day';
-
-  @override
-  String get unitDays => 'days';
-
-  @override
-  String get unitWeek => 'week';
-
-  @override
-  String get unitWeeks => 'weeks';
-
-  @override
-  String fieldClearLabel(String label) {
-    return 'Clear $label';
-  }
-
-  @override
   String reminderMinutesBefore(int minutes) {
     return '$minutes min before';
   }
 
   @override
-  String get hubAdd => 'ADD';
+  String get hubAdd => 'Add';
 
   @override
   String hubFocusTimeValue(String duration) {
@@ -840,39 +743,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Routine rescheduled (all occurrences).';
 
   @override
-  String statsSameAs(String period) {
-    return 'same as $period';
-  }
-
-  @override
-  String statsVs(String delta, String period) {
-    return '$delta vs $period';
-  }
-
-  @override
-  String get statsYesterday => 'yesterday';
-
-  @override
-  String get statsPrevious => 'previous';
-
-  @override
-  String statsFocusHoursPer(String unit) {
-    return 'Focus hours per $unit';
-  }
-
-  @override
-  String get statsUnitDay => 'day';
-
-  @override
-  String get statsUnitWeek => 'week';
-
-  @override
-  String get statsUnitMonth => 'month';
-
-  @override
-  String get statsFocusChartSemantics => 'Focus hours chart';
-
-  @override
   String get statsDeletedTask => 'Deleted task';
 
   @override
@@ -882,20 +752,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsDeletedTag => 'Deleted tag';
 
   @override
-  String statsRoutineTotal(int count, String unit, int weeks) {
-    return '$count $unit in the last $weeks weeks';
-  }
-
-  @override
   String get unitCompletion => 'completion';
 
   @override
   String get unitCompletions => 'completions';
-
-  @override
-  String statsWeekOf(String date) {
-    return 'Week of $date';
-  }
 
   @override
   String get settingsAlarmDiagnostics => 'Alarm diagnostics';
@@ -1046,19 +906,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldNagIfOverdue => 'Keep reminding if overdue';
-
-  @override
-  String get nagOff => 'Off';
-
-  @override
-  String nagEveryMinutes(int minutes) {
-    return 'Every $minutes min';
-  }
-
-  @override
-  String nagHint(int max) {
-    return 'Repeats up to $max× after the scheduled time until completed.';
-  }
 
   @override
   String nagHubDetail(int minutes, int max) {
@@ -1271,7 +1118,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickerUseDefault => 'Use default';
 
   @override
-  String get pickerColorSection => 'COLOR';
+  String get pickerColorSection => 'Color';
 
   @override
   String get pickerSearchIcon => 'Search icon';
@@ -1297,27 +1144,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repeatEnds => 'Ends';
 
   @override
-  String get repeatNever => 'Never';
-
-  @override
-  String get fieldTimeRange => 'Time';
-
-  @override
-  String get timeRangeFrom => 'Start';
-
-  @override
-  String get timeRangeTo => 'End';
-
-  @override
-  String get repeatDatesHint =>
-      '“Starts” is the first time and “Ends” the last repetition.';
-
-  @override
-  String get datesHint =>
-      'Start is when you begin; due is when it must be done.';
-
-  @override
-  String get remindersNeedDate => 'Set a date to get reminders.';
+  String get remindersNeedDate => 'Pick a day in When to get alerts.';
 
   @override
   String reminderOnTheDay(int hour) {
@@ -1347,53 +1174,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get remindersBaseStart => 'Counted from the start time.';
-
-  @override
-  String get remindersBaseDue => 'Counted from the due time.';
-
-  @override
-  String remindersBaseAllDay(int hour) {
-    return 'All-day tasks remind at $hour:00 (change it in Settings).';
-  }
-
-  @override
-  String get remindersEachRepeat => 'They apply to every repetition.';
-
-  @override
   String remindersPreview(String when) {
-    return 'Will remind: $when';
+    return 'Alerts: $when.';
   }
 
   @override
   String remindersPreviewFirst(String when) {
-    return 'First time: $when';
+    return 'First time: $when.';
   }
-
-  @override
-  String get repeatTimeHint => 'The time applies to every repetition.';
-
-  @override
-  String get formInfoTooltip => 'How it works';
-
-  @override
-  String get formInfoDatesTitle => 'Start and due';
-
-  @override
-  String get formInfoRepeatTitle => 'Repetition';
-
-  @override
-  String get formInfoRemindersTitle => 'Reminders';
-
-  @override
-  String get formInfoReminders =>
-      'With a time, they count from the start (or from the due time if there is no start). For all-day tasks, they ring at the hour set in Settings, on the day or days before. In a routine, they apply to every repetition.';
-
-  @override
-  String get formInfoModesTitle => 'Notification or alarm';
-
-  @override
-  String get formInfoNagTitle => 'Nag if overdue';
 
   @override
   String get manualTimeLog => 'Log time';
@@ -1429,10 +1217,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manualTimeDelete => 'Delete entry';
 
   @override
-  String get statsTagHint =>
-      'A task with several tags counts its time in each; subtasks inherit the parent\'s tags.';
-
-  @override
   String get taskStatusPaused => 'Paused';
 
   @override
@@ -1458,14 +1242,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionResume => 'Resume';
 
   @override
-  String get fieldEstimatedTime => 'Estimated time';
-
-  @override
-  String get estimateHours => 'Hours';
-
-  @override
-  String get estimateHint =>
-      'Compared with the focus time done (pomodoros and logged time).';
+  String get fieldEstimatedTime => 'Expected time';
 
   @override
   String hubEstimatedTime(String done, String estimated) {
@@ -1473,18 +1250,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String statsOfTime(String done, String total) {
-    return '$done of $total';
-  }
-
-  @override
-  String get statsEstimatedVsDoneTime => 'Time: estimated × done';
-
-  @override
-  String get statsNoEstimatedTime => 'No task with an estimated time.';
-
-  @override
-  String get quickAddHint => 'New task (#tag to label)';
+  String get quickAddHint => 'What needs doing?';
 
   @override
   String get searchAllTooltip => 'Search tasks';
@@ -1675,15 +1441,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get repeatSkipMissed => 'Don\'t pile up missed days';
+  String get repeatSkipMissed => 'Skip missed days';
 
   @override
-  String get repeatSkipMissedHint =>
-      'If missed, marks it as not completed and moves to the next occurrence.';
-
-  @override
-  String get repeatSkipMissedInfo =>
-      'By default, routines don\'t pile up: if a day passes without completing it, that occurrence is logged as not completed in the calendar and metrics, and the routine moves on. Turn it off to keep it in Overdue.';
+  String get repeatSkipMissedHint => 'Overdue tasks do not pile up';
 
   @override
   String routineMissedCount(int count) {
@@ -1709,11 +1470,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routineOpenTask => 'Open task';
-
-  @override
-  String statsRoutineSummary(int done, int missed, int rate, int weeks) {
-    return '$done completed · $missed missed ($rate%) in the last $weeks weeks';
-  }
 
   @override
   String get routineViewHistory => 'View history';
@@ -1792,5 +1548,309 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 tag',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get notesHint => 'Notes or links';
+
+  @override
+  String get fieldRemind => 'Remind';
+
+  @override
+  String get fieldTimeShort => 'Time';
+
+  @override
+  String get actionCollapse => 'Collapse';
+
+  @override
+  String get actionDone => 'Done';
+
+  @override
+  String get actionChoose => 'Choose';
+
+  @override
+  String get whenNextMonday => 'Next Monday';
+
+  @override
+  String get whenOtherDate => 'Other date';
+
+  @override
+  String get allDayHint => 'No set time';
+
+  @override
+  String get whenNoEnd => 'No end';
+
+  @override
+  String get whenSpanStart => 'Starts on another day';
+
+  @override
+  String get whenNoDateSentence => 'Stays undated in the task list.';
+
+  @override
+  String whenAllDaySentence(String when) {
+    return '$when, all day.';
+  }
+
+  @override
+  String whenAtSentence(String when, String time) {
+    return '$when at $time.';
+  }
+
+  @override
+  String get repeatWorkdays => 'Weekdays';
+
+  @override
+  String repeatEveryDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String repeatEveryWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repeatHasEnd => 'Has an end date';
+
+  @override
+  String get repeatEndsOff => 'Repeats until you stop it';
+
+  @override
+  String repeatEndsOn(String date) {
+    return 'Ends on $date';
+  }
+
+  @override
+  String get repeatOnce => 'Happens only once.';
+
+  @override
+  String repeatUpcoming(String dates) {
+    return 'Upcoming: $dates.';
+  }
+
+  @override
+  String repeatUpcomingAt(String dates, String time) {
+    return 'Upcoming: $dates, at $time.';
+  }
+
+  @override
+  String get remindHow => 'How to alert';
+
+  @override
+  String get remindAgainEvery => 'If I do not finish, alert again every';
+
+  @override
+  String get remindAgainNo => 'No';
+
+  @override
+  String minutesShort(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get reminderSameDay => 'On the day';
+
+  @override
+  String get remindersNone => 'No alert';
+
+  @override
+  String get remindersNoneSentence => 'No alerts for this task.';
+
+  @override
+  String remindersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alerts',
+      one: '1 alert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagsNoneSelected => 'None';
+
+  @override
+  String get estimateOther => 'Other time';
+
+  @override
+  String get statsPeriodWeek => 'Week';
+
+  @override
+  String get statsPeriodMonth => 'Month';
+
+  @override
+  String get statsPeriodHalfYear => '6 months';
+
+  @override
+  String get statsFocusWeek => 'Focus this week';
+
+  @override
+  String get statsFocusMonth => 'Focus this month';
+
+  @override
+  String get statsFocusHalfYear => 'Focus in the last 6 months';
+
+  @override
+  String get statsPreviousWeek => 'last week';
+
+  @override
+  String get statsPreviousMonth => 'last month';
+
+  @override
+  String get statsPreviousHalfYear => 'the 6 months before';
+
+  @override
+  String statsMoreThan(String time, String period) {
+    return '$time more than $period at this point';
+  }
+
+  @override
+  String statsLessThan(String time, String period) {
+    return '$time less than $period at this point';
+  }
+
+  @override
+  String statsSameThan(String period) {
+    return 'Same as $period at this point';
+  }
+
+  @override
+  String statsGoalLine(String goal, int done, int days) {
+    return 'The line is your goal of $goal a day: met on $done of $days days.';
+  }
+
+  @override
+  String get statsWhereTime => 'Where the time went';
+
+  @override
+  String get statsByTask => 'By task';
+
+  @override
+  String get statsByTag => 'By tag';
+
+  @override
+  String get statsOthers => 'Others';
+
+  @override
+  String get statsRoutines => 'Routines';
+
+  @override
+  String statsRoutineOf(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get statsRoutineLegend =>
+      'Filled is done, faded is missed, outlined is still to come.';
+
+  @override
+  String get statsNoRoutines => 'No routines in this period.';
+
+  @override
+  String get statsPlannedDone => 'Planned and actual';
+
+  @override
+  String statsTook(String done, String planned) {
+    return 'took $done, planned $planned';
+  }
+
+  @override
+  String get statsPlannedLegend => 'The mark shows the planned time.';
+
+  @override
+  String get statsNoPlanned =>
+      'No task with planned time had focus in this period.';
+
+  @override
+  String todayProgress(int done, int total, int left) {
+    return '$done of $total done, $left to go';
+  }
+
+  @override
+  String get todayAllDone => 'All done for today';
+
+  @override
+  String get todayMorning => 'Morning';
+
+  @override
+  String get todayAfternoon => 'Afternoon';
+
+  @override
+  String get todayEvening => 'Evening';
+
+  @override
+  String get tasksOpen => 'Open';
+
+  @override
+  String get tasksDone => 'Done';
+
+  @override
+  String get tasksUpcoming => 'Coming up';
+
+  @override
+  String get tasksPausedGroup => 'Paused';
+
+  @override
+  String get tasksNoRoutines => 'No routines yet.';
+
+  @override
+  String get tasksNoneDone => 'No completed tasks yet.';
+
+  @override
+  String taskSubtasksOf(int done, int total) {
+    return '$done of $total subtasks';
+  }
+
+  @override
+  String taskExpected(String time) {
+    return '$time planned';
+  }
+
+  @override
+  String taskPriorityMeta(String label) {
+    return '$label priority';
+  }
+
+  @override
+  String pomodoroFocusOf(int n, int total) {
+    return 'Focus $n of $total';
+  }
+
+  @override
+  String pomodoroEndsAt(String time) {
+    return 'ends at $time';
+  }
+
+  @override
+  String pomodoroSkipTo(String kind) {
+    return 'Skip to $kind';
+  }
+
+  @override
+  String taskFocused(String time) {
+    return '$time focused';
+  }
+
+  @override
+  String taskUntil(String time) {
+    return 'until $time';
+  }
+
+  @override
+  String whenFromToSentence(String when, String from, String to) {
+    return '$when, $from to $to.';
   }
 }

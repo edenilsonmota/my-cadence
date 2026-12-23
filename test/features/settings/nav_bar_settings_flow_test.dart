@@ -5,14 +5,17 @@ import 'package:my_cadence/app/theme/app_theme.dart';
 import 'package:my_cadence/data/db/enums.dart';
 import 'package:my_cadence/data/repositories/pomodoro_repository.dart';
 import 'package:my_cadence/data/repositories/settings_repository.dart';
+import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
 
 import '../../helpers/pump_app.dart';
 
 Finder appBarTitle(String text) =>
     find.descendant(of: find.byType(AppBar), matching: find.text(text));
 
-Finder navBarLabel(String text) =>
-    find.descendant(of: find.byType(NavigationBar), matching: find.text(text));
+Finder navBarLabel(String text) => find.descendant(
+  of: find.byType(CadenceNavigationBar),
+  matching: find.text(text),
+);
 
 Future<void> openNavBarSettings(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Abrir menu de navegação'));
@@ -36,14 +39,12 @@ void main() {
       await openNavBarSettings(tester);
 
       expect(appBarTitle('Barra de navegação'), findsOneWidget);
-      expect(find.text('PRÉVIA · 5 de 5 abas'), findsOneWidget);
+      expect(find.text('Prévia · 4 de 4 abas'), findsOneWidget);
 
-      // Desliga Agenda e Hoje: cai para o mínimo (3).
-      await tester.tap(switchOf('Agenda'));
-      await settle(tester);
+      // Desliga Hoje: cai para o mínimo (3).
       await tester.tap(switchOf('Hoje'));
       await settle(tester);
-      expect(find.text('PRÉVIA · 3 de 5 abas'), findsOneWidget);
+      expect(find.text('Prévia · 3 de 4 abas'), findsOneWidget);
       expect(find.text('Aba inicial · mínimo de 3 abas'), findsOneWidget);
       expect(find.text('Mínimo de 3 abas na barra'), findsNWidgets(2));
       expect(tester.widget<Switch>(switchOf('Tarefas')).onChanged, isNull);
@@ -51,7 +52,7 @@ void main() {
       final saved = await tester.runAsync(
         () => SettingsRepository(db.settingsDao).getString(navTabsSettingKey),
       );
-      expect(saved, 'tasks,pomodoro,stats');
+      expect(saved, 'tasks,agenda,stats');
 
       // Restaura padrão.
       await tester.dragUntilVisible(
@@ -100,7 +101,7 @@ void main() {
     final saved = await tester.runAsync<String?>(
       () => SettingsRepository(db.settingsDao).getString(navTabsSettingKey),
     );
-    expect(saved, 'tasks,today,agenda,pomodoro,stats');
+    expect(saved, 'tasks,today,agenda,stats');
   });
 
   testWidgets('barra customizada abre na 1ª aba e põe o resto no menu', (
@@ -126,7 +127,7 @@ void main() {
     await tester.tap(navBarLabel('Métricas'));
     await settle(tester);
     expect(appBarTitle('Métricas'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(CadenceNavigationBar), findsOneWidget);
     expect(find.byTooltip('Abrir menu de navegação'), findsOneWidget);
 
     // Telas fora da barra aparecem no menu lateral e abrem por cima do shell.
@@ -156,20 +157,20 @@ void main() {
       ),
     );
     await settle(tester);
-    expect(appBarTitle('Hoje'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(appBarTitle('Segunda'), findsOneWidget);
+    expect(find.byType(CadenceNavigationBar), findsNothing);
 
     await tester.tap(find.byTooltip('Voltar'));
     await settle(tester);
     expect(appBarTitle('Métricas'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(CadenceNavigationBar), findsOneWidget);
   });
 
   testWidgets(
     'remover a aba ativa nos ajustes volta para a nova 1ª aba sem erro',
     (tester) async {
       await pumpApp(tester);
-      expect(appBarTitle('Hoje'), findsOneWidget);
+      expect(appBarTitle('Segunda'), findsOneWidget);
 
       await openNavBarSettings(tester);
       await tester.tap(switchOf('Hoje'));
@@ -205,15 +206,15 @@ void main() {
       );
 
       // Em Hoje, o mini-player aparece com 20:00.
-      expect(appBarTitle('Hoje'), findsOneWidget);
-      expect(find.text('Foco · 20:00'), findsOneWidget);
+      expect(appBarTitle('Segunda'), findsOneWidget);
+      expect(find.text('20:00'), findsOneWidget);
 
       // Tocar no mini-player troca para a aba Pomodoro e oculta o mini-player.
-      await tester.tap(find.text('Foco · 20:00'));
+      await tester.tap(find.text('20:00'));
       await settle(tester);
       expect(appBarTitle('Pomodoro'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.text('Foco · 20:00'), findsNothing);
+      expect(find.byType(CadenceNavigationBar), findsOneWidget);
+      expect(find.text('20:00'), findsOneWidget); // só o do anel
     },
   );
 }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme/app_theme.dart';
+import '../../shared/widgets/bar_chart.dart';
 import '../../shared/widgets/empty_state.dart';
-import '../../shared/widgets/glass_surface.dart';
-import '../../shared/widgets/gradient_fab.dart';
+import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/pressable.dart';
 import '../../shared/widgets/share_row.dart';
 import '../../shared/widgets/skeleton.dart';
@@ -73,7 +73,8 @@ class _ComponentsPageState extends State<ComponentsPage> {
               _Section('Carregando', child: _Skeletons()),
               _Section('Vazio', child: _EmptyDemo()),
               _Section('Avisos', child: _Overlays()),
-              _Section('Vidro', child: _GlassDemo()),
+              _Section('Campos da tarefa', child: _FormControlsDemo()),
+              _Section('Barras', child: _BarChartDemo()),
             ],
           ),
         ),
@@ -94,7 +95,7 @@ class _Section extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title.toUpperCase(), style: context.type.section),
+        Text(title, style: context.type.section),
         SizedBox(height: context.space.md),
         child,
       ],
@@ -116,7 +117,7 @@ class _Typography extends StatelessWidget {
       ('Corpo', t.bodyLarge!),
       ('Apoio', t.bodySmall!),
       ('Rótulo', t.labelMedium!),
-      ('SEÇÃO', type.section),
+      ('Seção', type.section),
       ('1 h 05 min', type.metric),
       ('25:00', type.timer),
     ];
@@ -240,7 +241,7 @@ class _Buttons extends StatelessWidget {
         onPressed: () {},
         icon: const Icon(AppIcons.edit),
       ),
-      GradientFab(
+      FloatingActionButton(
         heroTag: null,
         tooltip: 'Adicionar',
         onPressed: () {},
@@ -387,35 +388,92 @@ class _Overlays extends StatelessWidget {
   );
 }
 
-/// Superfície de vidro sobre conteúdo colorido (como a barra do shell).
-class _GlassDemo extends StatelessWidget {
-  const _GlassDemo();
+class _BarChartDemo extends StatelessWidget {
+  const _BarChartDemo();
 
   @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return SizedBox(
-      height: 120,
-      child: Stack(
+  Widget build(BuildContext context) => SimpleBarChart(
+    bars: const [
+      (value: 95, label: 'seg', semantics: 'seg: 1 h 35 min'),
+      (value: 125, label: 'ter', semantics: 'ter: 2 h 05 min'),
+      (value: 60, label: 'qua', semantics: 'qua: 1 h'),
+      (value: 0, label: 'qui', semantics: 'qui: 0 min'),
+    ],
+    goal: 120,
+    selected: null,
+    onSelect: (_) {},
+  );
+}
+
+class _FormControlsDemo extends StatelessWidget {
+  const _FormControlsDemo();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SegmentRow<int>(
+        options: const [(0, 'Não repete'), (1, 'Todo dia'), (2, 'Alguns dias')],
+        selected: 2,
+        onSelected: (_) {},
+      ),
+      SizedBox(height: context.space.md),
+      WeekdayRow(selected: const {1, 3, 5}, onToggle: (_) {}),
+      SizedBox(height: context.space.sm),
+      ChoiceRow(
+        label: 'Hoje',
+        detail: 'ter, 24 nov',
+        selected: true,
+        onTap: () {},
+      ),
+      ChoiceRow(
+        label: '15 min antes',
+        detail: '14:45',
+        multiple: true,
+        selected: true,
+        onTap: () {},
+      ),
+      StepperRow(
+        label: 'Começa',
+        value: '15:00',
+        onDecrease: () {},
+        onIncrease: () {},
+      ),
+      SwitchRow(
+        label: 'Dia inteiro',
+        detail: 'Sem hora marcada',
+        value: true,
+        onChanged: (_) {},
+      ),
+      FieldValueRow(
+        icon: AppIcons.repeat,
+        label: 'Repetir',
+        value: 'Seg, qua e sex',
+        active: true,
+        onTap: () {},
+      ),
+      SizedBox(height: context.space.md),
+      Row(
         children: [
-          Row(
-            children: [
-              for (final key in PaletteKey.values.take(4))
-                Expanded(child: ColoredBox(color: palette.of(key).strong)),
-            ],
+          Expanded(
+            child: FieldTile(
+              icon: AppIcons.date,
+              label: 'Hoje, 15:00',
+              active: true,
+              onTap: () {},
+            ),
           ),
-          Center(
-            child: GlassSurface(
-              borderRadius: context.radius.pillAll,
-              padding: EdgeInsets.symmetric(
-                horizontal: context.space.xl,
-                vertical: context.space.md,
-              ),
-              child: Text('GlassSurface', style: context.text.titleMedium),
+          SizedBox(width: context.space.sm),
+          Expanded(
+            child: FieldTile(
+              icon: AppIcons.notification,
+              label: 'Lembrar',
+              active: false,
+              onTap: () {},
             ),
           ),
         ],
       ),
-    );
-  }
+    ],
+  );
 }

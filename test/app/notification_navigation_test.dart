@@ -18,6 +18,7 @@ import 'package:my_cadence/data/repositories/settings_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/features/tasks/alarms.dart';
 import 'package:my_cadence/features/tasks/task_providers.dart';
+import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
 
 import '../helpers/fake_scheduler.dart';
 import '../helpers/pump_app.dart';
@@ -83,8 +84,8 @@ void main() {
     expect(appBarTitle('Pomodoro'), findsOneWidget);
     await tester.tap(find.byTooltip('Voltar'));
     await settle(tester);
-    expect(appBarTitle('Hoje'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(appBarTitle('Segunda'), findsOneWidget);
+    expect(find.byType(CadenceNavigationBar), findsOneWidget);
   });
 
   testWidgets(
@@ -142,18 +143,18 @@ void main() {
 
       // Abriu diretamente na aba Pomodoro, com a barra inferior visível.
       expect(appBarTitle('Pomodoro'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(CadenceNavigationBar), findsOneWidget);
 
       // Notificação de tarefa empilha o hub por cima da aba atual.
       navigator.open(taskId);
       await settle(tester);
       expect(find.text('Ler'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(CadenceNavigationBar), findsNothing);
 
       await tester.tap(find.byTooltip('Voltar'));
       await settle(tester);
       expect(appBarTitle('Pomodoro'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(CadenceNavigationBar), findsOneWidget);
     },
   );
 }

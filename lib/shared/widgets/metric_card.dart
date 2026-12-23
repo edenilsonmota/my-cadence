@@ -34,9 +34,8 @@ class MetricCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(vertical: space.md, horizontal: space.md),
       decoration: BoxDecoration(
-        gradient: context.glass.card,
+        color: colors.surfaceContainerLow,
         borderRadius: context.radius.lgAll,
-        border: Border.all(color: context.glass.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

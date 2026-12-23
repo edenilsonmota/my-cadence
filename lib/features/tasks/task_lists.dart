@@ -1,23 +1,49 @@
 /// Montagem das listas de tarefas (Hoje e árvore de Tarefas). Puro, sem Flutter.
 library;
 
+import '../../core/dates.dart';
 import '../../data/db/database.dart';
 import '../../data/db/enums.dart';
 
 // ─── Hoje ────────────────────────────────────────────────────────────────────
 
-/// Ordem da seção "de hoje": primeiro as de dia inteiro (por prioridade e
-/// ordem manual), depois as com hora (por horário). Concluídas vão para o fim.
-List<Task> sortToday(Iterable<Task> tasks) {
-  int rank(Task t) => t.status == TaskStatus.feita ? 2 : (t.hasTime ? 1 : 0);
-  return tasks.toList()..sort((a, b) {
-    final byRank = rank(a).compareTo(rank(b));
-    if (byRank != 0) return byRank;
-    if (a.hasTime && b.hasTime) return a.dueAt!.compareTo(b.dueAt!);
+/// Hora em que a tarefa acontece: o início se tem, senão o prazo.
+DateTime? taskMoment(Task t) => t.startAt ?? t.dueAt;
+
+/// Ordem do dia: as com hora pelo horário, depois as de dia inteiro (abertas
+/// antes das feitas, por prioridade e ordem manual).
+List<Task> sortToday(Iterable<Task> tasks) => tasks.toList()
+  ..sort((a, b) {
+    if (a.hasTime != b.hasTime) return a.hasTime ? -1 : 1;
+    if (a.hasTime) return taskMoment(a)!.compareTo(taskMoment(b)!);
+    final aDone = a.status == TaskStatus.feita;
+    if (aDone != (b.status == TaskStatus.feita)) return aDone ? 1 : -1;
     final byPriority = b.priority.compareTo(a.priority);
     if (byPriority != 0) return byPriority;
     return a.sortOrder.compareTo(b.sortOrder);
   });
+
+/// Partes do dia: manhã até 12h, tarde até 18h, noite.
+enum DayPart { manha, tarde, noite, diaInteiro }
+
+/// Agrupa as tarefas de hoje (já em ordem) pelas partes do dia; só as partes
+/// com tarefa aparecem.
+Map<DayPart, List<Task>> groupByDayPart(Iterable<Task> tasks) {
+  DayPart partOf(Task t) {
+    if (!t.hasTime) return DayPart.diaInteiro;
+    final hour = taskMoment(t)!.hour;
+    return hour < 12
+        ? DayPart.manha
+        : hour < 18
+        ? DayPart.tarde
+        : DayPart.noite;
+  }
+
+  final groups = {for (final p in DayPart.values) p: <Task>[]};
+  for (final t in tasks) {
+    groups[partOf(t)]!.add(t);
+  }
+  return groups..removeWhere((_, list) => list.isEmpty);
 }
 
 // ─── Tarefas ─────────────────────────────────────────────────────────────────
@@ -89,6 +115,87 @@ class TaskFilter {
     tagIds: tagIds ?? this.tagIds,
     sort: sort ?? this.sort,
   );
+}
+
+/// O que a aba Tarefas mostra.
+enum TaskView { abertas, rotinas, feitas }
+
+/// Grupos da lista de abertas.
+enum TaskGroup { atrasadas, hoje, proximas, semData, pausadas }
+
+/// Separa as tarefas da raiz por prazo; dentro dos grupos com data, por data.
+Map<TaskGroup, List<TaskNode>> groupByDue(
+  Iterable<TaskNode> nodes,
+  DateTime today,
+) {
+  final day = startOfDay(today);
+  final groups = {for (final g in TaskGroup.values) g: <TaskNode>[]};
+  for (final node in nodes) {
+    final due = node.task.dueAt ?? node.task.startAt;
+    final group = node.task.status == TaskStatus.pausada
+        ? TaskGroup.pausadas
+        : due == null
+        ? TaskGroup.semData
+        : due.isBefore(day)
+        ? TaskGroup.atrasadas
+        : due.isBefore(addDays(day, 1))
+        ? TaskGroup.hoje
+        : TaskGroup.proximas;
+    groups[group]!.add(node);
+  }
+  for (final group in [
+    TaskGroup.atrasadas,
+    TaskGroup.hoje,
+    TaskGroup.proximas,
+  ]) {
+    final list = groups[group]!;
+    // Ordenação estável: no mesmo horário, vale a ordem que veio.
+    final order = {for (final (i, n) in list.indexed) n: i};
+    list.sort(
+      (a, b) => _then(
+        taskMoment(a.task)!.compareTo(taskMoment(b.task)!),
+        order[a]!.compareTo(order[b]!),
+      ),
+    );
+  }
+  return groups..removeWhere((_, list) => list.isEmpty);
+}
+
+/// Todas as rotinas da árvore, em qualquer nível, pela próxima data.
+List<TaskNode> routineNodes(List<TaskNode> tree) {
+  final found = <TaskNode>[];
+  void visit(List<TaskNode> level) {
+    for (final node in level) {
+      if (node.matches && node.task.recurrenceRule != null) {
+        found.add(node);
+      } else {
+        visit(node.children);
+      }
+    }
+  }
+
+  visit(tree);
+  int byDue(TaskNode a, TaskNode b) {
+    final da = a.task.dueAt, db = b.task.dueAt;
+    if (da == null || db == null) return da == db ? 0 : (da == null ? 1 : -1);
+    return da.compareTo(db);
+  }
+
+  return found..sort(byDue);
+}
+
+/// Feitas que casam com o filtro, da mais recente para a mais antiga.
+List<Task> doneTasks(
+  Iterable<Task> tasks,
+  TaskFilter filter,
+  Map<String, Set<String>> tagIdsByTask,
+) {
+  final done = filter.copyWith(statuses: {TaskStatus.feita});
+  DateTime when(Task t) => t.completedAt ?? t.updatedAt;
+  return [
+    for (final t in tasks)
+      if (done.matches(t, tagIdsByTask[t.id] ?? const {})) t,
+  ]..sort((a, b) => when(b).compareTo(when(a)));
 }
 
 class TaskNode {

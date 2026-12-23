@@ -173,3 +173,23 @@ Future<void> settle(WidgetTester tester) async {
   }
   await tester.pumpAndSettle();
 }
+
+/// Na folha da tarefa: abre o painel de [field] ("Quando", "Tags"...), faz
+/// [change] e volta com "Pronto".
+Future<void> editTaskField(
+  WidgetTester tester,
+  String field,
+  Future<void> Function() change,
+) async {
+  final details = find.text('Detalhes');
+  if (details.evaluate().isNotEmpty) {
+    await tester.tap(details);
+    await settle(tester);
+  }
+  await tester.tap(find.text(field).last);
+  await settle(tester);
+  await change();
+  await settle(tester);
+  await tester.tap(find.text('Pronto'));
+  await settle(tester);
+}

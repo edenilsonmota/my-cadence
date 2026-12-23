@@ -20,14 +20,14 @@ enum AppThemeMode {
 
 /// Cores de destaque disponíveis para botões, abas ativas e interruptores.
 enum AppAccentColor {
-  // Tons pensados para o vidro sobre fundo escuro (os nomes dos valores são
+  // Tons pensados para o fundo escuro (os nomes dos valores são
   // o que fica salvo: não renomear).
   azul('Azul gelo', 0xFF5B9DFF),
   amarelo('Dourado', 0xFFD9A441),
   rosa('Rosa', 0xFFF472B6),
   violeta('Lavanda', 0xFF9D8CFF),
   laranja('Coral', 0xFFFF7E67),
-  verde('Menta', 0xFF34D3A0);
+  verde('Menta', 0xFF4FD0AE);
 
   const AppAccentColor(this.label, this.argb);
 
@@ -39,7 +39,7 @@ enum AppAccentColor {
 class ThemeSettings {
   const ThemeSettings({
     this.mode = AppThemeMode.system,
-    this.accent = AppAccentColor.azul,
+    this.accent = AppAccentColor.verde,
     this.lightsOut = false,
   });
 
@@ -61,7 +61,7 @@ class ThemeSettings {
       AppThemeMode.values.asNameMap()[raw?.trim()] ?? AppThemeMode.system;
 
   static AppAccentColor parseAccentColor(String? raw) =>
-      AppAccentColor.values.asNameMap()[raw?.trim()] ?? AppAccentColor.azul;
+      AppAccentColor.values.asNameMap()[raw?.trim()] ?? AppAccentColor.verde;
 
   static bool parseLightsOut(String? raw) => raw?.trim() == 'true';
 

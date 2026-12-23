@@ -6,7 +6,6 @@ import 'package:my_cadence/data/repositories/tasks_repository.dart';
 
 import '../../helpers/pump_app.dart';
 
-/// A lista da tela (o heatmap também rola, na horizontal).
 final list = find.byType(Scrollable).first;
 
 // "Hoje" dos testes: segunda, 23/11/2026, meio-dia.
@@ -60,53 +59,58 @@ void main() {
     await tester.tap(find.text('Métricas'));
     await settle(tester);
 
-    // Hoje, esta semana (começa hoje, segunda) e este mês.
-    expect(find.text('50 min'), findsNWidgets(3)); // hoje, semana, Cálculo
-    expect(find.text('1 h 20 min'), findsOneWidget);
-    expect(find.text('Cálculo'), findsNWidgets(2)); // foco e estimado
-    expect(find.text('Sem tarefa'), findsOneWidget);
-    expect(find.text('30 min'), findsOneWidget);
-
-    await tester.tap(find.text('Tag'));
-    await settle(tester);
+    // Semana (começa hoje, segunda): só os 50 min de hoje.
+    expect(find.text('Foco nesta semana'), findsOneWidget);
+    expect(find.text('50 min'), findsNWidgets(2)); // total e a tag
+    expect(
+      find.text('50 min a mais que na semana passada até aqui'),
+      findsOneWidget,
+    );
     expect(find.text('Faculdade'), findsOneWidget);
-    expect(find.text('Sem tag'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
 
+    // Tocar numa barra troca o número grande pelo dela.
+    await tester.tap(find.bySemanticsLabel('seg, 23 nov: 50 min'));
+    await settle(tester);
+    expect(find.text('seg, 23 nov'), findsOneWidget);
+    expect(find.text('Foco nesta semana'), findsNothing);
+
+    // O mês vale para a tela toda.
+    await tester.tap(find.text('Mês'));
+    await settle(tester);
+    expect(find.text('1 h 20 min'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('50 min de 1 h 40 min'),
+      find.text('Sem tag'),
       200,
       scrollable: list,
     );
-    expect(find.text('50 min de 1 h 40 min'), findsOneWidget);
+    expect(find.text('63%'), findsOneWidget);
+    await tester.ensureVisible(find.text('Por tarefa'));
+    await tester.tap(find.text('Por tarefa'));
+    await settle(tester);
+    expect(find.text('Sem tarefa'), findsOneWidget);
 
+    await tester.scrollUntilVisible(find.text('Correr'), 200, scrollable: list);
+    expect(find.text('2 de 2'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('2 conclusões nas últimas 17 semanas'),
+      find.text('levou 50 min, previsto 1 h 40 min'),
       200,
       scrollable: list,
     );
-    expect(find.byTooltip('seg, 23 nov: 1'), findsOneWidget);
-    expect(find.byTooltip('sex, 20 nov: 1'), findsOneWidget);
   });
 
   testWidgets('sem dados, as seções mostram estados vazios', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Métricas'));
     await settle(tester);
-    expect(find.text('Nenhum foco no período.'), findsOneWidget);
-    expect(
-      find.text('Iniciar foco'),
-      findsOneWidget,
-    ); // ação, não gráfico vazio
-    await tester.scrollUntilVisible(
-      find.text('Nenhuma tarefa com tempo estimado.'),
-      200,
-      scrollable: list,
-    );
-    expect(find.text('Nenhuma tarefa com tempo estimado.'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('0 conclusões nas últimas 17 semanas'),
-      200,
-      scrollable: list,
-    );
+    expect(find.text('0 min'), findsOneWidget);
+    expect(find.text('Iniciar foco'), findsOneWidget); // no lugar do gráfico
+    for (final text in [
+      'Nenhum foco no período.',
+      'Nenhuma rotina neste período.',
+      'Nenhuma tarefa com tempo previsto teve foco neste período.',
+    ]) {
+      await tester.scrollUntilVisible(find.text(text), 200, scrollable: list);
+    }
   });
 }

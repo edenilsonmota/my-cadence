@@ -4,6 +4,7 @@ import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/db/enums.dart';
 import 'package:my_cadence/data/repositories/pomodoro_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
+import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -14,7 +15,7 @@ TasksRepository tasksOf(AppDatabase db) =>
 Future<void> openHub(WidgetTester tester, String title) async {
   await tester.tap(
     find.descendant(
-      of: find.byType(NavigationBar),
+      of: find.byType(CadenceNavigationBar),
       matching: find.text('Tarefas'),
     ),
   );
@@ -38,7 +39,7 @@ void main() {
     );
     await openHub(tester, 'Mercado');
 
-    expect(find.text('ADICIONAR'), findsOneWidget);
+    expect(find.text('Adicionar'), findsOneWidget);
     expect(find.widgetWithText(ActionChip, 'Pomodoro'), findsOneWidget);
     expect(find.widgetWithText(ActionChip, 'Registrar tempo'), findsOneWidget);
     expect(find.text('Iniciar foco'), findsNothing);

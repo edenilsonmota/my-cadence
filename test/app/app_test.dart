@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:my_cadence/shared/widgets/cadence_navigation_bar.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -7,14 +8,17 @@ Finder appBarTitle(String text) =>
     find.descendant(of: find.byType(AppBar), matching: find.text(text));
 
 void main() {
-  testWidgets('abre na aba Hoje com as 5 abas', (tester) async {
+  testWidgets('abre na aba Hoje com as 4 abas e o botão de criar', (
+    tester,
+  ) async {
     await pumpApp(tester);
 
-    expect(appBarTitle('Hoje'), findsOneWidget);
-    for (final label in ['Hoje', 'Tarefas', 'Agenda', 'Pomodoro', 'Métricas']) {
+    expect(appBarTitle('Segunda'), findsOneWidget);
+    expect(find.byTooltip('Nova tarefa'), findsOneWidget);
+    for (final label in ['Hoje', 'Tarefas', 'Agenda', 'Métricas']) {
       expect(
         find.descendant(
-          of: find.byType(NavigationBar),
+          of: find.byType(CadenceNavigationBar),
           matching: find.text(label),
         ),
         findsOneWidget,
@@ -25,19 +29,21 @@ void main() {
   testWidgets('troca de aba pela barra de navegação', (tester) async {
     await pumpApp(tester);
 
-    for (final label in ['Tarefas', 'Agenda', 'Pomodoro', 'Métricas', 'Hoje']) {
+    for (final label in ['Tarefas', 'Agenda', 'Métricas', 'Hoje']) {
       await tester.tap(
         find.descendant(
-          of: find.byType(NavigationBar),
+          of: find.byType(CadenceNavigationBar),
           matching: find.text(label),
         ),
       );
       await tester.pumpAndSettle();
-      // A Agenda mostra o mês no título.
-      expect(
-        appBarTitle(label == 'Agenda' ? 'Novembro' : label),
-        findsOneWidget,
-      );
+      // A Agenda mostra o mês no título e Hoje, o dia da semana.
+      final title = switch (label) {
+        'Agenda' => 'Novembro',
+        'Hoje' => 'Segunda',
+        _ => label,
+      };
+      expect(appBarTitle(title), findsOneWidget);
     }
   });
 
@@ -53,7 +59,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Voltar'));
       await tester.pumpAndSettle();
-      expect(appBarTitle('Hoje'), findsOneWidget);
+      expect(appBarTitle('Segunda'), findsOneWidget);
     }
   });
 

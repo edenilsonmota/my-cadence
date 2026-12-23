@@ -125,6 +125,53 @@ List<String> monthNamesFor(String lang) => switch (lang) {
   _ => _monthNamesPt,
 };
 
+const _weekdayNames = {
+  'pt': ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'],
+  'en': [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ],
+  'es': [
+    'Lunes',
+    'Martes',
+    'Miércoles',
+    'Jueves',
+    'Viernes',
+    'Sábado',
+    'Domingo',
+  ],
+};
+
+/// "Sexta", "Friday", "Viernes".
+String weekdayName(DateTime d, {String lang = 'pt'}) =>
+    (_weekdayNames[lang] ?? _weekdayNames['pt']!)[d.weekday - 1];
+
+/// "18 de dezembro" / "December 18".
+String formatDayMonth(DateTime d, {String lang = 'pt'}) {
+  final month = monthNamesFor(lang)[d.month - 1];
+  return lang == 'en' ? '$month ${d.day}' : '${d.day} de $month';
+}
+
+/// Dia curto para o fim da linha: "hoje", "ontem", "seg" (próximos 6 dias) ou
+/// "30 dez".
+String formatShortDay(DateTime d, DateTime now, {String lang = 'pt'}) {
+  final days = DateTime.utc(
+    d.year,
+    d.month,
+    d.day,
+  ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+  if (days.abs() <= 1) return formatRelative(d, now, lang: lang).toLowerCase();
+  if (days > 1 && days < 7) return weekdaysShortFor(lang)[d.weekday - 1];
+  final month = monthsShortFor(lang)[d.month - 1];
+  final base = lang == 'en' ? '$month ${d.day}' : '${d.day} $month';
+  return d.year == now.year ? base : '$base ${d.year}';
+}
+
 String two(int n) => n.toString().padLeft(2, '0');
 
 /// "14:05".

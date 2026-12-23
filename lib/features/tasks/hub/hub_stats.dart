@@ -50,10 +50,11 @@ FocusSummary summarizeFocus(Iterable<PomodoroSession> sessions, DateTime now) {
   return FocusSummary(sessions: count, completed: completed, total: total);
 }
 
-/// "1 h 05 min", "25 min", "0 min".
+/// "1 h 05 min", "2 h", "25 min", "0 min".
 String formatDuration(Duration d) {
   final hours = d.inHours;
   final minutes = d.inMinutes % 60;
   if (hours == 0) return '$minutes min';
+  if (minutes == 0) return '$hours h';
   return '$hours h ${minutes.toString().padLeft(2, '0')} min';
 }
