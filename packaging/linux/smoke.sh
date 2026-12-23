@@ -5,8 +5,10 @@ set -euo pipefail
 export HOME="$(mktemp -d)" LIBGL_ALWAYS_SOFTWARE=1 GDK_BACKEND=x11
 unset XDG_DATA_HOME
 photo="$(realpath -m "$1")"
-if ldd /usr/lib/cadence/my_cadence /usr/lib/cadence/lib/*.so | grep "not found"; then
-  echo "Faltam bibliotecas"; exit 1
+# Pelo programa, que carrega os plugins (soltos, eles não se acham entre si).
+missing="$(ldd /usr/lib/cadence/my_cadence | grep "not found" || true)"
+if [ -n "$missing" ]; then
+  echo "Faltam bibliotecas:"; echo "$missing"; exit 1
 fi
 export photo
 xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- bash -c '

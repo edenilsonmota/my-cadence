@@ -84,6 +84,9 @@ include(flutter/generated_plugins.cmake)
 if(TARGET tray_manager_plugin)
   target_compile_options(tray_manager_plugin PRIVATE
     -Wno-deprecated-declarations)
+  # Só as bibliotecas usadas: no Ubuntu o pkg-config lista outras duas
+  # (indicator3 e ido3), que não existem no Arch, e o app nem abriria lá.
+  target_link_options(tray_manager_plugin PRIVATE "-Wl,--as-needed")
 endif()
 
 
