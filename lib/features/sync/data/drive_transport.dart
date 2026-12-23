@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:http/http.dart' as http;
@@ -11,9 +10,8 @@ import '../domain/sync_transport.dart';
 import 'google_account.dart';
 
 /// Snapshot compactado na pasta privada do app no Google Drive
-/// (`appDataFolder`), com controle de concorrência pelo campo `version` e
-/// sincronização de anexos binários em arquivos separados (`attachment_*`).
-class DriveTransport implements SyncTransport, AttachmentSyncTransport {
+/// (`appDataFolder`), com controle de concorrência pelo campo `version`.
+class DriveTransport implements SyncTransport {
   DriveTransport({
     required this.client,
     required this.loadFileId,
@@ -24,7 +22,6 @@ class DriveTransport implements SyncTransport, AttachmentSyncTransport {
 
   static const fileName = 'my-cadence-sync.json.gz';
   static const prevFileName = 'my-cadence-sync.prev.json.gz';
-  static const attachmentPrefix = 'attachment_';
   static const _space = 'appDataFolder';
 
   /// Cliente HTTP autorizado para o Drive (pedido a cada operação: o token
@@ -182,61 +179,6 @@ class DriveTransport implements SyncTransport, AttachmentSyncTransport {
         );
         return updated.version!;
       });
-
-  @override
-  Future<Set<String>> listAttachments() => _guard(() async {
-    final api = await _drive();
-    final names = <String>{};
-    String? pageToken;
-    do {
-      final list = await api.files.list(
-        spaces: _space,
-        q: "name contains '$attachmentPrefix' and trashed = false",
-        pageToken: pageToken,
-        pageSize: 1000,
-        $fields: 'nextPageToken,files(name)',
-      );
-      for (final file in list.files ?? const <drive.File>[]) {
-        final raw = file.name ?? '';
-        if (raw.startsWith(attachmentPrefix)) {
-          names.add(raw.substring(attachmentPrefix.length));
-        }
-      }
-      pageToken = list.nextPageToken;
-    } while (pageToken != null && pageToken.isNotEmpty);
-    return names;
-  });
-
-  @override
-  Future<void> uploadAttachment(String name, Uint8List bytes) =>
-      _guard(() async {
-        final remoteName = '$attachmentPrefix$name';
-        if (await _findId(remoteName) != null) return;
-        final api = await _drive();
-        final media = drive.Media(
-          Stream.value(bytes),
-          bytes.length,
-          contentType: 'application/octet-stream',
-        );
-        await api.files.create(
-          drive.File(name: remoteName, parents: [_space]),
-          uploadMedia: media,
-          $fields: 'id',
-        );
-      });
-
-  @override
-  Future<Uint8List?> downloadAttachment(String name) => _guard(() async {
-    final id = await _findId('$attachmentPrefix$name');
-    if (id == null) return null;
-    final media = await (await _drive()).files.get(
-      id,
-      downloadOptions: drive.DownloadOptions.fullMedia,
-    ) as drive.Media;
-    final bytes = <int>[];
-    await media.stream.forEach(bytes.addAll);
-    return Uint8List.fromList(bytes);
-  });
 }
 
 /// Limita o tempo até a resposta de cada requisição.

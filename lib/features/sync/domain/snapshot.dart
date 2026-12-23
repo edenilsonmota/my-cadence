@@ -16,14 +16,6 @@ const syncTables = [
   'task_tags',
   'task_completions',
   'pomodoro_sessions',
-  'decks',
-  'flashcards',
-  'review_logs',
-  'notebooks',
-  'note_pages',
-  'task_page_links',
-  'task_notebook_links',
-  'task_deck_links',
   'app_settings',
 ];
 
@@ -32,9 +24,6 @@ const syncTables = [
 /// vínculo com ids diferentes, e precisam virar uma linha só.
 const naturalKeys = <String, List<String>>{
   'task_tags': ['task_id', 'tag_id'],
-  'task_page_links': ['task_id', 'page_id'],
-  'task_notebook_links': ['task_id', 'notebook_id'],
-  'task_deck_links': ['task_id', 'deck_id'],
   'app_settings': ['key'],
 };
 

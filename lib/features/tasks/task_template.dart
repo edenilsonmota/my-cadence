@@ -21,8 +21,6 @@ class TaskTemplateData {
     this.nagIntervalMinutes,
     this.hasTime = false,
     this.tagIds = const [],
-    this.notebookIds = const [],
-    this.deckIds = const [],
     this.subtasks = const [],
   });
 
@@ -31,8 +29,6 @@ class TaskTemplateData {
   factory TaskTemplateData.fromTask(
     Task task, {
     Iterable<String> tagIds = const [],
-    Iterable<String> notebookIds = const [],
-    Iterable<String> deckIds = const [],
     Iterable<String> subtasks = const [],
   }) => TaskTemplateData(
     title: task.title,
@@ -46,8 +42,6 @@ class TaskTemplateData {
     nagIntervalMinutes: task.nagIntervalMinutes,
     hasTime: task.hasTime,
     tagIds: tagIds.toList(),
-    notebookIds: notebookIds.toList(),
-    deckIds: deckIds.toList(),
     subtasks: subtasks.toList(),
   );
 
@@ -80,8 +74,6 @@ class TaskTemplateData {
       nagIntervalMinutes: intOf('nagIntervalMinutes'),
       hasTime: json['hasTime'] == true,
       tagIds: strings('tagIds'),
-      notebookIds: strings('notebookIds'),
-      deckIds: strings('deckIds'),
       subtasks: strings('subtasks'),
     );
   }
@@ -97,8 +89,6 @@ class TaskTemplateData {
   final int? nagIntervalMinutes;
   final bool hasTime;
   final List<String> tagIds;
-  final List<String> notebookIds;
-  final List<String> deckIds;
 
   /// Títulos das subtarefas, na ordem.
   final List<String> subtasks;
@@ -115,8 +105,6 @@ class TaskTemplateData {
     'nagIntervalMinutes': ?nagIntervalMinutes,
     'hasTime': hasTime,
     'tagIds': tagIds,
-    'notebookIds': notebookIds,
-    'deckIds': deckIds,
     'subtasks': subtasks,
   });
 }

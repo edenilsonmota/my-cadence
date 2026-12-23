@@ -77,7 +77,10 @@ void main() {
     // Toque no mini-player abre a tela.
     await tester.tap(find.text('Foco · 15:00'));
     await settle(tester);
-    expect(find.text('Pomodoro'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.text('Pomodoro')),
+      findsOneWidget,
+    );
     expect(find.text('Parar'), findsOneWidget);
   });
 

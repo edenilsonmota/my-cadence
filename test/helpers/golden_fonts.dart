@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
-/// Carrega as fontes reais (Inter, Literata, JetBrains Mono e Lucide) para os
+/// Carrega as fontes reais (Inter e Lucide) para os
 /// goldens; sem isso o teste desenha tudo com a fonte de blocos "Ahem".
 Future<void> loadGoldenFonts() async {
   Future<void> load(String family, List<String> files) async {
@@ -18,10 +18,6 @@ Future<void> loadGoldenFonts() async {
 
   await load('Inter', [
     for (final w in [400, 500, 600, 700]) 'assets/fonts/inter/Inter-$w.ttf',
-  ]);
-  await load('Literata', ['assets/fonts/literata/Literata-400.ttf']);
-  await load('JetBrains Mono', [
-    'assets/fonts/jetbrains_mono/JetBrainsMono-400.ttf',
   ]);
 
   final lucide = _packageRoot('lucide_icons_flutter');

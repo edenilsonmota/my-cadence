@@ -85,14 +85,6 @@ Um único documento JSON. No Drive vai compactado (`my-cadence-sync.json.gz`); n
     "task_tags": [],
     "task_completions": [],
     "pomodoro_sessions": [],
-    "decks": [],
-    "flashcards": [],
-    "review_logs": [],
-    "notebooks": [],
-    "note_pages": [],
-    "task_page_links": [],
-    "task_notebook_links": [],
-    "task_deck_links": [],
     "app_settings": []
   }
 }
@@ -236,7 +228,7 @@ Usar os tokens, `AppIcons` e componentes do `EVOLUCAO-VISUAL.md`.
 
 ### Importar JSON
 - Escolher o arquivo → validar `format`, `formatVersion` e `schemaVersion` → **prévia**: data do backup, aparelho de origem,
-  quantidade de tarefas, cards, books e páginas.
+  quantidade de tarefas e tags.
 - Opções: **Mesclar** (padrão) ou **Substituir tudo** (confirmação explícita + backup local automático antes).
 - Com o Google conectado, o resultado da importação sobe no próximo sync.
 

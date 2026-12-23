@@ -147,7 +147,7 @@ final appearanceResolverProvider = Provider.autoDispose<AppearanceResolver>((
   );
 });
 
-// ─── Métricas do item (subtarefas, cards vencidos, foco) ─────────────────────
+// ─── Métricas do item (subtarefas, foco) ─────────────────────
 
 final _allSessionsProvider = StreamProvider.autoDispose<List<PomodoroSession>>(
   (ref) => ref
@@ -155,16 +155,11 @@ final _allSessionsProvider = StreamProvider.autoDispose<List<PomodoroSession>>(
       .watchSessionsBetween(DateTime(2000), DateTime(2100)),
 );
 
-final _allCardsForMetricsProvider = StreamProvider.autoDispose<List<Flashcard>>(
-  (ref) => ref.watch(cardsRepositoryProvider).watchCards(),
-);
-
 final taskMetricsProvider = Provider.autoDispose<Map<String, TaskMetrics>>((
   ref,
 ) {
   return computeTaskMetrics(
     tasks: ref.watch(allTasksProvider).value ?? const [],
-    cards: ref.watch(_allCardsForMetricsProvider).value ?? const [],
     sessions: ref.watch(_allSessionsProvider).value ?? const [],
     now: ref.watch(clockProvider)(),
   );

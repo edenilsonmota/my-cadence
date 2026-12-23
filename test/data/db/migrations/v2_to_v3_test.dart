@@ -5,6 +5,7 @@ import 'package:my_cadence/data/db/database.dart';
 
 import 'app/generated/schema.dart';
 import 'app/generated/schema_v2.dart' as v2;
+import 'app/generated/schema_v3.dart' as v3;
 
 /// v2 → v3: páginas ganham `iconKey` vazio, sem perder nada.
 void main() {
@@ -45,9 +46,12 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    addTearDown(db.close);
     await verifier.migrateAndValidate(db, 3);
-    final page = await db.select(db.notePages).getSingle();
+    await db.close();
+
+    final db3 = v3.DatabaseAtV3(schema.newConnection());
+    addTearDown(db3.close);
+    final page = await db3.select(db3.notePages).getSingle();
     expect(
       (page.title, page.content, page.sortOrder, page.iconKey),
       ('Página', '{"x":1}', 3, null),

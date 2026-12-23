@@ -1,28 +1,8 @@
-import '../../books/book_attachments.dart';
 import '../data/snapshot_repository.dart';
 import '../domain/merge.dart';
 import '../domain/snapshot.dart';
 import '../domain/sync_transport.dart';
 import '../domain/upgraders.dart';
-
-/// Todos os nomes de anexos (`cadence-asset://<nome>`) referenciados pelas
-/// páginas e books de [snapshot].
-Set<String> referencedAttachments(
-  Snapshot snapshot, {
-  bool includeDeleted = false,
-}) {
-  final names = <String>{};
-  for (final table in const ['note_pages', 'notebooks']) {
-    for (final row in snapshot.rows(table)) {
-      if (!includeDeleted && row['deleted_at'] != null) continue;
-      final content = row['content'] as String?;
-      if (content != null && content.isNotEmpty) {
-        names.addAll(extractAttachmentNames(content));
-      }
-    }
-  }
-  return names;
-}
 
 /// Resultado de uma execução (para o status e o log).
 class SyncRun {
@@ -31,8 +11,6 @@ class SyncRun {
     this.counts,
     this.pushed = false,
     this.warnings = const [],
-    this.attachmentsUploaded = 0,
-    this.attachmentsDownloaded = 0,
   });
 
   /// Nada mudou dos dois lados: nem baixou nem enviou.
@@ -40,8 +18,6 @@ class SyncRun {
   final MergeCounts? counts;
   final bool pushed;
   final List<String> warnings;
-  final int attachmentsUploaded;
-  final int attachmentsDownloaded;
 }
 
 /// Um ciclo de sincronização:
@@ -58,82 +34,21 @@ class SyncEngine {
     required this.loadVersion,
     required this.saveVersion,
     required this.clock,
-    this.attachments,
-    this.attachmentTransport,
   });
 
   static const maxAttempts = 3;
 
-  /// Idade mínima de um anexo sem referência para ser apagado do aparelho.
-  static const pruneGrace = Duration(days: 1);
-
   final SnapshotRepository repo;
   final SyncTransport transport;
-  final AttachmentStore? attachments;
-  final AttachmentSyncTransport? attachmentTransport;
 
   /// Última versão remota conhecida (guardada localmente).
   final Future<String?> Function() loadVersion;
   final Future<void> Function(String version) saveVersion;
   final DateTime Function() clock;
 
-  Future<({int uploaded, int downloaded})> _syncAttachments(
-    Snapshot snapshot,
-  ) async {
-    final store = attachments;
-    final remote = attachmentTransport;
-    if (store == null || remote == null) return (uploaded: 0, downloaded: 0);
-
-    final needed = referencedAttachments(snapshot);
-    final keepAll = referencedAttachments(snapshot, includeDeleted: true);
-    var uploaded = 0;
-    var downloaded = 0;
-
-    if (needed.isNotEmpty) {
-      final remoteNames = await remote.listAttachments();
-      final localNames = await store.listLocalNames();
-
-      for (final name in needed) {
-        if (localNames.contains(name) && !remoteNames.contains(name)) {
-          final bytes = await store.readLocal(name);
-          if (bytes != null) {
-            await remote.uploadAttachment(name, bytes);
-            uploaded++;
-          }
-        } else if (!localNames.contains(name) && remoteNames.contains(name)) {
-          final bytes = await remote.downloadAttachment(name);
-          if (bytes != null) {
-            await store.writeLocal(name, bytes);
-            downloaded++;
-          }
-        }
-      }
-    }
-
-    // Uma imagem inserida durante este ciclo ainda não está em [snapshot].
-    await store.pruneUnused(
-      keepAll,
-      modifiedBefore: clock().subtract(pruneGrace),
-    );
-    return (uploaded: uploaded, downloaded: downloaded);
-  }
-
-  Future<bool> _hasPendingAttachmentWork() async {
-    final store = attachments;
-    if (store == null || attachmentTransport == null) return false;
-    final local = await repo.readLocal(now: clock());
-    final needed = referencedAttachments(local);
-    if (needed.isEmpty) return false;
-    final localNames = await store.listLocalNames();
-    return needed.any((name) => !localNames.contains(name));
-  }
-
   Future<SyncRun> run() async {
     final known = await loadVersion();
-    if (known != null &&
-        known.isNotEmpty &&
-        !await repo.hasDirty() &&
-        !await _hasPendingAttachmentWork()) {
+    if (known != null && known.isNotEmpty && !await repo.hasDirty()) {
       if (await transport.version() == known) {
         return const SyncRun(skipped: true);
       }
@@ -179,17 +94,12 @@ class SyncEngine {
       }
       // Só o que não mudou depois de lido sai de "pendente".
       await repo.markClean(toSend);
-      // A versão só é gravada depois dos anexos: se uma imagem falhar, o
-      // próximo ciclo não é pulado e tenta de novo.
-      final media = await _syncAttachments(toSend);
       await saveVersion(version!);
       return SyncRun(
         skipped: false,
         counts: counts,
         pushed: changed,
         warnings: warnings,
-        attachmentsUploaded: media.uploaded,
-        attachmentsDownloaded: media.downloaded,
       );
     }
     throw const VersionConflict();
@@ -216,7 +126,6 @@ class SyncEngine {
       ),
       expectedVersion: remote.version,
     );
-    await _syncAttachments(upgraded);
     await saveVersion(version);
   }
 

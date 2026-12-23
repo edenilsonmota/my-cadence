@@ -20,7 +20,7 @@ import 'daily_goals_strip.dart';
 import 'stats_logic.dart';
 import 'stats_providers.dart';
 
-/// Métricas: foco, revisões e rotinas.
+/// Métricas: foco e rotinas.
 class StatsPage extends ConsumerWidget {
   const StatsPage({super.key});
 
@@ -40,7 +40,6 @@ class StatsPage extends ConsumerWidget {
           _FocusSection(),
           _FocusBySection(),
           _EstimateSection(),
-          _ReviewSection(),
           _RoutineSection(),
         ],
       ),
@@ -118,7 +117,6 @@ class _Bars extends StatelessWidget {
     required this.labels,
     required this.tooltip,
     this.labelEvery = 1,
-    this.integers = false,
     this.semanticLabel,
   });
 
@@ -131,8 +129,6 @@ class _Bars extends StatelessWidget {
   /// Mostra um rótulo a cada N barras (os demais ficam vazios).
   final int labelEvery;
 
-  /// Contagens: o eixo só mostra números inteiros.
-  final bool integers;
   final String? semanticLabel;
 
   @override
@@ -167,10 +163,7 @@ class _Bars extends StatelessWidget {
                     space: 4,
                     // O topo (máximo com folga) fica sem rótulo.
                     child: Text(
-                      value == meta.max ||
-                              (integers && value != value.roundToDouble())
-                          ? ''
-                          : _axisLabel(value),
+                      value == meta.max ? '' : _axisLabel(value),
                       style: small,
                     ),
                   ),
@@ -490,110 +483,6 @@ class _EstimateSection extends ConsumerWidget {
               ),
               fraction: (r.done.inSeconds / r.estimated.inSeconds).clamp(0, 1),
             ),
-      ],
-    );
-  }
-}
-
-// ─── Revisões ────────────────────────────────────────────────────────────────
-
-class _ReviewSection extends ConsumerWidget {
-  const _ReviewSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final lang = context.lang;
-    final weekdays = weekdaysShortFor(lang);
-    final logs = ref.watch(statsReviewLogsProvider).value ?? const [];
-    final cards = ref.watch(statsCardsProvider).value ?? const [];
-    final today = ref.watch(todayProvider);
-
-    final days = lastBuckets(Bucket.dia, today, 14);
-    final perDay = reviewsPerDay(logs, days);
-    final last30 = [
-      for (final l in logs)
-        if (!l.reviewedAt.isBefore(addDays(today, -29))) l,
-    ];
-    final rate = accuracy(last30);
-    final streak = studyStreak(logs, today);
-    final forecast = dueForecast(cards, today, 7);
-    final todayCount = perDay.last;
-    final vsYesterday = countDelta(todayCount, perDay[perDay.length - 2]);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SectionTitle(l10n.statsReviews),
-        Row(
-          children: [
-            _Stat(
-              value: '$todayCount',
-              label: l10n.navToday,
-              delta: (
-                text: vsYesterday.up == null
-                    ? l10n.statsSameAs(l10n.statsYesterday)
-                    : l10n.statsVs(vsYesterday.text, l10n.statsYesterday),
-                up: vsYesterday.up,
-              ),
-            ),
-            _Stat(
-              value: rate == null ? '–' : '${(rate * 100).round()}%',
-              label: l10n.statsAccuracy30Days,
-            ),
-            _Stat(
-              value: '$streak',
-              label: streak == 1 ? l10n.statsStreakDay : l10n.statsStreakDays,
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(
-          l10n.statsReviewsPerDay,
-          style: Theme.of(context).textTheme.labelLarge,
-        ),
-        const SizedBox(height: 8),
-        if (perDay.every((c) => c == 0))
-          _Empty(
-            l10n.statsNoReviews14Days,
-            action: l10n.reviewNow,
-            onAction: () =>
-                openNavTab(context, ref.read(navTabsProvider), NavTab.review),
-          )
-        else
-          _Bars(
-            values: [for (final c in perDay) c.toDouble()],
-            labels: [for (final d in days) '${d.day}'],
-            labelEvery: 3,
-            integers: true,
-            tooltip: (i) =>
-                '${formatDate(days[i], today, lang: lang)}\n${perDay[i]} '
-                '${perDay[i] == 1 ? l10n.statsUnitReview : l10n.statsUnitReviews}',
-            semanticLabel: l10n.statsReviewsChartSemantics,
-          ),
-        const SizedBox(height: 16),
-        Text(
-          l10n.statsDueNext7Days,
-          style: Theme.of(context).textTheme.labelLarge,
-        ),
-        const SizedBox(height: 8),
-        if (forecast.every((c) => c == 0))
-          _Empty(l10n.statsNoDueThisWeek)
-        else
-          _Bars(
-            integers: true,
-            values: [for (final c in forecast) c.toDouble()],
-            labels: [
-              for (var i = 0; i < 7; i++)
-                i == 0
-                    ? l10n.statsTodayLower
-                    : weekdays[addDays(today, i).weekday - 1],
-            ],
-            tooltip: (i) =>
-                '${i == 0 ? l10n.statsTodayWithOverdue : formatDate(addDays(today, i), today, lang: lang)}'
-                '\n${forecast[i]} ${forecast[i] == 1 ? l10n.unitCard : l10n.unitCards}',
-            semanticLabel: l10n.statsDueChartSemantics,
-          ),
       ],
     );
   }

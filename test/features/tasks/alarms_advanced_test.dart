@@ -204,11 +204,11 @@ void main() {
         final scheduler = FakeScheduler();
         await scheduler.schedule(
           AlarmSpec(
-            id: dailyReviewNotificationId,
+            id: notificationIdFor('daily:review'),
             time: now.add(const Duration(hours: 2)),
             title: '5 cards para revisar',
             body: '',
-            payload: dailyReviewPayload,
+            payload: 'daily:review',
             kind: AlarmKind.dailyDigest,
           ),
         );
@@ -224,37 +224,25 @@ void main() {
         );
         final sync = AlarmSync(scheduler, clock: () => now);
         await sync.update(const []);
-        expect(
-          scheduler.pending.keys,
-          unorderedEquals([
-            dailyReviewNotificationId,
-            dailySummaryNotificationId,
-          ]),
-        );
+        // O aviso de flashcards de versões antigas sai; o resumo fica.
+        expect(scheduler.pending.keys, [dailySummaryNotificationId]);
       },
     );
   });
 
   group('Deep links dos avisos diários', () {
-    test('dailyReviewPayload e dailySummaryPayload respeitam a barra', () {
+    test('dailySummaryPayload respeita a barra', () {
       expect(
         NotificationNavigator.routeFor(
-          dailyReviewPayload,
-          navTabs: const [NavTab.today, NavTab.tasks, NavTab.review],
-        ),
-        NavTab.review.tabRoute,
-      );
-      expect(
-        NotificationNavigator.routeFor(
-          dailyReviewPayload,
+          dailySummaryPayload,
           navTabs: const [NavTab.today, NavTab.tasks, NavTab.agenda],
         ),
-        NavTab.review.overlayRoute,
+        NavTab.today.tabRoute,
       );
       expect(
         NotificationNavigator.routeFor(
           dailySummaryPayload,
-          navTabs: const [NavTab.tasks, NavTab.agenda, NavTab.review],
+          navTabs: const [NavTab.tasks, NavTab.agenda, NavTab.stats],
         ),
         NavTab.today.overlayRoute,
       );

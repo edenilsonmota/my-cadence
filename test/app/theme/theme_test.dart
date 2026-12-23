@@ -23,8 +23,6 @@ void main() {
         );
       }
       final type = theme.extension<AppTypography>()!;
-      expect(type.reading.fontFamily, AppFonts.reading);
-      expect(type.code.fontFamily, AppFonts.code);
       expect(type.metric.fontFeatures, isNotEmpty); // algarismos tabulares
     });
   }

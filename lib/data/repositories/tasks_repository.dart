@@ -30,7 +30,7 @@ class TasksRepository {
   Stream<List<Task>> watchTasksDueBetween(DateTime from, DateTime to) =>
       _tasks.watchTasksDueBetween(from, to);
 
-  /// Ids da tarefa e de todas as subtarefas (para somar pomodoros, cards etc.).
+  /// Ids da tarefa e de todas as subtarefas (para somar os pomodoros).
   Stream<List<Task>> watchTasksInRange(DateTime from, DateTime to) =>
       _tasks.watchTasksInRange(from, to);
   Stream<List<TaskCompletion>> watchCompletionsBetween(

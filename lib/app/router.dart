@@ -4,13 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/dates.dart';
-import '../features/books/book_page.dart';
-import '../features/books/books_page.dart';
-import '../features/books/page_editor_page.dart';
 import '../features/calendar/agenda_page.dart';
-import '../features/cards/cards_list_page.dart';
-import '../features/cards/review_page.dart';
-import '../features/cards/review_session_page.dart';
 import '../features/dev/components_page.dart';
 import '../features/pomodoro/pomodoro_page.dart';
 import '../features/search/search_page.dart';
@@ -38,8 +32,6 @@ abstract final class Routes {
   static const today = '/hoje';
   static const tasks = '/tarefas';
   static const agenda = '/agenda';
-  static const review = '/revisar';
-  static const books = '/books';
   static const stats = '/metricas';
   static const settings = '/ajustes';
   static const navBarSettings = '/ajustes/barra';
@@ -58,31 +50,8 @@ abstract final class Routes {
   static String editTask(String id) => '/tarefa/$id/editar';
   static String taskHistory(String id) => '/tarefa/$id/historico';
 
-  /// Telas de revisão, cards, pomodoro e books.
-  static String reviewTask(String taskId) => reviewSession(taskId: taskId);
-  static String reviewSession({
-    String? deckId,
-    String? taskId,
-    bool practice = false,
-    bool reversed = false,
-  }) => Uri(
-    path: '/revisao',
-    queryParameters: {
-      'deck': ?deckId,
-      'tarefa': ?taskId,
-      if (practice) 'pratica': '1',
-      if (reversed) 'invertido': '1',
-    },
-  ).toString();
-
-  /// Lista de cards (todos, ou de um deck).
-  static String cards({String? deckId}) =>
-      Uri(path: '/cards', queryParameters: {'deck': ?deckId}).toString();
   static String pomodoro({String? taskId}) =>
       Uri(path: '/pomodoro', queryParameters: {'tarefa': ?taskId}).toString();
-  static String page(String id, {bool edit = false}) =>
-      edit ? '/pagina/$id?editar=1' : '/pagina/$id';
-  static String book(String id) => '/book/$id';
 
   /// Formulário de nova tarefa, opcionalmente como subtarefa, com prazo hoje,
   /// com prazo num dia ([date], dia inteiro) ou começando num horário ([at]).
@@ -118,8 +87,6 @@ Widget _pageForTab(NavTab tab) => switch (tab) {
   NavTab.today => const TodayPage(),
   NavTab.tasks => const TasksPage(),
   NavTab.agenda => const AgendaPage(),
-  NavTab.review => const ReviewPage(),
-  NavTab.books => const BooksPage(),
   NavTab.pomodoro => const PomodoroPage(),
   NavTab.stats => const StatsPage(),
 };
@@ -200,40 +167,10 @@ GoRouter buildRouter({String initialLocation = Routes.today}) {
         },
       ),
       GoRoute(
-        path: '/revisao',
-        parentNavigatorKey: rootKey,
-        builder: (_, state) => ReviewSessionPage(
-          deckId: state.uri.queryParameters['deck'],
-          taskId: state.uri.queryParameters['tarefa'],
-          practice: state.uri.queryParameters['pratica'] == '1',
-          reversed: state.uri.queryParameters['invertido'] == '1',
-        ),
-      ),
-      GoRoute(
-        path: '/cards',
-        parentNavigatorKey: rootKey,
-        builder: (_, state) =>
-            CardsListPage(deckId: state.uri.queryParameters['deck']),
-      ),
-      GoRoute(
         path: '/pomodoro',
         parentNavigatorKey: rootKey,
         builder: (_, state) =>
             PomodoroPage(taskId: state.uri.queryParameters['tarefa']),
-      ),
-      GoRoute(
-        path: '/pagina/:id',
-        parentNavigatorKey: rootKey,
-        builder: (_, state) => PageEditorPage(
-          pageId: state.pathParameters['id']!,
-          startEditing: state.uri.queryParameters['editar'] == '1',
-        ),
-      ),
-      GoRoute(
-        path: '/book/:id',
-        parentNavigatorKey: rootKey,
-        builder: (_, state) =>
-            BookPage(notebookId: state.pathParameters['id']!),
       ),
       // Tarefas abrem em tela cheia, por cima das abas. `nova` vem antes de
       // `:id` para não ser lida como id.

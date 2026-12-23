@@ -1,4 +1,4 @@
-/// Cálculo puro dos avisos diários opcionais (revisão de cards e resumo do dia).
+/// Cálculo do aviso diário opcional (resumo do dia).
 /// Puro, sem Flutter.
 library;
 
@@ -6,14 +6,11 @@ import '../../core/dates.dart';
 import '../../core/notification_id.dart';
 import '../../core/notifications.dart';
 import '../../data/db/database.dart';
-import '../cards/review_queue.dart';
 
 /// Preferências dos avisos diários (prefixo `reminders.` → sincroniza entre
 /// aparelhos).
 class DailyReminderSettings {
   const DailyReminderSettings({
-    this.reviewEnabled = false,
-    this.reviewHour = 19,
     this.summaryEnabled = false,
     this.summaryHour = 8,
   });
@@ -21,35 +18,26 @@ class DailyReminderSettings {
   factory DailyReminderSettings.fromMap(Map<String, String> map) {
     const d = DailyReminderSettings();
     return DailyReminderSettings(
-      reviewEnabled: map[keyReviewEnabled] == 'true',
-      reviewHour: _parseHour(map[keyReviewHour], d.reviewHour),
       summaryEnabled: map[keySummaryEnabled] == 'true',
       summaryHour: _parseHour(map[keySummaryHour], d.summaryHour),
     );
   }
 
   static const prefix = 'reminders.';
-  static const keyReviewEnabled = 'reminders.dailyReviewEnabled';
-  static const keyReviewHour = 'reminders.dailyReviewHour';
   static const keySummaryEnabled = 'reminders.dailySummaryEnabled';
   static const keySummaryHour = 'reminders.dailySummaryHour';
 
-  final bool reviewEnabled;
-  final int reviewHour;
   final bool summaryEnabled;
   final int summaryHour;
 
   @override
   bool operator ==(Object other) =>
       other is DailyReminderSettings &&
-      other.reviewEnabled == reviewEnabled &&
-      other.reviewHour == reviewHour &&
       other.summaryEnabled == summaryEnabled &&
       other.summaryHour == summaryHour;
 
   @override
-  int get hashCode =>
-      Object.hash(reviewEnabled, reviewHour, summaryEnabled, summaryHour);
+  int get hashCode => Object.hash(summaryEnabled, summaryHour);
 }
 
 int _parseHour(String? raw, int fallback) {
@@ -62,48 +50,6 @@ int _parseHour(String? raw, int fallback) {
 DateTime nextDailyTime(DateTime now, int hour) {
   final todayAt = DateTime(now.year, now.month, now.day, hour);
   return todayAt.isAfter(now) ? todayAt : addDays(todayAt, 1);
-}
-
-/// Aviso diário "N cards para revisar", ou `null` se desligado ou se não há
-/// cards vencidos no próximo horário de disparo (não avisa com zero).
-AlarmSpec? dailyReviewAlarm({
-  required DailyReminderSettings settings,
-  required List<Flashcard> cards,
-  required CardSettings cardSettings,
-  required int newStudiedToday,
-  required DateTime now,
-  String lang = 'pt',
-}) {
-  if (!settings.reviewEnabled) return null;
-  final target = nextDailyTime(now, settings.reviewHour);
-  final studiedForTarget = isSameDay(target, now) ? newStudiedToday : 0;
-  final due = buildQueue(
-    cards,
-    target,
-    newPerDay: cardSettings.newPerDay,
-    newStudiedToday: studiedForTarget,
-  ).length;
-  if (due == 0) return null;
-
-  final title = switch (lang) {
-    'en' => due == 1 ? '1 card to review' : '$due cards to review',
-    'es' => due == 1 ? '1 tarjeta para repasar' : '$due tarjetas para repasar',
-    _ => due == 1 ? '1 card para revisar' : '$due cards para revisar',
-  };
-  final body = switch (lang) {
-    'en' => 'Tap to start your review session.',
-    'es' => 'Toca para empezar tu sesión de repaso.',
-    _ => 'Toque para abrir a revisão.',
-  };
-
-  return AlarmSpec(
-    id: dailyReviewNotificationId,
-    time: target,
-    title: title,
-    body: body,
-    payload: dailyReviewPayload,
-    kind: AlarmKind.dailyDigest,
-  );
 }
 
 /// Resumo diário de tarefas (hoje e atrasadas), ou `null` se desligado ou se
@@ -171,13 +117,9 @@ class DailyReminderSync {
   final DateTime Function() _clock;
 
   DailyReminderSettings _settings = const DailyReminderSettings();
-  CardSettings _cardSettings = const CardSettings();
   List<Task> _tasks = const [];
-  List<Flashcard> _cards = const [];
-  int _newStudiedToday = 0;
   String _lang = 'pt';
 
-  AlarmSpec? _scheduledReview;
   AlarmSpec? _scheduledSummary;
   bool _initialized = false;
   Future<void> _queue = Future.value();
@@ -186,31 +128,17 @@ class DailyReminderSync {
 
   Future<void> update({
     DailyReminderSettings? settings,
-    CardSettings? cardSettings,
     List<Task>? tasks,
-    List<Flashcard>? cards,
-    int? newStudiedToday,
     String? lang,
   }) {
     if (lang != null) _lang = lang;
     if (settings != null) _settings = settings;
-    if (cardSettings != null) _cardSettings = cardSettings;
     if (tasks != null) _tasks = tasks;
-    if (cards != null) _cards = cards;
-    if (newStudiedToday != null) _newStudiedToday = newStudiedToday;
     return _queue = _queue.then((_) => _apply()).catchError((Object _) {});
   }
 
   Future<void> _apply() async {
     final now = _clock();
-    final review = dailyReviewAlarm(
-      settings: _settings,
-      cards: _cards,
-      cardSettings: _cardSettings,
-      newStudiedToday: _newStudiedToday,
-      now: now,
-      lang: _lang,
-    );
     final summary = dailySummaryAlarm(
       settings: _settings,
       tasks: _tasks,
@@ -218,17 +146,14 @@ class DailyReminderSync {
       lang: _lang,
     );
 
-    Future<void> syncOne(int id, AlarmSpec? desired, AlarmSpec? current) async {
-      if (desired == null) {
-        if (!_initialized || current != null) await _scheduler.cancel(id);
-      } else if (!_initialized || current != desired) {
-        await _scheduler.schedule(desired);
+    final id = dailySummaryNotificationId;
+    if (summary == null) {
+      if (!_initialized || _scheduledSummary != null) {
+        await _scheduler.cancel(id);
       }
+    } else if (!_initialized || _scheduledSummary != summary) {
+      await _scheduler.schedule(summary);
     }
-
-    await syncOne(dailyReviewNotificationId, review, _scheduledReview);
-    await syncOne(dailySummaryNotificationId, summary, _scheduledSummary);
-    _scheduledReview = review;
     _scheduledSummary = summary;
     _initialized = true;
   }

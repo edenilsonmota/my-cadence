@@ -124,11 +124,7 @@ Future<void> main() async {
 
 /// Licenças OFL das fontes empacotadas (aparecem em "Licenças" do app).
 void _registerFontLicenses() {
-  for (final (family, folder) in [
-    ('Inter', 'inter'),
-    ('Literata', 'literata'),
-    ('JetBrains Mono', 'jetbrains_mono'),
-  ]) {
+  for (final (family, folder) in [('Inter', 'inter')]) {
     LicenseRegistry.addLicense(() async* {
       final text = await rootBundle.loadString('assets/fonts/$folder/OFL.txt');
       yield LicenseEntryWithLineBreaks([family], text);

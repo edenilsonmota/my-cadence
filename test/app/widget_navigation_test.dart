@@ -15,7 +15,7 @@ void main() {
 
       final inDrawer = WidgetNavigator.resolve(
         'cadence://today',
-        navTabs: const [NavTab.tasks, NavTab.agenda, NavTab.books],
+        navTabs: const [NavTab.tasks, NavTab.agenda, NavTab.stats],
       )!;
       expect(inDrawer.route, NavTab.today.overlayRoute);
       expect(inDrawer.replace, isFalse);

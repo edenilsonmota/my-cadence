@@ -1,4 +1,3 @@
-import 'package:appflowy_editor/appflowy_editor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,7 +69,6 @@ class _CadenceAppState extends ConsumerState<CadenceApp> {
       localizationsDelegates: const [
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
-        AppFlowyEditorLocalizations.delegate,
       ],
       routerConfig: ref.watch(routerProvider),
     );

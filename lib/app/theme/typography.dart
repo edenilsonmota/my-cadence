@@ -4,12 +4,6 @@ import 'package:flutter/material.dart';
 abstract final class AppFonts {
   /// Interface.
   static const ui = 'Inter';
-
-  /// Leitura dos books e verso dos flashcards.
-  static const reading = 'Literata';
-
-  /// Código.
-  static const code = 'JetBrains Mono';
 }
 
 /// Poucos tamanhos; a hierarquia vem do peso. Títulos fortes, apoio discreto.
@@ -128,22 +122,6 @@ class AppTypography extends ThemeExtension<AppTypography> {
     fontWeight: FontWeight.w500,
     height: 1.2,
     color: muted,
-  );
-
-  /// Corpo de leitura (books, verso dos cards).
-  TextStyle get reading => TextStyle(
-    fontFamily: AppFonts.reading,
-    fontSize: 17,
-    height: 1.6,
-    color: color,
-  );
-
-  /// Código.
-  TextStyle get code => TextStyle(
-    fontFamily: AppFonts.code,
-    fontSize: 14,
-    height: 1.5,
-    color: color,
   );
 
   /// Número grande de indicador (métricas).

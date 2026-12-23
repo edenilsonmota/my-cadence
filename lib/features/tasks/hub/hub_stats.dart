@@ -57,21 +57,3 @@ String formatDuration(Duration d) {
   if (hours == 0) return '$minutes min';
   return '$hours h ${minutes.toString().padLeft(2, '0')} min';
 }
-
-class CardCounts {
-  const CardCounts({required this.total, required this.due});
-
-  final int total;
-
-  /// Não suspensos com vencimento até agora.
-  final int due;
-}
-
-CardCounts countCards(Iterable<Flashcard> cards, DateTime now) {
-  var total = 0, due = 0;
-  for (final card in cards) {
-    total++;
-    if (!card.suspended && !card.due.isAfter(now)) due++;
-  }
-  return CardCounts(total: total, due: due);
-}

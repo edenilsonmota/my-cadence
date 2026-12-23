@@ -16,15 +16,15 @@ void _snack(ScaffoldMessengerState messenger, String text) => messenger
   ..hideCurrentSnackBar()
   ..showSnackBar(SnackBar(content: Text(text)));
 
-/// Exporta todos os dados num JSON (ou `.zip` com imagens, quando houver).
+/// Exporta todos os dados num JSON (o "Salvar como" do sistema).
 Future<void> exportJsonFlow(BuildContext context, WidgetRef ref) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final file = await ref.read(manualBackupProvider).export();
-  final bytes = file.attachments.isEmpty
-      ? BackupFile.encode(file.snapshot)
-      : BackupFile.encodeArchive(file.snapshot, file.attachments);
-  final saved = await ref.read(fileSaverProvider)(file.name, bytes);
+  final saved = await ref.read(fileSaverProvider)(
+    file.name,
+    BackupFile.encode(file.snapshot),
+  );
   if (saved) _snack(messenger, l10n.backupExported);
 }
 
@@ -171,16 +171,8 @@ class _ImportPreviewSheetState extends State<_ImportPreviewSheet> {
                   label: Text(context.l10n.countTasks(p.tasks)),
                 ),
                 Chip(
-                  avatar: const Icon(AppIcons.flashcard),
-                  label: Text(context.l10n.countCards(p.cards)),
-                ),
-                Chip(
-                  avatar: const Icon(AppIcons.book),
-                  label: Text(context.l10n.countBooks(p.books)),
-                ),
-                Chip(
-                  avatar: const Icon(AppIcons.page),
-                  label: Text(context.l10n.countPages(p.pages)),
+                  avatar: const Icon(AppIcons.tag),
+                  label: Text(context.l10n.countTags(p.tags)),
                 ),
               ],
             ),

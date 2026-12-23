@@ -6,7 +6,7 @@ import 'snapshot.dart';
 
 /// Esquema do banco nesta versão do app (igual a `AppDatabase.schemaVersion`;
 /// um teste garante que andam juntos).
-const currentSchemaVersion = 11;
+const currentSchemaVersion = 12;
 
 typedef SnapshotUpgrader = Map<String, List<SyncRow>> Function(
   Map<String, List<SyncRow>> tables,
@@ -24,6 +24,24 @@ final Map<int, SnapshotUpgrader> upgraders = {
   8: _v8ToV9,
   9: _v9ToV10,
   10: _v10ToV11,
+  11: _v11ToV12,
+};
+
+/// v11 → v12: books, decks e flashcards saíram do app (só tarefas).
+Map<String, List<SyncRow>> _v11ToV12(Map<String, List<SyncRow>> tables) => {
+  for (final MapEntry(:key, :value) in tables.entries)
+    if (!_removedInV12.contains(key)) key: value,
+};
+
+const _removedInV12 = {
+  'review_logs',
+  'flashcards',
+  'task_page_links',
+  'task_notebook_links',
+  'task_deck_links',
+  'note_pages',
+  'notebooks',
+  'decks',
 };
 
 /// v10 → v11: todo book ganha conteúdo próprio (`content`) estilo Notion e

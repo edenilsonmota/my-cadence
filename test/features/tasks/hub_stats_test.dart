@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/db/enums.dart';
 import 'package:my_cadence/features/tasks/hub/hub_stats.dart';
-import 'package:my_cadence/features/tasks/hub/hub_tools.dart';
 
 import 'fixtures.dart';
 
@@ -30,19 +29,6 @@ PomodoroSession session(
   completed: completed,
   manual: false,
 );
-
-Flashcard card(String id, {required DateTime due, bool suspended = false}) =>
-    Flashcard(
-      id: id,
-      createdAt: now,
-      updatedAt: now,
-      dirty: true,
-      front: 'f',
-      back: 'v',
-      state: CardState.review,
-      due: due,
-      suspended: suspended,
-    );
 
 void main() {
   test('subtreeIds pega todos os níveis e só a árvore pedida', () {
@@ -105,29 +91,5 @@ void main() {
       expect(formatDuration(const Duration(minutes: 25)), '25 min');
       expect(formatDuration(const Duration(minutes: 65)), '1 h 05 min');
     });
-  });
-
-  test('countCards: vencidos até agora e não suspensos', () {
-    final counts = countCards([
-      card('a', due: now.subtract(const Duration(days: 1))),
-      card('b', due: now),
-      card('c', due: now.add(const Duration(minutes: 1))),
-      card('d', due: now.subtract(const Duration(days: 1)), suspended: true),
-    ], now);
-    expect(counts.total, 4);
-    expect(counts.due, 2);
-  });
-
-  test('ferramentas aparecem só com conteúdo (sem tipo de tarefa)', () {
-    expect(visibleTools(hasCards: true, hasPomodoro: false, hasPages: false), (
-      cards: true,
-      pomodoro: false,
-      pages: false,
-    ));
-    expect(visibleTools(hasCards: false, hasPomodoro: false, hasPages: false), (
-      cards: false,
-      pomodoro: false,
-      pages: false,
-    ));
   });
 }

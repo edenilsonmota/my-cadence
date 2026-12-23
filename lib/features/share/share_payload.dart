@@ -21,7 +21,7 @@ class SharedTextPayload {
   }
 }
 
-/// Sugestão inicial de título e corpo/notas para preencher tarefa, card ou nota.
+/// Sugestão inicial de título e corpo/notas para preencher a tarefa.
 class ParsedSharedText {
   const ParsedSharedText({required this.title, required this.body});
 

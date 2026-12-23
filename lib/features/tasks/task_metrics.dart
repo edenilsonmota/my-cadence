@@ -9,15 +9,11 @@ class TaskMetrics {
   const TaskMetrics({
     this.subtasksDone = 0,
     this.subtasks = 0,
-    this.dueCards = 0,
     this.focus = Duration.zero,
   });
 
   final int subtasksDone;
   final int subtasks;
-
-  /// Cards da tarefa vencidos agora (não suspensos).
-  final int dueCards;
 
   /// Tempo de foco nas sessões da tarefa.
   final Duration focus;
@@ -26,7 +22,6 @@ class TaskMetrics {
 /// Métricas por id de tarefa (só as que têm algo a mostrar).
 Map<String, TaskMetrics> computeTaskMetrics({
   required Iterable<Task> tasks,
-  required Iterable<Flashcard> cards,
   required Iterable<PomodoroSession> sessions,
   required DateTime now,
 }) {
@@ -39,12 +34,6 @@ Map<String, TaskMetrics> computeTaskMetrics({
       subDone[parent] = (subDone[parent] ?? 0) + 1;
     }
   }
-  final due = <String, int>{};
-  for (final c in cards) {
-    final task = c.taskId;
-    if (task == null || c.suspended || c.due.isAfter(now)) continue;
-    due[task] = (due[task] ?? 0) + 1;
-  }
   final focus = <String, Duration>{};
   for (final s in sessions) {
     final task = s.taskId;
@@ -52,11 +41,10 @@ Map<String, TaskMetrics> computeTaskMetrics({
     focus[task] = (focus[task] ?? Duration.zero) + elapsed(s, now);
   }
   return {
-    for (final id in {...subTotal.keys, ...due.keys, ...focus.keys})
+    for (final id in {...subTotal.keys, ...focus.keys})
       id: TaskMetrics(
         subtasksDone: subDone[id] ?? 0,
         subtasks: subTotal[id] ?? 0,
-        dueCards: due[id] ?? 0,
         focus: focus[id] ?? Duration.zero,
       ),
   };

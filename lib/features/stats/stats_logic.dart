@@ -1,4 +1,4 @@
-/// Agregações das métricas: foco, revisões e rotinas. Puro, sem Flutter.
+/// Agregações das métricas: foco e rotinas. Puro, sem Flutter.
 library;
 
 import '../../core/calendar_layout.dart';
@@ -162,57 +162,6 @@ List<EstimateRow> estimatedVsDone(
   ]..sort((a, b) => b.task.createdAt.compareTo(a.task.createdAt));
 }
 
-// ─── Revisões ────────────────────────────────────────────────────────────────
-
-/// Revisões por dia, para cada dia de [days].
-List<int> reviewsPerDay(Iterable<ReviewLog> logs, List<DateTime> days) {
-  final index = {for (final (i, d) in days.indexed) startOfDay(d): i};
-  final counts = List.filled(days.length, 0);
-  for (final log in logs) {
-    final i = index[startOfDay(log.reviewedAt)];
-    if (i != null) counts[i]++;
-  }
-  return counts;
-}
-
-/// Fração de revisões que não foram "Errei" (nota 1), ou `null` sem revisões.
-double? accuracy(Iterable<ReviewLog> logs) {
-  var total = 0, right = 0;
-  for (final log in logs) {
-    total++;
-    if (log.rating > 1) right++;
-  }
-  return total == 0 ? null : right / total;
-}
-
-/// Cards a vencer em cada um dos próximos [days] dias a partir de [today].
-/// Os já vencidos contam no primeiro dia. Ignora suspensos.
-List<int> dueForecast(Iterable<Flashcard> cards, DateTime today, int days) {
-  final counts = List.filled(days, 0);
-  final start = startOfDay(today);
-  for (final card in cards) {
-    if (card.suspended) continue;
-    final offset = startOfDay(card.due).difference(start).inHours / 24;
-    final i = offset < 0 ? 0 : offset.round();
-    if (i < days) counts[i]++;
-  }
-  return counts;
-}
-
-/// Dias seguidos com pelo menos uma revisão, terminando hoje (ou ontem, se
-/// hoje ainda não teve revisão).
-int studyStreak(Iterable<ReviewLog> logs, DateTime today) {
-  final days = {for (final l in logs) startOfDay(l.reviewedAt)};
-  var day = startOfDay(today);
-  if (!days.contains(day)) day = addDays(day, -1);
-  var streak = 0;
-  while (days.contains(day)) {
-    streak++;
-    day = addDays(day, -1);
-  }
-  return streak;
-}
-
 // ─── Rotinas ─────────────────────────────────────────────────────────────────
 
 /// Grade do heatmap: [weeks] semanas (colunas, de segunda a domingo) até a
@@ -294,11 +243,4 @@ DateTime heatmapStart(DateTime today, int weeks) =>
   final h = abs.inHours, m = abs.inMinutes % 60;
   final value = h == 0 ? '$m min' : '$h h ${m.toString().padLeft(2, '0')} min';
   return (text: '${diff.isNegative ? '−' : '+'}$value', up: !diff.isNegative);
-}
-
-/// Variação de contagem: "+3", "−1" ou "igual".
-({String text, bool? up}) countDelta(int current, int previous) {
-  final diff = current - previous;
-  if (diff == 0) return (text: 'igual', up: null);
-  return (text: diff > 0 ? '+$diff' : '−${diff.abs()}', up: diff > 0);
 }

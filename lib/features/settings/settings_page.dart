@@ -10,8 +10,6 @@ import '../../app/theme/theme_providers.dart';
 import '../../data/providers.dart';
 import '../../shared/widgets/number_stepper.dart';
 import '../../shared/widgets/section_header.dart';
-import '../cards/cards_providers.dart';
-import '../cards/review_queue.dart';
 import '../pomodoro/pomodoro_controller.dart';
 import '../pomodoro/pomodoro_logic.dart';
 import '../stats/daily_goals.dart';
@@ -80,7 +78,6 @@ class SettingsPage extends ConsumerWidget {
     final l10n = context.l10n;
     final s =
         ref.watch(pomodoroSettingsProvider).value ?? const PomodoroSettings();
-    final cards = ref.watch(cardSettingsProvider).value ?? const CardSettings();
     final navTabs = ref.watch(navTabsProvider);
     final themeSettings = ref.watch(themeSettingsProvider);
     final locale = ref.watch(appLocaleProvider);
@@ -183,30 +180,6 @@ class SettingsPage extends ConsumerWidget {
             trailing: const Icon(AppIcons.chevronRight),
             onTap: () => context.push(Routes.navBarSettings),
           ),
-          _Header(l10n.settingsFlashcards),
-          ListTile(
-            title: Text(l10n.settingsNewCardsPerDay),
-            trailing: NumberStepper(
-              value: cards.newPerDay,
-              min: 0,
-              max: 500,
-              semanticLabel: l10n.settingsNewCardsPerDay,
-              onChanged: (v) => setInt(CardSettings.keyNewPerDay, v),
-            ),
-          ),
-          ListTile(
-            title: Text(l10n.settingsDesiredRetention),
-            subtitle: Text(
-              l10n.settingsDesiredRetentionHint(cards.retentionPercent),
-            ),
-            trailing: NumberStepper(
-              value: cards.retentionPercent,
-              min: 70,
-              max: 99,
-              semanticLabel: l10n.settingsDesiredRetentionSemantics,
-              onChanged: (v) => setInt(CardSettings.keyRetention, v),
-            ),
-          ),
           _Header(l10n.settingsPomodoro),
           minutes(
             l10n.settingsFocusMinutes,
@@ -308,29 +281,6 @@ class SettingsPage extends ConsumerWidget {
                     setInt(DailyReminderSettings.keySummaryHour, v),
               ),
             ),
-          SwitchListTile(
-            title: Text(l10n.settingsDailyReview),
-            subtitle: Text(
-              daily.reviewEnabled
-                  ? l10n.settingsDailyReviewHint(daily.reviewHour)
-                  : l10n.settingsDailyReviewOffHint,
-            ),
-            value: daily.reviewEnabled,
-            onChanged: (v) =>
-                setDailyToggle(DailyReminderSettings.keyReviewEnabled, v),
-          ),
-          if (daily.reviewEnabled)
-            ListTile(
-              title: Text(l10n.settingsHourLabel),
-              trailing: NumberStepper(
-                value: daily.reviewHour,
-                min: 0,
-                max: 23,
-                semanticLabel: l10n.settingsDailyReviewHourSemantics,
-                onChanged: (v) =>
-                    setInt(DailyReminderSettings.keyReviewHour, v),
-              ),
-            ),
           _Header(l10n.settingsDailyGoals),
           ListTile(
             title: Text(l10n.settingsDailyFocusGoal),
@@ -346,22 +296,6 @@ class SettingsPage extends ConsumerWidget {
               step: 15,
               semanticLabel: l10n.settingsDailyFocusGoal,
               onChanged: (v) => setInt(DailyGoals.keyFocusMinutes, v),
-            ),
-          ),
-          ListTile(
-            title: Text(l10n.settingsDailyReviewGoal),
-            subtitle: Text(
-              goals.hasReviews
-                  ? l10n.settingsDailyReviewGoalValue(goals.reviews)
-                  : l10n.settingsDailyGoalOff,
-            ),
-            trailing: NumberStepper(
-              value: goals.reviews,
-              min: 0,
-              max: DailyGoals.maxReviews,
-              step: 5,
-              semanticLabel: l10n.settingsDailyReviewGoal,
-              onChanged: (v) => setInt(DailyGoals.keyReviews, v),
             ),
           ),
           _Header(l10n.settingsBackup),

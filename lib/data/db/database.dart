@@ -4,8 +4,6 @@ import 'package:drift_flutter/drift_flutter.dart';
 // Usado pelo código gerado (clientDefault do id em SyncColumns).
 import '../../core/ids.dart';
 
-import 'daos/books_dao.dart';
-import 'daos/cards_dao.dart';
 import 'daos/pomodoro_dao.dart';
 import 'daos/settings_dao.dart';
 import 'daos/tags_dao.dart';
@@ -14,8 +12,6 @@ import 'daos/templates_dao.dart';
 import 'database.steps.dart';
 import 'enums.dart';
 import 'legacy_kind.dart';
-import 'tables/books.dart';
-import 'tables/cards.dart';
 import 'tables/pomodoro.dart';
 import 'tables/settings.dart';
 import 'tables/tasks.dart';
@@ -30,25 +26,9 @@ part 'database.g.dart';
     Tags,
     TaskTags,
     PomodoroSessions,
-    Decks,
-    Flashcards,
-    ReviewLogs,
-    Notebooks,
-    NotePages,
-    TaskPageLinks,
-    TaskNotebookLinks,
-    TaskDeckLinks,
     AppSettings,
   ],
-  daos: [
-    TasksDao,
-    TagsDao,
-    PomodoroDao,
-    CardsDao,
-    BooksDao,
-    SettingsDao,
-    TemplatesDao,
-  ],
+  daos: [TasksDao, TagsDao, PomodoroDao, SettingsDao, TemplatesDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
@@ -68,7 +48,7 @@ class AppDatabase extends _$AppDatabase {
   // Ao mudar o esquema: incrementar a versão, rodar
   // `dart run drift_dev make-migrations` e escrever o passo em `onUpgrade`.
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -172,6 +152,22 @@ class AppDatabase extends _$AppDatabase {
         await customStatement(
           'UPDATE notebooks SET is_folder = 0 WHERE is_folder = 1',
         );
+      },
+      // v12: o app virou só gerenciador de tarefas; books, decks, flashcards
+      // e os vínculos deles saem do banco (filhas antes das mães).
+      from11To12: (m, schema) async {
+        for (final table in const [
+          'review_logs',
+          'flashcards',
+          'task_page_links',
+          'task_notebook_links',
+          'task_deck_links',
+          'note_pages',
+          'notebooks',
+          'decks',
+        ]) {
+          await m.deleteTable(table);
+        }
       },
     ),
     beforeOpen: (details) async {

@@ -22,7 +22,6 @@ void main() {
     final data = TaskTemplateData.fromTask(
       task,
       tagIds: ['t1'],
-      deckIds: ['d1'],
       subtasks: ['Resumo', 'Exercícios'],
     );
     final back = TaskTemplateData.decode(data.encode());
@@ -36,7 +35,6 @@ void main() {
       ('0,1440', ReminderMode.alarme),
     );
     expect(back.tagIds, ['t1']);
-    expect(back.deckIds, ['d1']);
     expect(back.subtasks, ['Resumo', 'Exercícios']);
     expect(data.encode().contains('dueAt'), isFalse);
   });

@@ -3,7 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 
 typedef _I = LucideIcons300;
 
-/// Ícone escolhível para tarefas e books. A chave (kebab-case, igual ao nome
+/// Ícone escolhível para tarefas. A chave (kebab-case, igual ao nome
 /// no Lucide) é o que vai para o banco, nunca o codePoint.
 @immutable
 class CatalogIcon {

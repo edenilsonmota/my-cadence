@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_cadence/app/nav_tabs.dart';
 import 'package:my_cadence/app/theme/app_theme.dart';
 import 'package:my_cadence/data/db/enums.dart';
-import 'package:my_cadence/data/repositories/cards_repository.dart';
 import 'package:my_cadence/data/repositories/pomodoro_repository.dart';
 import 'package:my_cadence/data/repositories/settings_repository.dart';
 
@@ -37,78 +36,22 @@ void main() {
       await openNavBarSettings(tester);
 
       expect(appBarTitle('Barra de navegação'), findsOneWidget);
-      expect(find.text('PRÉVIA · 5 de 6 abas'), findsOneWidget);
+      expect(find.text('PRÉVIA · 5 de 5 abas'), findsOneWidget);
 
-      // No padrão (5 de 6): "Restaurar padrão" começa desabilitado, e ainda
-      // cabe ligar a 6ª aba (Pomodoro).
-      await tester.dragUntilVisible(
-        find.text('Restaurar padrão'),
-        find.byType(ListView).first,
-        const Offset(0, -200),
-      );
-      await settle(tester);
-      expect(
-        tester
-            .widget<TextButton>(
-              find.widgetWithText(TextButton, 'Restaurar padrão'),
-            )
-            .onPressed,
-        isNull,
-      );
-
-      // Liga a 6ª aba (Pomodoro): atinge o máximo (6) e trava a 7ª (Métricas).
-      await tester.tap(switchOf('Pomodoro'));
-      await settle(tester);
-      expect(find.text('Máximo de 6 abas atingido'), findsOneWidget);
-      expect(tester.widget<Switch>(switchOf('Métricas')).onChanged, isNull);
-
-      // Volta ao topo e desliga Pomodoro, Books e Agenda (cai para o mínimo: 3).
-      await tester.dragUntilVisible(
-        find.text('PRÉVIA · 6 de 6 abas'),
-        find.byType(ListView).first,
-        const Offset(0, 300),
-      );
-      await settle(tester);
-      await tester.dragUntilVisible(
-        find.widgetWithText(ListTile, 'Pomodoro'),
-        find.byType(ListView).first,
-        const Offset(0, -150),
-      );
-      await settle(tester);
-      await tester.tap(switchOf('Pomodoro'));
-      await settle(tester);
-      await tester.dragUntilVisible(
-        find.text('PRÉVIA · 5 de 6 abas'),
-        find.byType(ListView).first,
-        const Offset(0, 300),
-      );
-      await settle(tester);
-      await tester.tap(switchOf('Books'));
-      await settle(tester);
+      // Desliga Agenda e Hoje: cai para o mínimo (3).
       await tester.tap(switchOf('Agenda'));
       await settle(tester);
-
-      expect(find.text('PRÉVIA · 3 de 6 abas'), findsOneWidget);
+      await tester.tap(switchOf('Hoje'));
+      await settle(tester);
+      expect(find.text('PRÉVIA · 3 de 5 abas'), findsOneWidget);
       expect(find.text('Aba inicial · mínimo de 3 abas'), findsOneWidget);
       expect(find.text('Mínimo de 3 abas na barra'), findsNWidgets(2));
-      expect(tester.widget<Switch>(switchOf('Hoje')).onChanged, isNull);
-
-      // Liga Pomodoro e Métricas.
-      await tester.dragUntilVisible(
-        find.text('Métricas'),
-        find.byType(ListView).first,
-        const Offset(0, -200),
-      );
-      await settle(tester);
-      await tester.tap(switchOf('Pomodoro'));
-      await settle(tester);
-      await tester.tap(switchOf('Métricas'));
-      await settle(tester);
+      expect(tester.widget<Switch>(switchOf('Tarefas')).onChanged, isNull);
 
       final saved = await tester.runAsync(
         () => SettingsRepository(db.settingsDao).getString(navTabsSettingKey),
       );
-      expect(saved, 'today,tasks,review,pomodoro,stats');
+      expect(saved, 'tasks,pomodoro,stats');
 
       // Restaura padrão.
       await tester.dragUntilVisible(
@@ -157,121 +100,69 @@ void main() {
     final saved = await tester.runAsync<String?>(
       () => SettingsRepository(db.settingsDao).getString(navTabsSettingKey),
     );
-    expect(saved, 'tasks,today,agenda,review,books');
+    expect(saved, 'tasks,today,agenda,pomodoro,stats');
   });
 
-  testWidgets(
-    'barra customizada abre na 1ª aba, leva o selo de Revisar e põe o resto no menu',
-    (tester) async {
-      await pumpApp(
-        tester,
-        seed: (db) async {
-          await SettingsRepository(db.settingsDao)
-              .setString(navTabsSettingKey, 'pomodoro,stats,review');
-          final cards = CardsRepository(db.cardsDao);
-          await cards.createCard(
-            front: 'f1',
-            back: 'v1',
-            now: DateTime(2026, 11, 20),
-          );
-          await cards.createCard(
-            front: 'f2',
-            back: 'v2',
-            now: DateTime(2026, 11, 20),
-          );
-        },
-      );
-
-      // Abre diretamente em Pomodoro (1ª da barra), com a barra inferior.
-      expect(appBarTitle('Pomodoro'), findsOneWidget);
-      expect(navBarLabel('Pomodoro'), findsOneWidget);
-      expect(navBarLabel('Métricas'), findsOneWidget);
-      expect(navBarLabel('Revisar'), findsOneWidget);
-      expect(navBarLabel('Hoje'), findsNothing);
-      expect(navBarLabel('Books'), findsNothing);
-
-      // O selo de 2 cards vencidos acompanha Revisar na barra.
-      expect(
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text('2'),
-        ),
-        findsOneWidget,
-      );
-
-      // Troca para a aba Métricas dentro do shell (continua com barra e menu).
-      await tester.tap(navBarLabel('Métricas'));
-      await settle(tester);
-      expect(appBarTitle('Métricas'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
-      expect(find.byTooltip('Abrir menu de navegação'), findsOneWidget);
-
-      // Telas fora da barra aparecem no menu lateral e abrem por cima do shell.
-      await tester.tap(find.byTooltip('Abrir menu de navegação'));
-      await settle(tester);
-      for (final label in ['Hoje', 'Tarefas', 'Agenda', 'Books', 'Ajustes']) {
-        expect(
-          find.descendant(
-            of: find.byType(NavigationDrawer),
-            matching: find.text(label),
-          ),
-          findsOneWidget,
-        );
-      }
-      expect(
-        find.descendant(
-          of: find.byType(NavigationDrawer),
-          matching: find.text('Pomodoro'),
-        ),
-        findsNothing,
-      );
-
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavigationDrawer),
-          matching: find.text('Books'),
-        ),
-      );
-      await settle(tester);
-      expect(appBarTitle('Books'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsNothing);
-
-      await tester.tap(find.byTooltip('Voltar'));
-      await settle(tester);
-      expect(appBarTitle('Métricas'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
-    },
-  );
-
-  testWidgets('selo de Revisar acompanha Revisar no menu lateral', (
+  testWidgets('barra customizada abre na 1ª aba e põe o resto no menu', (
     tester,
   ) async {
     await pumpApp(
       tester,
       seed: (db) async {
         await SettingsRepository(db.settingsDao)
-            .setString(navTabsSettingKey, 'today,tasks,agenda');
-        await CardsRepository(db.cardsDao)
-            .createCard(front: 'f', back: 'v', now: DateTime(2026, 11, 20));
+            .setString(navTabsSettingKey, 'pomodoro,stats,tasks');
       },
     );
 
+    // Abre diretamente em Pomodoro (1ª da barra), com a barra inferior.
+    expect(appBarTitle('Pomodoro'), findsOneWidget);
+    expect(navBarLabel('Pomodoro'), findsOneWidget);
+    expect(navBarLabel('Métricas'), findsOneWidget);
+    expect(navBarLabel('Tarefas'), findsOneWidget);
+    expect(navBarLabel('Hoje'), findsNothing);
+    expect(navBarLabel('Agenda'), findsNothing);
+
+    // Troca para a aba Métricas dentro do shell (continua com barra e menu).
+    await tester.tap(navBarLabel('Métricas'));
+    await settle(tester);
+    expect(appBarTitle('Métricas'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byTooltip('Abrir menu de navegação'), findsOneWidget);
+
+    // Telas fora da barra aparecem no menu lateral e abrem por cima do shell.
     await tester.tap(find.byTooltip('Abrir menu de navegação'));
     await settle(tester);
+    for (final label in ['Hoje', 'Agenda', 'Ajustes']) {
+      expect(
+        find.descendant(
+          of: find.byType(NavigationDrawer),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
+    }
     expect(
       find.descendant(
         of: find.byType(NavigationDrawer),
-        matching: find.text('Revisar'),
+        matching: find.text('Pomodoro'),
       ),
-      findsOneWidget,
+      findsNothing,
     );
-    expect(
+
+    await tester.tap(
       find.descendant(
         of: find.byType(NavigationDrawer),
-        matching: find.text('1'),
+        matching: find.text('Hoje'),
       ),
-      findsOneWidget,
     );
+    await settle(tester);
+    expect(appBarTitle('Hoje'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+
+    await tester.tap(find.byTooltip('Voltar'));
+    await settle(tester);
+    expect(appBarTitle('Métricas'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
   });
 
   testWidgets(

@@ -124,18 +124,6 @@ abstract class AppLocalizations {
   /// **'Agenda'**
   String get navAgenda;
 
-  /// No description provided for @navReview.
-  ///
-  /// In pt, this message translates to:
-  /// **'Revisar'**
-  String get navReview;
-
-  /// No description provided for @navBooks.
-  ///
-  /// In pt, this message translates to:
-  /// **'Books'**
-  String get navBooks;
-
   /// No description provided for @navPomodoro.
   ///
   /// In pt, this message translates to:
@@ -195,12 +183,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Desfazer'**
   String get actionUndo;
-
-  /// No description provided for @actionRedo.
-  ///
-  /// In pt, this message translates to:
-  /// **'Refazer'**
-  String get actionRedo;
 
   /// No description provided for @actionClose.
   ///
@@ -424,12 +406,6 @@ abstract class AppLocalizations {
   /// **'Mínimo de {min} abas na barra'**
   String navBarMinLimit(int min);
 
-  /// No description provided for @navBarMaxLimit.
-  ///
-  /// In pt, this message translates to:
-  /// **'Máximo de {max} abas atingido'**
-  String navBarMaxLimit(int max);
-
   /// No description provided for @navBarDrawerHint.
   ///
   /// In pt, this message translates to:
@@ -447,36 +423,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Arrastar {label}'**
   String navBarDragSemantics(String label);
-
-  /// No description provided for @settingsFlashcards.
-  ///
-  /// In pt, this message translates to:
-  /// **'Flashcards'**
-  String get settingsFlashcards;
-
-  /// No description provided for @settingsNewCardsPerDay.
-  ///
-  /// In pt, this message translates to:
-  /// **'Cards novos por dia'**
-  String get settingsNewCardsPerDay;
-
-  /// No description provided for @settingsDesiredRetention.
-  ///
-  /// In pt, this message translates to:
-  /// **'Retenção desejada'**
-  String get settingsDesiredRetention;
-
-  /// No description provided for @settingsDesiredRetentionHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'{percent}%: mais alta = revisões mais frequentes'**
-  String settingsDesiredRetentionHint(int percent);
-
-  /// No description provided for @settingsDesiredRetentionSemantics.
-  ///
-  /// In pt, this message translates to:
-  /// **'Retenção desejada em porcentagem'**
-  String get settingsDesiredRetentionSemantics;
 
   /// No description provided for @settingsPomodoro.
   ///
@@ -724,12 +670,6 @@ abstract class AppLocalizations {
   /// **'Filtrar e ordenar'**
   String get tasksFilterAndSort;
 
-  /// No description provided for @tasksEmpty.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhuma tarefa ainda.'**
-  String get tasksEmpty;
-
   /// No description provided for @tasksNoMatches.
   ///
   /// In pt, this message translates to:
@@ -862,23 +802,11 @@ abstract class AppLocalizations {
   /// **'Notas'**
   String get fieldNotes;
 
-  /// No description provided for @fieldType.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tipo'**
-  String get fieldType;
-
   /// No description provided for @fieldPriority.
   ///
   /// In pt, this message translates to:
   /// **'Prioridade'**
   String get fieldPriority;
-
-  /// No description provided for @fieldDates.
-  ///
-  /// In pt, this message translates to:
-  /// **'Datas'**
-  String get fieldDates;
 
   /// No description provided for @fieldAllDay.
   ///
@@ -940,18 +868,6 @@ abstract class AppLocalizations {
   /// **'A cada'**
   String get repeatEvery;
 
-  /// No description provided for @repeatUntil.
-  ///
-  /// In pt, this message translates to:
-  /// **'Até'**
-  String get repeatUntil;
-
-  /// No description provided for @repeatNoEnd.
-  ///
-  /// In pt, this message translates to:
-  /// **'Sem fim'**
-  String get repeatNoEnd;
-
   /// No description provided for @fieldAlarm.
   ///
   /// In pt, this message translates to:
@@ -963,12 +879,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Lembrete'**
   String get fieldReminder;
-
-  /// No description provided for @alarmNeedDue.
-  ///
-  /// In pt, this message translates to:
-  /// **'Defina um prazo para usar alarme.'**
-  String get alarmNeedDue;
 
   /// No description provided for @reminderNone.
   ///
@@ -1018,12 +928,6 @@ abstract class AppLocalizations {
   /// **'1 dia antes'**
   String get reminder1Day;
 
-  /// No description provided for @fieldEstimatedPomodoros.
-  ///
-  /// In pt, this message translates to:
-  /// **'Pomodoros estimados'**
-  String get fieldEstimatedPomodoros;
-
   /// No description provided for @fieldTags.
   ///
   /// In pt, this message translates to:
@@ -1047,18 +951,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Personalizado'**
   String get appearanceCustom;
-
-  /// No description provided for @appearanceDefault.
-  ///
-  /// In pt, this message translates to:
-  /// **'Padrão'**
-  String get appearanceDefault;
-
-  /// No description provided for @appearanceTapToChange.
-  ///
-  /// In pt, this message translates to:
-  /// **'Toque para trocar'**
-  String get appearanceTapToChange;
 
   /// No description provided for @appearanceInherited.
   ///
@@ -1246,155 +1138,11 @@ abstract class AppLocalizations {
   /// **'Pomodoros realizados'**
   String get agendaCompletedPomodoros;
 
-  /// No description provided for @reviewNewDeck.
-  ///
-  /// In pt, this message translates to:
-  /// **'Novo deck'**
-  String get reviewNewDeck;
-
-  /// No description provided for @reviewImportCsv.
-  ///
-  /// In pt, this message translates to:
-  /// **'Importar CSV'**
-  String get reviewImportCsv;
-
-  /// No description provided for @reviewNewCard.
-  ///
-  /// In pt, this message translates to:
-  /// **'Novo card'**
-  String get reviewNewCard;
-
-  /// No description provided for @reviewLoadError.
-  ///
-  /// In pt, this message translates to:
-  /// **'Não foi possível carregar os cards.'**
-  String get reviewLoadError;
-
-  /// No description provided for @reviewEmpty.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhum card criado.\nCrie um no + ou importe um CSV.'**
-  String get reviewEmpty;
-
-  /// No description provided for @reviewNow.
-  ///
-  /// In pt, this message translates to:
-  /// **'Revisar agora'**
-  String get reviewNow;
-
-  /// No description provided for @reviewAllCards.
-  ///
-  /// In pt, this message translates to:
-  /// **'Todos os cards'**
-  String get reviewAllCards;
-
-  /// No description provided for @reviewDecks.
-  ///
-  /// In pt, this message translates to:
-  /// **'Decks'**
-  String get reviewDecks;
-
   /// No description provided for @reviewNameLabel.
   ///
   /// In pt, this message translates to:
   /// **'Nome'**
   String get reviewNameLabel;
-
-  /// No description provided for @booksImportMarkdown.
-  ///
-  /// In pt, this message translates to:
-  /// **'Importar Markdown'**
-  String get booksImportMarkdown;
-
-  /// No description provided for @booksNew.
-  ///
-  /// In pt, this message translates to:
-  /// **'Novo book'**
-  String get booksNew;
-
-  /// No description provided for @booksNewFolder.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nova pasta'**
-  String get booksNewFolder;
-
-  /// No description provided for @booksNewSubBook.
-  ///
-  /// In pt, this message translates to:
-  /// **'Novo sub-book'**
-  String get booksNewSubBook;
-
-  /// No description provided for @booksNewSubFolder.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nova subpasta'**
-  String get booksNewSubFolder;
-
-  /// No description provided for @booksMoveTo.
-  ///
-  /// In pt, this message translates to:
-  /// **'Mover para…'**
-  String get booksMoveTo;
-
-  /// No description provided for @booksRootLevel.
-  ///
-  /// In pt, this message translates to:
-  /// **'Raiz (sem pasta)'**
-  String get booksRootLevel;
-
-  /// No description provided for @booksNavigationMenu.
-  ///
-  /// In pt, this message translates to:
-  /// **'Navegar nos books'**
-  String get booksNavigationMenu;
-
-  /// No description provided for @booksSubBooksSection.
-  ///
-  /// In pt, this message translates to:
-  /// **'Sub-books e pastas'**
-  String get booksSubBooksSection;
-
-  /// No description provided for @booksPagesSection.
-  ///
-  /// In pt, this message translates to:
-  /// **'Páginas'**
-  String get booksPagesSection;
-
-  /// No description provided for @booksFolderEmpty.
-  ///
-  /// In pt, this message translates to:
-  /// **'Esta pasta está vazia.\nCrie um book ou subpasta aqui.'**
-  String get booksFolderEmpty;
-
-  /// No description provided for @booksFolderDeleteMessage.
-  ///
-  /// In pt, this message translates to:
-  /// **'Todos os sub-books, subpastas e páginas dentro desta pasta serão excluídos.'**
-  String get booksFolderDeleteMessage;
-
-  /// No description provided for @booksDeleteTreeMessage.
-  ///
-  /// In pt, this message translates to:
-  /// **'Todas as páginas e sub-books dentro deste book serão excluídos.'**
-  String get booksDeleteTreeMessage;
-
-  /// No description provided for @booksItemsCount.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 item} other{{count} itens}}'**
-  String booksItemsCount(int count);
-
-  /// No description provided for @booksLoadError.
-  ///
-  /// In pt, this message translates to:
-  /// **'Não foi possível carregar os books.'**
-  String get booksLoadError;
-
-  /// No description provided for @booksEmpty.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhum book criado.\nCrie um no + ou importe arquivos .md.'**
-  String get booksEmpty;
 
   /// No description provided for @statsFocusTime.
   ///
@@ -1462,77 +1210,11 @@ abstract class AppLocalizations {
   /// **'Tag'**
   String get statsGroupTag;
 
-  /// No description provided for @statsGroupType.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tipo'**
-  String get statsGroupType;
-
   /// No description provided for @statsNoFocusGroup.
   ///
   /// In pt, this message translates to:
   /// **'Nenhum foco no período.'**
   String get statsNoFocusGroup;
-
-  /// No description provided for @statsEstimatedVsDone.
-  ///
-  /// In pt, this message translates to:
-  /// **'Pomodoros: estimado × realizado'**
-  String get statsEstimatedVsDone;
-
-  /// No description provided for @statsNoEstimated.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhuma tarefa com pomodoros estimados.'**
-  String get statsNoEstimated;
-
-  /// No description provided for @statsReviews.
-  ///
-  /// In pt, this message translates to:
-  /// **'Revisões'**
-  String get statsReviews;
-
-  /// No description provided for @statsAccuracy30Days.
-  ///
-  /// In pt, this message translates to:
-  /// **'Acerto (30 dias)'**
-  String get statsAccuracy30Days;
-
-  /// No description provided for @statsStreakDay.
-  ///
-  /// In pt, this message translates to:
-  /// **'Dia seguido'**
-  String get statsStreakDay;
-
-  /// No description provided for @statsStreakDays.
-  ///
-  /// In pt, this message translates to:
-  /// **'Dias seguidos'**
-  String get statsStreakDays;
-
-  /// No description provided for @statsReviewsPerDay.
-  ///
-  /// In pt, this message translates to:
-  /// **'Revisões por dia'**
-  String get statsReviewsPerDay;
-
-  /// No description provided for @statsNoReviews14Days.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhuma revisão nos últimos 14 dias.'**
-  String get statsNoReviews14Days;
-
-  /// No description provided for @statsDueNext7Days.
-  ///
-  /// In pt, this message translates to:
-  /// **'Cards a vencer nos próximos 7 dias'**
-  String get statsDueNext7Days;
-
-  /// No description provided for @statsNoDueThisWeek.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhum card a vencer nesta semana.'**
-  String get statsNoDueThisWeek;
 
   /// No description provided for @statsRoutinesDone.
   ///
@@ -1876,48 +1558,6 @@ abstract class AppLocalizations {
   /// **'ADICIONAR'**
   String get hubAdd;
 
-  /// No description provided for @hubFlashcard.
-  ///
-  /// In pt, this message translates to:
-  /// **'Flashcard'**
-  String get hubFlashcard;
-
-  /// No description provided for @hubPage.
-  ///
-  /// In pt, this message translates to:
-  /// **'Página'**
-  String get hubPage;
-
-  /// No description provided for @hubPages.
-  ///
-  /// In pt, this message translates to:
-  /// **'Páginas'**
-  String get hubPages;
-
-  /// No description provided for @hubNewPage.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nova página'**
-  String get hubNewPage;
-
-  /// No description provided for @hubNoCardsYet.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhum card ainda'**
-  String get hubNoCardsYet;
-
-  /// No description provided for @hubReviewTask.
-  ///
-  /// In pt, this message translates to:
-  /// **'Revisar desta tarefa'**
-  String get hubReviewTask;
-
-  /// No description provided for @hubCard.
-  ///
-  /// In pt, this message translates to:
-  /// **'Card'**
-  String get hubCard;
-
   /// No description provided for @hubFocusTimeValue.
   ///
   /// In pt, this message translates to:
@@ -1947,54 +1587,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'sessões'**
   String get unitSessions;
-
-  /// No description provided for @hubNoPagesYet.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhuma página ainda'**
-  String get hubNoPagesYet;
-
-  /// No description provided for @hubUnlink.
-  ///
-  /// In pt, this message translates to:
-  /// **'Desvincular'**
-  String get hubUnlink;
-
-  /// No description provided for @hubOpenNotebook.
-  ///
-  /// In pt, this message translates to:
-  /// **'Abrir caderno'**
-  String get hubOpenNotebook;
-
-  /// No description provided for @hubLinkExistingPage.
-  ///
-  /// In pt, this message translates to:
-  /// **'Vincular página existente'**
-  String get hubLinkExistingPage;
-
-  /// No description provided for @hubLinkPage.
-  ///
-  /// In pt, this message translates to:
-  /// **'Vincular página'**
-  String get hubLinkPage;
-
-  /// No description provided for @hubNoBookPages.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhuma página em books ainda.'**
-  String get hubNoBookPages;
-
-  /// No description provided for @hubNoBookPagesHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Crie páginas na aba Books para vinculá-las.'**
-  String get hubNoBookPagesHint;
-
-  /// No description provided for @hubEstimatedVsDone.
-  ///
-  /// In pt, this message translates to:
-  /// **'Estimado × realizado: {done} de {estimated}'**
-  String hubEstimatedVsDone(int done, int estimated);
 
   /// No description provided for @agendaNextTaskIn.
   ///
@@ -2037,168 +1629,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Rotina reagendada (todas as ocorrências).'**
   String get agendaRoutineRescheduled;
-
-  /// No description provided for @reviewEmptyAction.
-  ///
-  /// In pt, this message translates to:
-  /// **'Criar deck'**
-  String get reviewEmptyAction;
-
-  /// No description provided for @reviewEmptyAlt.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhum card ainda.\nCrie um card no + ou importe um CSV.'**
-  String get reviewEmptyAlt;
-
-  /// No description provided for @reviewNothingDue.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nada para revisar agora'**
-  String get reviewNothingDue;
-
-  /// No description provided for @reviewDueNow.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count} para revisar agora'**
-  String reviewDueNow(int count);
-
-  /// No description provided for @reviewNextIn.
-  ///
-  /// In pt, this message translates to:
-  /// **'Próximo card em {minutes} min.'**
-  String reviewNextIn(int minutes);
-
-  /// No description provided for @reviewAll.
-  ///
-  /// In pt, this message translates to:
-  /// **'Revisar tudo'**
-  String get reviewAll;
-
-  /// No description provided for @reviewDeckDueSuffix.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count} para revisar'**
-  String reviewDeckDueSuffix(int count);
-
-  /// No description provided for @reviewSessionTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Revisão'**
-  String get reviewSessionTitle;
-
-  /// No description provided for @reviewUndoLast.
-  ///
-  /// In pt, this message translates to:
-  /// **'Desfazer última avaliação'**
-  String get reviewUndoLast;
-
-  /// No description provided for @reviewProgressSemantics.
-  ///
-  /// In pt, this message translates to:
-  /// **'Progresso da sessão'**
-  String get reviewProgressSemantics;
-
-  /// No description provided for @reviewShowAnswer.
-  ///
-  /// In pt, this message translates to:
-  /// **'Mostrar resposta'**
-  String get reviewShowAnswer;
-
-  /// No description provided for @reviewCardNew.
-  ///
-  /// In pt, this message translates to:
-  /// **'novo'**
-  String get reviewCardNew;
-
-  /// No description provided for @reviewGradeAgain.
-  ///
-  /// In pt, this message translates to:
-  /// **'Errei'**
-  String get reviewGradeAgain;
-
-  /// No description provided for @reviewGradeHard.
-  ///
-  /// In pt, this message translates to:
-  /// **'Difícil'**
-  String get reviewGradeHard;
-
-  /// No description provided for @reviewGradeGood.
-  ///
-  /// In pt, this message translates to:
-  /// **'Bom'**
-  String get reviewGradeGood;
-
-  /// No description provided for @reviewGradeEasy.
-  ///
-  /// In pt, this message translates to:
-  /// **'Fácil'**
-  String get reviewGradeEasy;
-
-  /// No description provided for @reviewNextCardSoon.
-  ///
-  /// In pt, this message translates to:
-  /// **'Próximo card em {minutes} min.\nEle aparece aqui sozinho.'**
-  String reviewNextCardSoon(int minutes);
-
-  /// No description provided for @reviewNothingDueDot.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nada para revisar agora.'**
-  String get reviewNothingDueDot;
-
-  /// No description provided for @reviewAllDone.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tudo revisado por agora! {count} {unit} nesta sessão.'**
-  String reviewAllDone(int count, String unit);
-
-  /// No description provided for @unitCard.
-  ///
-  /// In pt, this message translates to:
-  /// **'card'**
-  String get unitCard;
-
-  /// No description provided for @unitCards.
-  ///
-  /// In pt, this message translates to:
-  /// **'cards'**
-  String get unitCards;
-
-  /// No description provided for @reviewRemainingSingular.
-  ///
-  /// In pt, this message translates to:
-  /// **'card restante'**
-  String get reviewRemainingSingular;
-
-  /// No description provided for @reviewRemainingPlural.
-  ///
-  /// In pt, this message translates to:
-  /// **'cards restantes'**
-  String get reviewRemainingPlural;
-
-  /// No description provided for @booksOptions.
-  ///
-  /// In pt, this message translates to:
-  /// **'Opções do book'**
-  String get booksOptions;
-
-  /// No description provided for @booksExportZip.
-  ///
-  /// In pt, this message translates to:
-  /// **'Exportar (.zip)'**
-  String get booksExportZip;
-
-  /// No description provided for @booksDeleteTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Excluir \"{title}\"?'**
-  String booksDeleteTitle(String title);
-
-  /// No description provided for @booksDeleteMessage.
-  ///
-  /// In pt, this message translates to:
-  /// **'Todas as páginas do book serão excluídas.'**
-  String get booksDeleteMessage;
 
   /// No description provided for @statsSameAs.
   ///
@@ -2271,48 +1701,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Tag excluída'**
   String get statsDeletedTag;
-
-  /// No description provided for @statsOf.
-  ///
-  /// In pt, this message translates to:
-  /// **'{done} de {total}'**
-  String statsOf(int done, int total);
-
-  /// No description provided for @statsReviewsChartSemantics.
-  ///
-  /// In pt, this message translates to:
-  /// **'Gráfico de revisões por dia'**
-  String get statsReviewsChartSemantics;
-
-  /// No description provided for @statsDueChartSemantics.
-  ///
-  /// In pt, this message translates to:
-  /// **'Gráfico de cards a vencer'**
-  String get statsDueChartSemantics;
-
-  /// No description provided for @statsTodayLower.
-  ///
-  /// In pt, this message translates to:
-  /// **'hoje'**
-  String get statsTodayLower;
-
-  /// No description provided for @statsTodayWithOverdue.
-  ///
-  /// In pt, this message translates to:
-  /// **'Hoje (com atrasados)'**
-  String get statsTodayWithOverdue;
-
-  /// No description provided for @statsUnitReview.
-  ///
-  /// In pt, this message translates to:
-  /// **'revisão'**
-  String get statsUnitReview;
-
-  /// No description provided for @statsUnitReviews.
-  ///
-  /// In pt, this message translates to:
-  /// **'revisões'**
-  String get statsUnitReviews;
 
   /// No description provided for @statsRoutineTotal.
   ///
@@ -2572,30 +1960,6 @@ abstract class AppLocalizations {
   /// **'Hora do resumo diário de tarefas'**
   String get settingsDailySummaryHourSemantics;
 
-  /// No description provided for @settingsDailyReview.
-  ///
-  /// In pt, this message translates to:
-  /// **'Aviso diário de flashcards'**
-  String get settingsDailyReview;
-
-  /// No description provided for @settingsDailyReviewHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Lembra às {hour}h quando houver cards para revisar'**
-  String settingsDailyReviewHint(int hour);
-
-  /// No description provided for @settingsDailyReviewOffHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Avisa quando houver cards vencidos (não avisa com zero)'**
-  String get settingsDailyReviewOffHint;
-
-  /// No description provided for @settingsDailyReviewHourSemantics.
-  ///
-  /// In pt, this message translates to:
-  /// **'Hora do aviso diário de flashcards'**
-  String get settingsDailyReviewHourSemantics;
-
   /// No description provided for @settingsHourLabel.
   ///
   /// In pt, this message translates to:
@@ -2607,12 +1971,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Lembretes'**
   String get fieldReminders;
-
-  /// No description provided for @remindersHelperMultiple.
-  ///
-  /// In pt, this message translates to:
-  /// **'Escolha um ou mais horários para lembrar.'**
-  String get remindersHelperMultiple;
 
   /// No description provided for @fieldNagIfOverdue.
   ///
@@ -2644,851 +2002,11 @@ abstract class AppLocalizations {
   /// **'A cada {minutes} min (até {max}×)'**
   String nagHubDetail(int minutes, int max);
 
-  /// No description provided for @booksRename.
-  ///
-  /// In pt, this message translates to:
-  /// **'Renomear book'**
-  String get booksRename;
-
-  /// No description provided for @booksExported.
-  ///
-  /// In pt, this message translates to:
-  /// **'Book exportado ({count} páginas).'**
-  String booksExported(int count);
-
-  /// No description provided for @booksNoMarkdown.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhum arquivo .md encontrado.'**
-  String get booksNoMarkdown;
-
-  /// No description provided for @booksImportedDefault.
-  ///
-  /// In pt, this message translates to:
-  /// **'Importado'**
-  String get booksImportedDefault;
-
-  /// No description provided for @booksImportAsBook.
-  ///
-  /// In pt, this message translates to:
-  /// **'Importar como book'**
-  String get booksImportAsBook;
-
-  /// No description provided for @booksBookTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Título do book'**
-  String get booksBookTitle;
-
   /// No description provided for @actionImport.
   ///
   /// In pt, this message translates to:
   /// **'Importar'**
   String get actionImport;
-
-  /// No description provided for @booksPagesImported.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 página importada.} other{{count} páginas importadas.}}'**
-  String booksPagesImported(int count);
-
-  /// No description provided for @pageNew.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nova página'**
-  String get pageNew;
-
-  /// No description provided for @pageNewSub.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nova subpágina'**
-  String get pageNewSub;
-
-  /// No description provided for @pageRename.
-  ///
-  /// In pt, this message translates to:
-  /// **'Renomear página'**
-  String get pageRename;
-
-  /// No description provided for @pageDeleteTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Excluir \"{title}\"?'**
-  String pageDeleteTitle(String title);
-
-  /// No description provided for @pageDeleteMessage.
-  ///
-  /// In pt, this message translates to:
-  /// **'As subpáginas também serão excluídas.'**
-  String get pageDeleteMessage;
-
-  /// No description provided for @pageExported.
-  ///
-  /// In pt, this message translates to:
-  /// **'Página exportada.'**
-  String get pageExported;
-
-  /// No description provided for @bookFallbackTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Book'**
-  String get bookFallbackTitle;
-
-  /// No description provided for @bookOptions.
-  ///
-  /// In pt, this message translates to:
-  /// **'Opções do book'**
-  String get bookOptions;
-
-  /// No description provided for @bookImportPages.
-  ///
-  /// In pt, this message translates to:
-  /// **'Importar páginas (.md)'**
-  String get bookImportPages;
-
-  /// No description provided for @bookExportZip.
-  ///
-  /// In pt, this message translates to:
-  /// **'Exportar (.zip)'**
-  String get bookExportZip;
-
-  /// No description provided for @pagesLoadError.
-  ///
-  /// In pt, this message translates to:
-  /// **'Não foi possível carregar as páginas.'**
-  String get pagesLoadError;
-
-  /// No description provided for @bookTaskNotebook.
-  ///
-  /// In pt, this message translates to:
-  /// **'Caderno da tarefa {title}'**
-  String bookTaskNotebook(String title);
-
-  /// No description provided for @pagesEmpty.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhuma página ainda.'**
-  String get pagesEmpty;
-
-  /// No description provided for @pageCreate.
-  ///
-  /// In pt, this message translates to:
-  /// **'Criar página'**
-  String get pageCreate;
-
-  /// No description provided for @pageOptions.
-  ///
-  /// In pt, this message translates to:
-  /// **'Opções da página'**
-  String get pageOptions;
-
-  /// No description provided for @actionMoveUp.
-  ///
-  /// In pt, this message translates to:
-  /// **'Mover para cima'**
-  String get actionMoveUp;
-
-  /// No description provided for @actionMoveDown.
-  ///
-  /// In pt, this message translates to:
-  /// **'Mover para baixo'**
-  String get actionMoveDown;
-
-  /// No description provided for @pageExportMd.
-  ///
-  /// In pt, this message translates to:
-  /// **'Exportar (.md)'**
-  String get pageExportMd;
-
-  /// No description provided for @pageSelectTextFirst.
-  ///
-  /// In pt, this message translates to:
-  /// **'Selecione um trecho do texto primeiro.'**
-  String get pageSelectTextFirst;
-
-  /// No description provided for @pageUseAsFront.
-  ///
-  /// In pt, this message translates to:
-  /// **'Usar como frente'**
-  String get pageUseAsFront;
-
-  /// No description provided for @pageUseAsBack.
-  ///
-  /// In pt, this message translates to:
-  /// **'Usar como verso'**
-  String get pageUseAsBack;
-
-  /// No description provided for @pageFlashcardCreated.
-  ///
-  /// In pt, this message translates to:
-  /// **'Flashcard criado.'**
-  String get pageFlashcardCreated;
-
-  /// No description provided for @pageLinkTask.
-  ///
-  /// In pt, this message translates to:
-  /// **'Vincular a tarefa'**
-  String get pageLinkTask;
-
-  /// No description provided for @pageWriteHere.
-  ///
-  /// In pt, this message translates to:
-  /// **'Escreva aqui…'**
-  String get pageWriteHere;
-
-  /// No description provided for @pageNotFound.
-  ///
-  /// In pt, this message translates to:
-  /// **'Página não encontrada.'**
-  String get pageNotFound;
-
-  /// No description provided for @pageReadMode.
-  ///
-  /// In pt, this message translates to:
-  /// **'Modo leitura'**
-  String get pageReadMode;
-
-  /// No description provided for @pageCreateCardFromSelection.
-  ///
-  /// In pt, this message translates to:
-  /// **'Criar flashcard da seleção'**
-  String get pageCreateCardFromSelection;
-
-  /// No description provided for @pageIcon.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ícone'**
-  String get pageIcon;
-
-  /// No description provided for @pageDelete.
-  ///
-  /// In pt, this message translates to:
-  /// **'Excluir página'**
-  String get pageDelete;
-
-  /// No description provided for @actionCopy.
-  ///
-  /// In pt, this message translates to:
-  /// **'Copiar'**
-  String get actionCopy;
-
-  /// No description provided for @actionCut.
-  ///
-  /// In pt, this message translates to:
-  /// **'Recortar'**
-  String get actionCut;
-
-  /// No description provided for @actionPaste.
-  ///
-  /// In pt, this message translates to:
-  /// **'Colar'**
-  String get actionPaste;
-
-  /// No description provided for @pageCreateCard.
-  ///
-  /// In pt, this message translates to:
-  /// **'Criar flashcard'**
-  String get pageCreateCard;
-
-  /// No description provided for @pageIconTooltip.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ícone da página'**
-  String get pageIconTooltip;
-
-  /// No description provided for @editorImageByLink.
-  ///
-  /// In pt, this message translates to:
-  /// **'Imagem por link'**
-  String get editorImageByLink;
-
-  /// No description provided for @editorImageUrl.
-  ///
-  /// In pt, this message translates to:
-  /// **'Endereço da imagem (https://…)'**
-  String get editorImageUrl;
-
-  /// No description provided for @editorImageInsert.
-  ///
-  /// In pt, this message translates to:
-  /// **'Inserir imagem'**
-  String get editorImageInsert;
-
-  /// No description provided for @editorImageCamera.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tirar foto'**
-  String get editorImageCamera;
-
-  /// No description provided for @editorImageGallery.
-  ///
-  /// In pt, this message translates to:
-  /// **'Escolher da galeria'**
-  String get editorImageGallery;
-
-  /// No description provided for @editorImageSizeSmall.
-  ///
-  /// In pt, this message translates to:
-  /// **'P'**
-  String get editorImageSizeSmall;
-
-  /// No description provided for @editorImageSizeMedium.
-  ///
-  /// In pt, this message translates to:
-  /// **'M'**
-  String get editorImageSizeMedium;
-
-  /// No description provided for @editorImageSizeFull.
-  ///
-  /// In pt, this message translates to:
-  /// **'G'**
-  String get editorImageSizeFull;
-
-  /// No description provided for @editorImageDelete.
-  ///
-  /// In pt, this message translates to:
-  /// **'Excluir imagem'**
-  String get editorImageDelete;
-
-  /// No description provided for @editorImageOptions.
-  ///
-  /// In pt, this message translates to:
-  /// **'Opções da imagem'**
-  String get editorImageOptions;
-
-  /// No description provided for @editorImageSizeSmallLabel.
-  ///
-  /// In pt, this message translates to:
-  /// **'Pequena'**
-  String get editorImageSizeSmallLabel;
-
-  /// No description provided for @editorImageSizeMediumLabel.
-  ///
-  /// In pt, this message translates to:
-  /// **'Média'**
-  String get editorImageSizeMediumLabel;
-
-  /// No description provided for @editorImageSizeLargeLabel.
-  ///
-  /// In pt, this message translates to:
-  /// **'Grande (largura total)'**
-  String get editorImageSizeLargeLabel;
-
-  /// No description provided for @editorDragToMove.
-  ///
-  /// In pt, this message translates to:
-  /// **'Segurar e arrastar para mover'**
-  String get editorDragToMove;
-
-  /// No description provided for @editorImageUnavailable.
-  ///
-  /// In pt, this message translates to:
-  /// **'Imagem ainda não disponível neste aparelho.'**
-  String get editorImageUnavailable;
-
-  /// No description provided for @editorImageViewFull.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ver imagem em tela cheia'**
-  String get editorImageViewFull;
-
-  /// No description provided for @editorImageCropTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Recortar imagem'**
-  String get editorImageCropTitle;
-
-  /// No description provided for @editorImageCropApply.
-  ///
-  /// In pt, this message translates to:
-  /// **'Recortar e inserir'**
-  String get editorImageCropApply;
-
-  /// No description provided for @editorImageInsertFull.
-  ///
-  /// In pt, this message translates to:
-  /// **'Inserir inteira'**
-  String get editorImageInsertFull;
-
-  /// No description provided for @editorImageCropFree.
-  ///
-  /// In pt, this message translates to:
-  /// **'Livre'**
-  String get editorImageCropFree;
-
-  /// No description provided for @editorImageCropRotate.
-  ///
-  /// In pt, this message translates to:
-  /// **'Girar 90°'**
-  String get editorImageCropRotate;
-
-  /// No description provided for @editorTableInsert.
-  ///
-  /// In pt, this message translates to:
-  /// **'Inserir tabela'**
-  String get editorTableInsert;
-
-  /// No description provided for @editorTableColumns.
-  ///
-  /// In pt, this message translates to:
-  /// **'Colunas'**
-  String get editorTableColumns;
-
-  /// No description provided for @editorTableRows.
-  ///
-  /// In pt, this message translates to:
-  /// **'Linhas'**
-  String get editorTableRows;
-
-  /// No description provided for @editorTableHeaderRow.
-  ///
-  /// In pt, this message translates to:
-  /// **'Primeira linha como cabeçalho'**
-  String get editorTableHeaderRow;
-
-  /// No description provided for @editorTableAddRow.
-  ///
-  /// In pt, this message translates to:
-  /// **'Adicionar linha'**
-  String get editorTableAddRow;
-
-  /// No description provided for @editorTableRemoveRow.
-  ///
-  /// In pt, this message translates to:
-  /// **'Remover linha'**
-  String get editorTableRemoveRow;
-
-  /// No description provided for @editorTableAddColumn.
-  ///
-  /// In pt, this message translates to:
-  /// **'Adicionar coluna'**
-  String get editorTableAddColumn;
-
-  /// No description provided for @editorTableRemoveColumn.
-  ///
-  /// In pt, this message translates to:
-  /// **'Remover coluna'**
-  String get editorTableRemoveColumn;
-
-  /// No description provided for @editorTableToggleHeader.
-  ///
-  /// In pt, this message translates to:
-  /// **'Alternar cabeçalho'**
-  String get editorTableToggleHeader;
-
-  /// No description provided for @editorTableFitWidth.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ajustar à tela'**
-  String get editorTableFitWidth;
-
-  /// No description provided for @editorTableWideWidth.
-  ///
-  /// In pt, this message translates to:
-  /// **'Colunas mais largas'**
-  String get editorTableWideWidth;
-
-  /// No description provided for @editorTableDelete.
-  ///
-  /// In pt, this message translates to:
-  /// **'Excluir tabela'**
-  String get editorTableDelete;
-
-  /// No description provided for @editorTableOptions.
-  ///
-  /// In pt, this message translates to:
-  /// **'Opções da tabela'**
-  String get editorTableOptions;
-
-  /// No description provided for @editorLinkInsert.
-  ///
-  /// In pt, this message translates to:
-  /// **'Inserir link'**
-  String get editorLinkInsert;
-
-  /// No description provided for @editorLinkUrl.
-  ///
-  /// In pt, this message translates to:
-  /// **'Endereço (https://…)'**
-  String get editorLinkUrl;
-
-  /// No description provided for @editorLinkLabel.
-  ///
-  /// In pt, this message translates to:
-  /// **'Texto do link (opcional)'**
-  String get editorLinkLabel;
-
-  /// No description provided for @editorLinkAsCard.
-  ///
-  /// In pt, this message translates to:
-  /// **'Card com prévia'**
-  String get editorLinkAsCard;
-
-  /// No description provided for @editorLinkAsText.
-  ///
-  /// In pt, this message translates to:
-  /// **'Link no texto'**
-  String get editorLinkAsText;
-
-  /// No description provided for @editorLinkOpen.
-  ///
-  /// In pt, this message translates to:
-  /// **'Abrir link'**
-  String get editorLinkOpen;
-
-  /// No description provided for @editorLinkRefresh.
-  ///
-  /// In pt, this message translates to:
-  /// **'Atualizar prévia'**
-  String get editorLinkRefresh;
-
-  /// No description provided for @editorLinkToText.
-  ///
-  /// In pt, this message translates to:
-  /// **'Converter em texto'**
-  String get editorLinkToText;
-
-  /// No description provided for @editorLinkRemove.
-  ///
-  /// In pt, this message translates to:
-  /// **'Remover link'**
-  String get editorLinkRemove;
-
-  /// No description provided for @editorLinkDelete.
-  ///
-  /// In pt, this message translates to:
-  /// **'Excluir card'**
-  String get editorLinkDelete;
-
-  /// No description provided for @editorPastedLinkTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Link detectado'**
-  String get editorPastedLinkTitle;
-
-  /// No description provided for @editorLinkLargeCover.
-  ///
-  /// In pt, this message translates to:
-  /// **'Capa grande'**
-  String get editorLinkLargeCover;
-
-  /// No description provided for @editorLinkLargeCoverHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Card em destaque com prévia completa'**
-  String get editorLinkLargeCoverHint;
-
-  /// No description provided for @editorLinkCompactCover.
-  ///
-  /// In pt, this message translates to:
-  /// **'Capa pequena'**
-  String get editorLinkCompactCover;
-
-  /// No description provided for @editorLinkCompactCoverHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Card compacto com miniatura'**
-  String get editorLinkCompactCoverHint;
-
-  /// No description provided for @editorLinkMention.
-  ///
-  /// In pt, this message translates to:
-  /// **'Menção'**
-  String get editorLinkMention;
-
-  /// No description provided for @editorLinkMentionHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Link no texto com o título da página'**
-  String get editorLinkMentionHint;
-
-  /// No description provided for @editorLinkKeepText.
-  ///
-  /// In pt, this message translates to:
-  /// **'Manter como texto'**
-  String get editorLinkKeepText;
-
-  /// No description provided for @editorLinkSwitchToCompact.
-  ///
-  /// In pt, this message translates to:
-  /// **'Mudar para capa pequena'**
-  String get editorLinkSwitchToCompact;
-
-  /// No description provided for @editorLinkSwitchToLarge.
-  ///
-  /// In pt, this message translates to:
-  /// **'Mudar para capa grande'**
-  String get editorLinkSwitchToLarge;
-
-  /// No description provided for @editorBlocksTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Inserir ou transformar'**
-  String get editorBlocksTitle;
-
-  /// No description provided for @editorBlockText.
-  ///
-  /// In pt, this message translates to:
-  /// **'Texto'**
-  String get editorBlockText;
-
-  /// No description provided for @editorBlockHeading1.
-  ///
-  /// In pt, this message translates to:
-  /// **'Título 1'**
-  String get editorBlockHeading1;
-
-  /// No description provided for @editorBlockHeading2.
-  ///
-  /// In pt, this message translates to:
-  /// **'Título 2'**
-  String get editorBlockHeading2;
-
-  /// No description provided for @editorBlockHeading3.
-  ///
-  /// In pt, this message translates to:
-  /// **'Título 3'**
-  String get editorBlockHeading3;
-
-  /// No description provided for @editorBlockSubpage.
-  ///
-  /// In pt, this message translates to:
-  /// **'Subpágina'**
-  String get editorBlockSubpage;
-
-  /// No description provided for @editorBlockBulletedList.
-  ///
-  /// In pt, this message translates to:
-  /// **'Lista com marcadores'**
-  String get editorBlockBulletedList;
-
-  /// No description provided for @editorBlockNumberedList.
-  ///
-  /// In pt, this message translates to:
-  /// **'Lista numerada'**
-  String get editorBlockNumberedList;
-
-  /// No description provided for @editorBlockTodoList.
-  ///
-  /// In pt, this message translates to:
-  /// **'Lista de tarefas'**
-  String get editorBlockTodoList;
-
-  /// No description provided for @editorBlockCode.
-  ///
-  /// In pt, this message translates to:
-  /// **'Código'**
-  String get editorBlockCode;
-
-  /// No description provided for @editorBlockQuote.
-  ///
-  /// In pt, this message translates to:
-  /// **'Citação'**
-  String get editorBlockQuote;
-
-  /// No description provided for @editorBlockTable.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tabela'**
-  String get editorBlockTable;
-
-  /// No description provided for @editorBlockImage.
-  ///
-  /// In pt, this message translates to:
-  /// **'Imagem'**
-  String get editorBlockImage;
-
-  /// No description provided for @editorBlockDivider.
-  ///
-  /// In pt, this message translates to:
-  /// **'Divisor'**
-  String get editorBlockDivider;
-
-  /// No description provided for @editorCodeLanguage.
-  ///
-  /// In pt, this message translates to:
-  /// **'Linguagem do código'**
-  String get editorCodeLanguage;
-
-  /// No description provided for @editorCodeCopied.
-  ///
-  /// In pt, this message translates to:
-  /// **'Código copiado.'**
-  String get editorCodeCopied;
-
-  /// No description provided for @editorCodePlaceholder.
-  ///
-  /// In pt, this message translates to:
-  /// **'Escreva seu código aqui…'**
-  String get editorCodePlaceholder;
-
-  /// No description provided for @editorFormatTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Formatação'**
-  String get editorFormatTitle;
-
-  /// No description provided for @editorFormatBold.
-  ///
-  /// In pt, this message translates to:
-  /// **'Negrito'**
-  String get editorFormatBold;
-
-  /// No description provided for @editorFormatItalic.
-  ///
-  /// In pt, this message translates to:
-  /// **'Itálico'**
-  String get editorFormatItalic;
-
-  /// No description provided for @editorFormatUnderline.
-  ///
-  /// In pt, this message translates to:
-  /// **'Sublinhado'**
-  String get editorFormatUnderline;
-
-  /// No description provided for @editorFormatStrike.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tachado'**
-  String get editorFormatStrike;
-
-  /// No description provided for @editorFormatInlineCode.
-  ///
-  /// In pt, this message translates to:
-  /// **'Código inline'**
-  String get editorFormatInlineCode;
-
-  /// No description provided for @editorColorTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Cor'**
-  String get editorColorTitle;
-
-  /// No description provided for @editorColorLastUsed.
-  ///
-  /// In pt, this message translates to:
-  /// **'Usada por último'**
-  String get editorColorLastUsed;
-
-  /// No description provided for @editorColorText.
-  ///
-  /// In pt, this message translates to:
-  /// **'Cor do texto'**
-  String get editorColorText;
-
-  /// No description provided for @editorColorBackground.
-  ///
-  /// In pt, this message translates to:
-  /// **'Cor de fundo'**
-  String get editorColorBackground;
-
-  /// No description provided for @editorColorDefaultText.
-  ///
-  /// In pt, this message translates to:
-  /// **'Texto padrão'**
-  String get editorColorDefaultText;
-
-  /// No description provided for @editorColorDefaultBg.
-  ///
-  /// In pt, this message translates to:
-  /// **'Fundo padrão'**
-  String get editorColorDefaultBg;
-
-  /// No description provided for @editorIndent.
-  ///
-  /// In pt, this message translates to:
-  /// **'Recuar'**
-  String get editorIndent;
-
-  /// No description provided for @editorOutdent.
-  ///
-  /// In pt, this message translates to:
-  /// **'Diminuir recuo'**
-  String get editorOutdent;
-
-  /// No description provided for @editorMoveBlockUp.
-  ///
-  /// In pt, this message translates to:
-  /// **'Mover bloco para cima'**
-  String get editorMoveBlockUp;
-
-  /// No description provided for @editorMoveBlockDown.
-  ///
-  /// In pt, this message translates to:
-  /// **'Mover bloco para baixo'**
-  String get editorMoveBlockDown;
-
-  /// No description provided for @editorDeleteBlock.
-  ///
-  /// In pt, this message translates to:
-  /// **'Excluir bloco'**
-  String get editorDeleteBlock;
-
-  /// No description provided for @editorHideKeyboard.
-  ///
-  /// In pt, this message translates to:
-  /// **'Fechar teclado'**
-  String get editorHideKeyboard;
-
-  /// No description provided for @actionInsert.
-  ///
-  /// In pt, this message translates to:
-  /// **'Inserir'**
-  String get actionInsert;
-
-  /// No description provided for @cardDeleted.
-  ///
-  /// In pt, this message translates to:
-  /// **'Card excluído'**
-  String get cardDeleted;
-
-  /// No description provided for @cardsNoneInFile.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhum card encontrado no arquivo.'**
-  String get cardsNoneInFile;
-
-  /// No description provided for @cardsImported.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 card importado.} other{{count} cards importados.}}'**
-  String cardsImported(int count);
-
-  /// No description provided for @cardsImportTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Importar cards'**
-  String get cardsImportTitle;
-
-  /// No description provided for @cardsFound.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 card encontrado.} other{{count} cards encontrados.}}'**
-  String cardsFound(int count);
-
-  /// No description provided for @cardsSkippedLines.
-  ///
-  /// In pt, this message translates to:
-  /// **'Linhas ignoradas (sem frente ou verso): {lines}'**
-  String cardsSkippedLines(String lines);
-
-  /// No description provided for @fieldDeck.
-  ///
-  /// In pt, this message translates to:
-  /// **'Deck'**
-  String get fieldDeck;
-
-  /// No description provided for @deckNone.
-  ///
-  /// In pt, this message translates to:
-  /// **'Sem deck'**
-  String get deckNone;
-
-  /// No description provided for @cardEdit.
-  ///
-  /// In pt, this message translates to:
-  /// **'Editar card'**
-  String get cardEdit;
 
   /// No description provided for @cardFront.
   ///
@@ -3501,102 +2019,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Verso'**
   String get cardBack;
-
-  /// No description provided for @cardMarkdownHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Aceita **negrito**, *itálico*, `código` e - listas'**
-  String get cardMarkdownHint;
-
-  /// No description provided for @cardSave.
-  ///
-  /// In pt, this message translates to:
-  /// **'Salvar card'**
-  String get cardSave;
-
-  /// No description provided for @deckRename.
-  ///
-  /// In pt, this message translates to:
-  /// **'Renomear deck'**
-  String get deckRename;
-
-  /// No description provided for @deckDeleteTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Excluir \"{name}\"?'**
-  String deckDeleteTitle(String name);
-
-  /// No description provided for @deckDeleteMessage.
-  ///
-  /// In pt, this message translates to:
-  /// **'Os cards continuam existindo, sem deck.'**
-  String get deckDeleteMessage;
-
-  /// No description provided for @deckOptions.
-  ///
-  /// In pt, this message translates to:
-  /// **'Opções do deck'**
-  String get deckOptions;
-
-  /// No description provided for @deckDelete.
-  ///
-  /// In pt, this message translates to:
-  /// **'Excluir deck'**
-  String get deckDelete;
-
-  /// No description provided for @cardsEmptyHere.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhum card aqui ainda.'**
-  String get cardsEmptyHere;
-
-  /// No description provided for @cardCreate.
-  ///
-  /// In pt, this message translates to:
-  /// **'Criar card'**
-  String get cardCreate;
-
-  /// No description provided for @cardsReviewCount.
-  ///
-  /// In pt, this message translates to:
-  /// **'Revisar {count} agora'**
-  String cardsReviewCount(int count);
-
-  /// No description provided for @cardSuspended.
-  ///
-  /// In pt, this message translates to:
-  /// **'Suspenso'**
-  String get cardSuspended;
-
-  /// No description provided for @cardNew.
-  ///
-  /// In pt, this message translates to:
-  /// **'Novo'**
-  String get cardNew;
-
-  /// No description provided for @cardNextReview.
-  ///
-  /// In pt, this message translates to:
-  /// **'Revisão: {when}'**
-  String cardNextReview(String when);
-
-  /// No description provided for @cardOptions.
-  ///
-  /// In pt, this message translates to:
-  /// **'Opções do card'**
-  String get cardOptions;
-
-  /// No description provided for @cardReactivate.
-  ///
-  /// In pt, this message translates to:
-  /// **'Reativar'**
-  String get cardReactivate;
-
-  /// No description provided for @cardSuspend.
-  ///
-  /// In pt, this message translates to:
-  /// **'Suspender'**
-  String get cardSuspend;
 
   /// No description provided for @syncCloudHasData.
   ///
@@ -3874,24 +2296,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 tarefa} other{{count} tarefas}}'**
   String countTasks(int count);
 
-  /// No description provided for @countCards.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
-  String countCards(int count);
-
-  /// No description provided for @countBooks.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 book} other{{count} books}}'**
-  String countBooks(int count);
-
-  /// No description provided for @countPages.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 página} other{{count} páginas}}'**
-  String countPages(int count);
-
   /// No description provided for @backupMerge.
   ///
   /// In pt, this message translates to:
@@ -3940,35 +2344,11 @@ abstract class AppLocalizations {
   /// **'COR'**
   String get pickerColorSection;
 
-  /// No description provided for @pickerEmojiSection.
-  ///
-  /// In pt, this message translates to:
-  /// **'EMOJIS'**
-  String get pickerEmojiSection;
-
   /// No description provided for @pickerSearchIcon.
   ///
   /// In pt, this message translates to:
   /// **'Buscar ícone'**
   String get pickerSearchIcon;
-
-  /// No description provided for @booksNoChildPages.
-  ///
-  /// In pt, this message translates to:
-  /// **'Não contém páginas'**
-  String get booksNoChildPages;
-
-  /// No description provided for @booksExpand.
-  ///
-  /// In pt, this message translates to:
-  /// **'Expandir'**
-  String get booksExpand;
-
-  /// No description provided for @booksCollapse.
-  ///
-  /// In pt, this message translates to:
-  /// **'Recolher'**
-  String get booksCollapse;
 
   /// No description provided for @actionApply.
   ///
@@ -3993,12 +2373,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Detalhes'**
   String get fieldDetails;
-
-  /// No description provided for @fieldStudy.
-  ///
-  /// In pt, this message translates to:
-  /// **'Estudo vinculado'**
-  String get fieldStudy;
 
   /// No description provided for @repeatStarts.
   ///
@@ -4108,126 +2482,6 @@ abstract class AppLocalizations {
   /// **'Primeira vez: {when}'**
   String remindersPreviewFirst(String when);
 
-  /// No description provided for @fieldBooks.
-  ///
-  /// In pt, this message translates to:
-  /// **'Books'**
-  String get fieldBooks;
-
-  /// No description provided for @fieldDecks.
-  ///
-  /// In pt, this message translates to:
-  /// **'Decks'**
-  String get fieldDecks;
-
-  /// No description provided for @studyHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ligue books e decks a esta tarefa para acompanhar no hub e nas métricas.'**
-  String get studyHint;
-
-  /// No description provided for @linkBook.
-  ///
-  /// In pt, this message translates to:
-  /// **'Vincular book'**
-  String get linkBook;
-
-  /// No description provided for @linkDeck.
-  ///
-  /// In pt, this message translates to:
-  /// **'Vincular deck'**
-  String get linkDeck;
-
-  /// No description provided for @newBook.
-  ///
-  /// In pt, this message translates to:
-  /// **'Novo book'**
-  String get newBook;
-
-  /// No description provided for @newDeck.
-  ///
-  /// In pt, this message translates to:
-  /// **'Novo deck'**
-  String get newDeck;
-
-  /// No description provided for @linkBooksTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Vincular books'**
-  String get linkBooksTitle;
-
-  /// No description provided for @linkDecksTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Vincular decks'**
-  String get linkDecksTitle;
-
-  /// No description provided for @noBooksYet.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhum book criado ainda.'**
-  String get noBooksYet;
-
-  /// No description provided for @noDecksYet.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhum deck criado ainda.'**
-  String get noDecksYet;
-
-  /// No description provided for @unlinkItem.
-  ///
-  /// In pt, this message translates to:
-  /// **'Desvincular {name}'**
-  String unlinkItem(String name);
-
-  /// No description provided for @hubLinkedBooks.
-  ///
-  /// In pt, this message translates to:
-  /// **'Books vinculados'**
-  String get hubLinkedBooks;
-
-  /// No description provided for @hubLinkedDecks.
-  ///
-  /// In pt, this message translates to:
-  /// **'Decks vinculados'**
-  String get hubLinkedDecks;
-
-  /// No description provided for @deleteTaskTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Excluir tarefa?'**
-  String get deleteTaskTitle;
-
-  /// No description provided for @deleteTaskAlsoHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Excluir também o que está vinculado a ela:'**
-  String get deleteTaskAlsoHint;
-
-  /// No description provided for @deleteAlsoBooks.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 book (com as páginas)} other{{count} books (com as páginas)}}'**
-  String deleteAlsoBooks(int count);
-
-  /// No description provided for @deleteAlsoPages.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 página vinculada} other{{count} páginas vinculadas}}'**
-  String deleteAlsoPages(int count);
-
-  /// No description provided for @deleteAlsoDecks.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 deck (os cards ficam sem deck)} other{{count} decks (os cards ficam sem deck)}}'**
-  String deleteAlsoDecks(int count);
-
-  /// No description provided for @deleteAlsoNoUndo.
-  ///
-  /// In pt, this message translates to:
-  /// **'O que você marcar aqui não volta com \"Desfazer\".'**
-  String get deleteAlsoNoUndo;
-
   /// No description provided for @repeatTimeHint.
   ///
   /// In pt, this message translates to:
@@ -4275,102 +2529,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Insistir se atrasar'**
   String get formInfoNagTitle;
-
-  /// No description provided for @formInfoStudyTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Estudo vinculado'**
-  String get formInfoStudyTitle;
-
-  /// No description provided for @deckSpeech.
-  ///
-  /// In pt, this message translates to:
-  /// **'Leitura em voz alta'**
-  String get deckSpeech;
-
-  /// No description provided for @deckSpeechHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Usa a voz do próprio celular (texto para fala). Escolha o idioma de cada lado do card.'**
-  String get deckSpeechHint;
-
-  /// No description provided for @deckSpeechFront.
-  ///
-  /// In pt, this message translates to:
-  /// **'Frente'**
-  String get deckSpeechFront;
-
-  /// No description provided for @deckSpeechBack.
-  ///
-  /// In pt, this message translates to:
-  /// **'Verso'**
-  String get deckSpeechBack;
-
-  /// No description provided for @deckSpeechOff.
-  ///
-  /// In pt, this message translates to:
-  /// **'Não ler'**
-  String get deckSpeechOff;
-
-  /// No description provided for @deckSpeechAuto.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ler automaticamente na revisão'**
-  String get deckSpeechAuto;
-
-  /// No description provided for @deckSpeechNoVoices.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhuma voz encontrada. Instale vozes em Ajustes do Android → Texto para fala.'**
-  String get deckSpeechNoVoices;
-
-  /// No description provided for @speakFront.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ouvir frente'**
-  String get speakFront;
-
-  /// No description provided for @speakFrontSlow.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ouvir frente devagar'**
-  String get speakFrontSlow;
-
-  /// No description provided for @speakBack.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ouvir verso'**
-  String get speakBack;
-
-  /// No description provided for @speakBackSlow.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ouvir verso devagar'**
-  String get speakBackSlow;
-
-  /// No description provided for @speechDefault.
-  ///
-  /// In pt, this message translates to:
-  /// **'Voz padrão'**
-  String get speechDefault;
-
-  /// No description provided for @speechDefaultHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Vale para todos os decks que não têm ajuste próprio.'**
-  String get speechDefaultHint;
-
-  /// No description provided for @speechUseDefault.
-  ///
-  /// In pt, this message translates to:
-  /// **'Usar a voz padrão'**
-  String get speechUseDefault;
-
-  /// No description provided for @speechDeckTooltip.
-  ///
-  /// In pt, this message translates to:
-  /// **'Voz do deck'**
-  String get speechDeckTooltip;
 
   /// No description provided for @manualTimeLog.
   ///
@@ -4474,12 +2632,6 @@ abstract class AppLocalizations {
   /// **'Pausada: não aparece no Hoje, nos atrasados nem nos lembretes até ser retomada.'**
   String get pausedBanner;
 
-  /// No description provided for @actionPause.
-  ///
-  /// In pt, this message translates to:
-  /// **'Pausar'**
-  String get actionPause;
-
   /// No description provided for @actionResume.
   ///
   /// In pt, this message translates to:
@@ -4537,19 +2689,19 @@ abstract class AppLocalizations {
   /// No description provided for @searchAllTooltip.
   ///
   /// In pt, this message translates to:
-  /// **'Buscar em tudo'**
+  /// **'Buscar tarefas'**
   String get searchAllTooltip;
 
   /// No description provided for @searchHint.
   ///
   /// In pt, this message translates to:
-  /// **'Buscar tarefas, páginas e cards'**
+  /// **'Buscar tarefas'**
   String get searchHint;
 
   /// No description provided for @searchIntro.
   ///
   /// In pt, this message translates to:
-  /// **'Digite ao menos 2 letras. A busca olha títulos, notas, o texto das páginas e os dois lados dos cards.'**
+  /// **'Digite ao menos 2 letras. A busca olha o título e as notas das tarefas.'**
   String get searchIntro;
 
   /// No description provided for @searchNoResults.
@@ -4675,7 +2827,7 @@ abstract class AppLocalizations {
   /// No description provided for @templatePickHint.
   ///
   /// In pt, this message translates to:
-  /// **'A tarefa é criada com tags, aparência, estimativa, lembretes, subtarefas, books e decks do modelo; depois escolha as datas.'**
+  /// **'A tarefa é criada com tags, aparência, estimativa, lembretes e subtarefas do modelo; depois escolha as datas.'**
   String get templatePickHint;
 
   /// No description provided for @templateDelete.
@@ -4695,60 +2847,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Semana'**
   String get weekReviewShort;
-
-  /// No description provided for @cardsImportFromFile.
-  ///
-  /// In pt, this message translates to:
-  /// **'Carregar arquivo'**
-  String get cardsImportFromFile;
-
-  /// No description provided for @cardsImportTextLabel.
-  ///
-  /// In pt, this message translates to:
-  /// **'Cards (frente;verso)'**
-  String get cardsImportTextLabel;
-
-  /// No description provided for @cardsImportTextHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'apple;maçã\nbook;livro'**
-  String get cardsImportTextHint;
-
-  /// No description provided for @cardsImportTextHelper.
-  ///
-  /// In pt, this message translates to:
-  /// **'Um card por linha, separado por ponto e vírgula (;)'**
-  String get cardsImportTextHelper;
-
-  /// No description provided for @cardsSkipDuplicates.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ignorar frentes já existentes no deck'**
-  String get cardsSkipDuplicates;
-
-  /// No description provided for @cardsDuplicatesSkipped.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 duplicado ignorado.} other{{count} duplicados ignorados.}}'**
-  String cardsDuplicatesSkipped(int count);
-
-  /// No description provided for @cardsAllDuplicates.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{Este card já existe neste deck.} other{Todos os {count} cards já existem neste deck.}}'**
-  String cardsAllDuplicates(int count);
-
-  /// No description provided for @cardsNoneInText.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhum card válido encontrado.'**
-  String get cardsNoneInText;
-
-  /// No description provided for @cardsImportActionCount.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{Importar 1 card} other{Importar {count} cards}}'**
-  String cardsImportActionCount(int count);
 
   /// No description provided for @navTags.
   ///
@@ -4828,72 +2926,6 @@ abstract class AppLocalizations {
   /// **'Ver tarefas'**
   String get tagViewTasks;
 
-  /// No description provided for @cardsSearchHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Buscar cards'**
-  String get cardsSearchHint;
-
-  /// No description provided for @cardsFilterAll.
-  ///
-  /// In pt, this message translates to:
-  /// **'Todos'**
-  String get cardsFilterAll;
-
-  /// No description provided for @cardsFilterDue.
-  ///
-  /// In pt, this message translates to:
-  /// **'Vencidos'**
-  String get cardsFilterDue;
-
-  /// No description provided for @cardsFilterNew.
-  ///
-  /// In pt, this message translates to:
-  /// **'Novos'**
-  String get cardsFilterNew;
-
-  /// No description provided for @cardsFilterSuspended.
-  ///
-  /// In pt, this message translates to:
-  /// **'Suspensos'**
-  String get cardsFilterSuspended;
-
-  /// No description provided for @cardsExportCsv.
-  ///
-  /// In pt, this message translates to:
-  /// **'Exportar CSV'**
-  String get cardsExportCsv;
-
-  /// No description provided for @cardsExportSubtitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count, plural, =1{1 card pronto no formato frente;verso.} other{{count} cards prontos no formato frente;verso.}}'**
-  String cardsExportSubtitle(int count);
-
-  /// No description provided for @cardsExportCopy.
-  ///
-  /// In pt, this message translates to:
-  /// **'Copiar CSV'**
-  String get cardsExportCopy;
-
-  /// No description provided for @cardsExportSaveFile.
-  ///
-  /// In pt, this message translates to:
-  /// **'Salvar arquivo'**
-  String get cardsExportSaveFile;
-
-  /// No description provided for @cardsCsvCopied.
-  ///
-  /// In pt, this message translates to:
-  /// **'CSV copiado.'**
-  String get cardsCsvCopied;
-
-  /// No description provided for @cardsCsvSaved.
-  ///
-  /// In pt, this message translates to:
-  /// **'Arquivo CSV salvo.'**
-  String get cardsCsvSaved;
-
   /// No description provided for @navTrash.
   ///
   /// In pt, this message translates to:
@@ -4918,12 +2950,6 @@ abstract class AppLocalizations {
   /// **'Tudo'**
   String get trashFilterAll;
 
-  /// No description provided for @trashFilterCards.
-  ///
-  /// In pt, this message translates to:
-  /// **'Cards'**
-  String get trashFilterCards;
-
   /// No description provided for @trashKindTask.
   ///
   /// In pt, this message translates to:
@@ -4935,30 +2961,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Tag'**
   String get trashKindTag;
-
-  /// No description provided for @trashKindDeck.
-  ///
-  /// In pt, this message translates to:
-  /// **'Deck'**
-  String get trashKindDeck;
-
-  /// No description provided for @trashKindCard.
-  ///
-  /// In pt, this message translates to:
-  /// **'Card'**
-  String get trashKindCard;
-
-  /// No description provided for @trashKindBook.
-  ///
-  /// In pt, this message translates to:
-  /// **'Book'**
-  String get trashKindBook;
-
-  /// No description provided for @trashKindPage.
-  ///
-  /// In pt, this message translates to:
-  /// **'Página'**
-  String get trashKindPage;
 
   /// No description provided for @trashRestore.
   ///
@@ -5104,137 +3106,11 @@ abstract class AppLocalizations {
   /// **'Salvar no Cadence'**
   String get shareReceiveTitle;
 
-  /// No description provided for @shareTargetTask.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tarefa'**
-  String get shareTargetTask;
-
-  /// No description provided for @shareTargetCard.
-  ///
-  /// In pt, this message translates to:
-  /// **'Card'**
-  String get shareTargetCard;
-
-  /// No description provided for @shareTargetNote.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nota'**
-  String get shareTargetNote;
-
   /// No description provided for @shareSavedTask.
   ///
   /// In pt, this message translates to:
   /// **'Tarefa salva.'**
   String get shareSavedTask;
-
-  /// No description provided for @shareSavedCard.
-  ///
-  /// In pt, this message translates to:
-  /// **'Card salvo.'**
-  String get shareSavedCard;
-
-  /// No description provided for @shareSavedNote.
-  ///
-  /// In pt, this message translates to:
-  /// **'Página salva no book.'**
-  String get shareSavedNote;
-
-  /// No description provided for @shareDefaultBook.
-  ///
-  /// In pt, this message translates to:
-  /// **'Notas rápidas'**
-  String get shareDefaultBook;
-
-  /// No description provided for @shareSwapSides.
-  ///
-  /// In pt, this message translates to:
-  /// **'Inverter frente e verso'**
-  String get shareSwapSides;
-
-  /// No description provided for @shareNoteContent.
-  ///
-  /// In pt, this message translates to:
-  /// **'Conteúdo'**
-  String get shareNoteContent;
-
-  /// No description provided for @reviewPracticeTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Prática livre'**
-  String get reviewPracticeTitle;
-
-  /// No description provided for @reviewPracticeButton.
-  ///
-  /// In pt, this message translates to:
-  /// **'Praticar'**
-  String get reviewPracticeButton;
-
-  /// No description provided for @reviewPracticeBanner.
-  ///
-  /// In pt, this message translates to:
-  /// **'Sem alterar o agendamento'**
-  String get reviewPracticeBanner;
-
-  /// No description provided for @reviewReversedBadge.
-  ///
-  /// In pt, this message translates to:
-  /// **'Verso → Frente'**
-  String get reviewReversedBadge;
-
-  /// No description provided for @reviewToggleReversed.
-  ///
-  /// In pt, this message translates to:
-  /// **'Inverter frente e verso'**
-  String get reviewToggleReversed;
-
-  /// No description provided for @reviewPracticeNormal.
-  ///
-  /// In pt, this message translates to:
-  /// **'Frente → Verso'**
-  String get reviewPracticeNormal;
-
-  /// No description provided for @reviewPracticeNormalHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Estude todos os cards sem alterar o FSRS.'**
-  String get reviewPracticeNormalHint;
-
-  /// No description provided for @reviewPracticeReversed.
-  ///
-  /// In pt, this message translates to:
-  /// **'Invertido (Verso → Frente)'**
-  String get reviewPracticeReversed;
-
-  /// No description provided for @reviewPracticeReversedHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Começa pelo verso — ideal para idiomas.'**
-  String get reviewPracticeReversedHint;
-
-  /// No description provided for @reviewPracticeAgain.
-  ///
-  /// In pt, this message translates to:
-  /// **'Repetir depois'**
-  String get reviewPracticeAgain;
-
-  /// No description provided for @reviewPracticeNext.
-  ///
-  /// In pt, this message translates to:
-  /// **'Acertei'**
-  String get reviewPracticeNext;
-
-  /// No description provided for @reviewPracticeEmpty.
-  ///
-  /// In pt, this message translates to:
-  /// **'Nenhum card ativo para praticar.'**
-  String get reviewPracticeEmpty;
-
-  /// No description provided for @reviewPracticeRestart.
-  ///
-  /// In pt, this message translates to:
-  /// **'Praticar novamente'**
-  String get reviewPracticeRestart;
 
   /// No description provided for @settingsDailyGoals.
   ///
@@ -5248,23 +3124,11 @@ abstract class AppLocalizations {
   /// **'Meta de foco (min/dia)'**
   String get settingsDailyFocusGoal;
 
-  /// No description provided for @settingsDailyReviewGoal.
-  ///
-  /// In pt, this message translates to:
-  /// **'Meta de revisões (cards/dia)'**
-  String get settingsDailyReviewGoal;
-
   /// No description provided for @settingsDailyGoalOff.
   ///
   /// In pt, this message translates to:
   /// **'Desativada'**
   String get settingsDailyGoalOff;
-
-  /// No description provided for @settingsDailyReviewGoalValue.
-  ///
-  /// In pt, this message translates to:
-  /// **'{count} cards/dia'**
-  String settingsDailyReviewGoalValue(int count);
 
   /// No description provided for @dailyGoalFocusToday.
   ///
@@ -5272,11 +3136,11 @@ abstract class AppLocalizations {
   /// **'Foco hoje'**
   String get dailyGoalFocusToday;
 
-  /// No description provided for @dailyGoalReviewsToday.
+  /// No description provided for @countTags.
   ///
   /// In pt, this message translates to:
-  /// **'Revisões hoje'**
-  String get dailyGoalReviewsToday;
+  /// **'{count, plural, =1{1 tag} other{{count} tags}}'**
+  String countTags(int count);
 }
 
 class _AppLocalizationsDelegate

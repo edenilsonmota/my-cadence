@@ -4,9 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_cadence/data/db/database.dart';
-import 'package:my_cadence/data/repositories/books_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
-import 'package:my_cadence/features/books/book_attachments.dart';
 import 'package:my_cadence/features/sync/application/manual_backup.dart';
 import 'package:my_cadence/features/sync/data/file_transport.dart';
 import 'package:my_cadence/features/sync/data/snapshot_repository.dart';
@@ -48,12 +46,10 @@ void main() {
     final backup = backupOf(b, dir);
     final preview = backup.preview(bytes);
     expect(
-      (preview.tasks, preview.cards, preview.books, preview.pages),
+      (preview.tasks, preview.tags),
       (
         2, // a excluída não conta
         1,
-        1,
-        2,
       ),
     );
     final counts = await backup.importMerge(preview);
@@ -252,58 +248,5 @@ void main() {
     await settle(tester);
     final tasks = await tester.runAsync(() => db.select(db.tasks).get());
     expect(tasks!.single.title, 'Da cópia');
-  });
-
-  test('backup com imagens exporta .zip e restaura anexos na importação', () async {
-    final dirA = Directory.systemTemp.createTempSync('bkp_attach_a_');
-    final dirB = Directory.systemTemp.createTempSync('bkp_attach_b_');
-    final storeDir = Directory.systemTemp.createTempSync('bkp_store_');
-    addTearDown(() {
-      dirA.deleteSync(recursive: true);
-      dirB.deleteSync(recursive: true);
-      storeDir.deleteSync(recursive: true);
-    });
-    final storeA = AttachmentStore(() async => dirA);
-    final storeB = AttachmentStore(() async => dirB);
-
-    final dbA = openTestDb();
-    final dbB = openTestDb();
-    final bytes = Uint8List.fromList([7, 8, 9]);
-    final url = await storeA.saveBytes(bytes, extension: 'png');
-    final name = attachmentNameFromUrl(url)!;
-    final booksA = BooksRepository(dbA.booksDao);
-    final bookId = await booksA.createBook(title: 'Álbum');
-    await booksA.createPage(
-      notebookId: bookId,
-      title: 'Foto',
-      content:
-          '{"document":{"children":[{"type":"image","data":{"url":"$url"}}]}}',
-    );
-
-    final backupA = ManualBackup(
-      SnapshotRepository(dbA),
-      () async => LocalBackupStore(storeDir),
-      () => now,
-      attachments: storeA,
-    );
-    final exported = await backupA.export();
-    expect(exported.name, endsWith('.zip'));
-    expect(exported.attachments[name], bytes);
-
-    final archiveBytes = BackupFile.encodeArchive(
-      exported.snapshot,
-      exported.attachments,
-    );
-    final backupB = ManualBackup(
-      SnapshotRepository(dbB),
-      () async => LocalBackupStore(storeDir),
-      () => now,
-      attachments: storeB,
-    );
-    final preview = backupB.preview(archiveBytes);
-    expect(preview.books, 1);
-    expect(preview.pages, 1);
-    await backupB.importMerge(preview);
-    expect(await storeB.readLocal(name), bytes);
   });
 }

@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:http/http.dart' as http;
 import 'package:my_cadence/features/sync/data/google_account.dart';
 import 'package:my_cadence/features/sync/domain/snapshot.dart';
@@ -38,22 +36,16 @@ class FakeAccountApi implements GoogleAccountApi {
   Future<void> invalidateDriveToken() async {}
 }
 
-/// "Drive" em memória, com versão que muda a cada gravação e anexos binários.
-class FakeSyncTransport implements SyncTransport, AttachmentSyncTransport {
+/// "Drive" em memória, com versão que muda a cada gravação.
+class FakeSyncTransport implements SyncTransport {
   String? _json;
   int _version = 0;
   int fetches = 0;
   int pushes = 0;
   int versionChecks = 0;
-  int attachmentUploads = 0;
-  int attachmentDownloads = 0;
-  final Map<String, Uint8List> attachments = {};
 
   /// Falha com [SyncOfflineException] nas próximas N chamadas.
   int offlineCalls = 0;
-
-  /// Falha só o envio das próximas N imagens.
-  int failUploads = 0;
 
   /// Chamado depois de cada fetch (simula outro aparelho no meio).
   Future<void> Function()? afterFetch;
@@ -101,30 +93,5 @@ class FakeSyncTransport implements SyncTransport, AttachmentSyncTransport {
     pushes++;
     store(snapshot);
     return currentVersion!;
-  }
-
-  @override
-  Future<Set<String>> listAttachments() async {
-    _maybeOffline();
-    return attachments.keys.toSet();
-  }
-
-  @override
-  Future<void> uploadAttachment(String name, Uint8List bytes) async {
-    _maybeOffline();
-    if (failUploads > 0) {
-      failUploads--;
-      throw const SyncOfflineException();
-    }
-    attachmentUploads++;
-    attachments[name] = Uint8List.fromList(bytes);
-  }
-
-  @override
-  Future<Uint8List?> downloadAttachment(String name) async {
-    _maybeOffline();
-    final data = attachments[name];
-    if (data != null) attachmentDownloads++;
-    return data == null ? null : Uint8List.fromList(data);
   }
 }

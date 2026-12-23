@@ -22,7 +22,6 @@ import '../../shared/widgets/tag_chip.dart';
 import 'alarms.dart';
 import 'hub/hub_tools.dart';
 import 'reminder_offsets.dart';
-import 'task_delete.dart';
 import 'task_providers.dart';
 import 'templates.dart';
 import 'widgets/reschedule_sheet.dart';
@@ -64,11 +63,9 @@ class _TaskHub extends ConsumerWidget {
   final Task task;
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    final plan = await askDeleteExtras(context, ref, task);
-    if (plan == null || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
-    await deleteWithUndo(messenger, ref, task, plan: plan);
+    await deleteWithUndo(messenger, ref, task);
   }
 
   Future<void> _pickAppearance(BuildContext context, WidgetRef ref) async {

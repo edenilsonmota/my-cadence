@@ -50,20 +50,6 @@ final statsSessionsProvider = StreamProvider.autoDispose<List<PomodoroSession>>(
   },
 );
 
-/// Revisões do último ano (gráfico, taxa de acerto e sequência).
-final statsReviewLogsProvider = StreamProvider.autoDispose<List<ReviewLog>>((
-  ref,
-) {
-  final today = ref.watch(todayProvider);
-  return ref
-      .watch(cardsRepositoryProvider)
-      .watchReviewLogsSince(addDays(today, -365));
-});
-
-final statsCardsProvider = StreamProvider.autoDispose<List<Flashcard>>(
-  (ref) => ref.watch(cardsRepositoryProvider).watchCards(),
-);
-
 /// Conclusões de rotina no período do heatmap.
 final statsCompletionsProvider =
     StreamProvider.autoDispose<List<TaskCompletion>>((ref) {

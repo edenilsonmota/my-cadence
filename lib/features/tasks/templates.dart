@@ -16,7 +16,7 @@ final templatesProvider = StreamProvider.autoDispose<List<TaskTemplate>>(
   (ref) => ref.watch(templatesRepositoryProvider).watchTemplates(),
 );
 
-/// Pergunta o nome e salva [task] como modelo (com tags, books, decks e os
+/// Pergunta o nome e salva [task] como modelo (com tags e os
 /// títulos das subtarefas).
 Future<void> saveTaskAsTemplate(
   BuildContext context,
@@ -26,8 +26,6 @@ Future<void> saveTaskAsTemplate(
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final tasks = ref.read(tasksRepositoryProvider);
-  final books = ref.read(booksRepositoryProvider);
-  final cards = ref.read(cardsRepositoryProvider);
   final templates = ref.read(templatesRepositoryProvider);
   final name = await showTextInputDialog(
     context,
@@ -40,12 +38,6 @@ Future<void> saveTaskAsTemplate(
   final data = TaskTemplateData.fromTask(
     task,
     tagIds: [for (final t in await tasks.watchTagsOfTask(task.id).first) t.id],
-    notebookIds: [
-      for (final b in await books.watchLinkedNotebooks(task.id).first) b.id,
-    ],
-    deckIds: [
-      for (final d in await cards.watchLinkedDecks(task.id).first) d.id,
-    ],
     subtasks: [
       for (final s in await tasks.watchSubtasks(task.id).first) s.title,
     ],
@@ -64,8 +56,6 @@ Future<String> createTaskFromTemplate(
   TaskTemplateData data,
 ) async {
   final tasks = container.read(tasksRepositoryProvider);
-  final books = container.read(booksRepositoryProvider);
-  final cards = container.read(cardsRepositoryProvider);
   final offsets = data.reminderOffsets;
   final id = await tasks.createTask(
     title: data.title,
@@ -86,16 +76,6 @@ Future<String> createTaskFromTemplate(
   await tasks.setTaskTags(id, {
     for (final t in data.tagIds)
       if (liveTags.contains(t)) t,
-  });
-  final liveBooks = {for (final b in await books.watchBooks().first) b.id};
-  await books.setTaskNotebooks(id, {
-    for (final b in data.notebookIds)
-      if (liveBooks.contains(b)) b,
-  });
-  final liveDecks = {for (final d in await cards.watchDecks().first) d.id};
-  await cards.setTaskDecks(id, {
-    for (final d in data.deckIds)
-      if (liveDecks.contains(d)) d,
   });
   for (final title in data.subtasks) {
     await tasks.createTask(title: title, parentId: id);

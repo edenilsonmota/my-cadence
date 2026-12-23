@@ -16,10 +16,6 @@ import '../../shared/widgets/number_stepper.dart';
 import '../../shared/widgets/section_header.dart';
 import '../../shared/widgets/skeleton.dart';
 import '../../shared/widgets/tag_chip.dart';
-import '../../shared/widgets/text_input_dialog.dart';
-import '../books/book_tree.dart';
-import '../books/books_providers.dart';
-import '../cards/card_form_sheet.dart' show decksProvider;
 import 'alarm_diagnostics.dart';
 import 'alarms.dart';
 import 'reminder_offsets.dart';
@@ -109,12 +105,8 @@ class _TaskFormPageState extends ConsumerState<TaskFormPage> {
   Future<void> _load() async {
     // Repositórios lidos antes dos awaits (a tela pode sair no meio).
     final repo = ref.read(tasksRepositoryProvider);
-    final booksRepo = ref.read(booksRepositoryProvider);
-    final cardsRepo = ref.read(cardsRepositoryProvider);
     final task = await repo.getTask(widget.taskId!);
     final tags = await repo.watchTagsOfTask(widget.taskId!).first;
-    final books = await booksRepo.watchLinkedNotebooks(widget.taskId!).first;
-    final decks = await cardsRepo.watchLinkedDecks(widget.taskId!).first;
     if (!mounted) return;
     if (task == null) {
       Navigator.of(context).pop();
@@ -122,12 +114,7 @@ class _TaskFormPageState extends ConsumerState<TaskFormPage> {
     }
     setState(() {
       _original = task;
-      _draft = TaskDraft.fromTask(
-        task,
-        {for (final t in tags) t.id},
-        notebookIds: {for (final b in books) b.id},
-        deckIds: {for (final d in decks) d.id},
-      );
+      _draft = TaskDraft.fromTask(task, {for (final t in tags) t.id});
       _title.text = task.title;
       _notes.text = task.notes ?? '';
     });
@@ -201,10 +188,6 @@ class _TaskFormPageState extends ConsumerState<TaskFormPage> {
       );
     }
     await repo.setTaskTags(id, draft.tagIds);
-    await ref
-        .read(booksRepositoryProvider)
-        .setTaskNotebooks(id, draft.notebookIds);
-    await ref.read(cardsRepositoryProvider).setTaskDecks(id, draft.deckIds);
     if (f.reminderMinutesBefore != null || f.reminderOffsets != null) {
       // Android 13+ e iOS pedem permissão para notificar; pergunta na hora em
       // que o primeiro lembrete é criado.
@@ -265,7 +248,6 @@ class _TaskFormPageState extends ConsumerState<TaskFormPage> {
             '${l10n.reminderModeAlarm}: ${l10n.reminderModeAlarmHint}',
       ),
       (l10n.formInfoNagTitle, l10n.nagHint(maxNagRepeats)),
-      (l10n.formInfoStudyTitle, l10n.studyHint),
     ];
     showModalBottomSheet<void>(
       context: context,
@@ -332,13 +314,6 @@ class _TaskFormPageState extends ConsumerState<TaskFormPage> {
           _Hint(l10n.remindersNeedDate)
         else
           ..._reminderFields(context, d),
-        _Section(l10n.fieldStudy),
-        _LinkedStudy(
-          notebookIds: d.notebookIds,
-          deckIds: d.deckIds,
-          onBooks: (ids) => _edit((d) => d.notebookIds = ids),
-          onDecks: (ids) => _edit((d) => d.deckIds = ids),
-        ),
         _Section(l10n.fieldDetails),
         _Label(l10n.fieldPriority, first: true),
         SegmentedButton<int>(
@@ -797,228 +772,6 @@ class _TimeRangeRow extends StatelessWidget {
             onPressed: () => onStart(null),
           ),
       ],
-    );
-  }
-}
-
-/// Books e decks já existentes ligados à tarefa: chips para desvincular,
-/// "Vincular" abre a lista e "Novo" cria na hora e já vincula.
-class _LinkedStudy extends ConsumerWidget {
-  const _LinkedStudy({
-    required this.notebookIds,
-    required this.deckIds,
-    required this.onBooks,
-    required this.onDecks,
-  });
-
-  final Set<String> notebookIds;
-  final Set<String> deckIds;
-  final ValueChanged<Set<String>> onBooks;
-  final ValueChanged<Set<String>> onDecks;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final books = ref.watch(booksProvider).value ?? const <Notebook>[];
-    final decks = ref.watch(decksProvider).value ?? const <Deck>[];
-
-    // Repositórios lidos antes dos diálogos (ver `_TagPicker._createTag`).
-    final booksRepo = ref.read(booksRepositoryProvider);
-    final cardsRepo = ref.read(cardsRepositoryProvider);
-
-    Future<void> createBook() async {
-      final title = await showTextInputDialog(
-        context,
-        title: l10n.newBook,
-        label: l10n.fieldTitle,
-      );
-      if (title == null || title.trim().isEmpty) return;
-      final id = await booksRepo.createBook(title: title.trim());
-      onBooks({...notebookIds, id});
-    }
-
-    Future<void> createDeck() async {
-      final name = await showTextInputDialog(
-        context,
-        title: l10n.newDeck,
-        label: l10n.reviewNameLabel,
-      );
-      if (name == null || name.trim().isEmpty) return;
-      final id = await cardsRepo.createDeck(name: name.trim());
-      onDecks({...deckIds, id});
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _Label(l10n.fieldBooks),
-        _LinkChips(
-          items: [
-            for (final b in books)
-              (id: b.id, label: notebookPathLabel(b, books)),
-          ],
-          selected: notebookIds,
-          icon: AppIcons.book,
-          linkLabel: l10n.linkBook,
-          newLabel: l10n.newBook,
-          pickerTitle: l10n.linkBooksTitle,
-          emptyLabel: l10n.noBooksYet,
-          onChanged: onBooks,
-          onCreate: createBook,
-        ),
-        _Label(l10n.fieldDecks),
-        _LinkChips(
-          items: [for (final d in decks) (id: d.id, label: d.name)],
-          selected: deckIds,
-          icon: AppIcons.deck,
-          linkLabel: l10n.linkDeck,
-          newLabel: l10n.newDeck,
-          pickerTitle: l10n.linkDecksTitle,
-          emptyLabel: l10n.noDecksYet,
-          onChanged: onDecks,
-          onCreate: createDeck,
-        ),
-      ],
-    );
-  }
-}
-
-typedef _LinkItem = ({String id, String label});
-
-class _LinkChips extends StatelessWidget {
-  const _LinkChips({
-    required this.items,
-    required this.selected,
-    required this.icon,
-    required this.linkLabel,
-    required this.newLabel,
-    required this.pickerTitle,
-    required this.emptyLabel,
-    required this.onChanged,
-    required this.onCreate,
-  });
-
-  final List<_LinkItem> items;
-  final Set<String> selected;
-  final IconData icon;
-  final String linkLabel;
-  final String newLabel;
-  final String pickerTitle;
-  final String emptyLabel;
-  final ValueChanged<Set<String>> onChanged;
-  final VoidCallback onCreate;
-
-  Future<void> _pick(BuildContext context) async {
-    _dropFocus();
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => _PickManySheet(
-        title: pickerTitle,
-        items: items,
-        initial: selected,
-        icon: icon,
-        emptyLabel: emptyLabel,
-        onChanged: onChanged,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final linked = items.where((i) => selected.contains(i.id));
-    return Wrap(
-      spacing: context.space.sm,
-      runSpacing: context.space.xs,
-      children: [
-        for (final item in linked)
-          InputChip(
-            avatar: Icon(icon),
-            label: Text(item.label),
-            deleteIcon: const Icon(AppIcons.close, size: AppIconSize.meta),
-            deleteButtonTooltipMessage: l10n.unlinkItem(item.label),
-            onDeleted: () => onChanged({...selected}..remove(item.id)),
-          ),
-        ActionChip(
-          avatar: const Icon(AppIcons.link),
-          label: Text(linkLabel),
-          onPressed: () => _pick(context),
-        ),
-        ActionChip(
-          avatar: const Icon(AppIcons.add),
-          label: Text(newLabel),
-          onPressed: onCreate,
-        ),
-      ],
-    );
-  }
-}
-
-/// Lista com caixas de seleção; cada toque já aplica (fechar só sai).
-class _PickManySheet extends StatefulWidget {
-  const _PickManySheet({
-    required this.title,
-    required this.items,
-    required this.initial,
-    required this.icon,
-    required this.emptyLabel,
-    required this.onChanged,
-  });
-
-  final String title;
-  final List<_LinkItem> items;
-  final Set<String> initial;
-  final IconData icon;
-  final String emptyLabel;
-  final ValueChanged<Set<String>> onChanged;
-
-  @override
-  State<_PickManySheet> createState() => _PickManySheetState();
-}
-
-class _PickManySheetState extends State<_PickManySheet> {
-  late final Set<String> _selected = {...widget.initial};
-
-  @override
-  Widget build(BuildContext context) {
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.6,
-      builder: (context, controller) => ListView(
-        controller: controller,
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              context.space.page,
-              0,
-              context.space.page,
-              context.space.sm,
-            ),
-            child: Text(widget.title, style: context.text.titleMedium),
-          ),
-          if (widget.items.isEmpty)
-            ListTile(
-              leading: Icon(widget.icon),
-              title: Text(widget.emptyLabel),
-            ),
-          for (final item in widget.items)
-            CheckboxListTile(
-              value: _selected.contains(item.id),
-              secondary: Icon(widget.icon),
-              title: Text(item.label),
-              onChanged: (on) {
-                setState(
-                  () => on == true
-                      ? _selected.add(item.id)
-                      : _selected.remove(item.id),
-                );
-                widget.onChanged({..._selected});
-              },
-            ),
-        ],
-      ),
     );
   }
 }

@@ -2,8 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_cadence/app/l10n/locale_settings.dart';
 import 'package:my_cadence/core/dates.dart';
 import 'package:my_cadence/core/recurrence.dart';
-import 'package:my_cadence/features/books/books_format.dart';
-import 'package:my_cadence/features/cards/fsrs_bridge.dart';
 import 'package:my_cadence/features/sync/domain/snapshot.dart';
 
 void main() {
@@ -61,28 +59,6 @@ void main() {
       expect(weekly.describe(lang: 'pt'), 'Toda semana: seg e sex');
       expect(weekly.describe(lang: 'en'), 'Every week: Mon and Fri');
       expect(weekly.describe(lang: 'es'), 'Cada semana: lun y vie');
-    });
-
-    test('books_format (pagesLabel e editedLabel) respeitam o idioma', () {
-      expect(pagesLabel(0, lang: 'en'), '0 pages');
-      expect(pagesLabel(1, lang: 'en'), '1 page');
-      expect(pagesLabel(3, lang: 'en'), '3 pages');
-      expect(pagesLabel(0, lang: 'es'), '0 páginas');
-      expect(pagesLabel(1, lang: 'es'), '1 página');
-      expect(pagesLabel(3, lang: 'es'), '3 páginas');
-
-      expect(editedLabel(today, today, lang: 'en'), 'edited today');
-      expect(editedLabel(today, today, lang: 'es'), 'editado hoy');
-    });
-
-    test('formatInterval formata meses e anos em pt, en e es', () {
-      expect(formatInterval(const Duration(days: 60), lang: 'pt'), '2 meses');
-      expect(formatInterval(const Duration(days: 60), lang: 'en'), '2 mo');
-      expect(formatInterval(const Duration(days: 60), lang: 'es'), '2 meses');
-
-      expect(formatInterval(const Duration(days: 365), lang: 'pt'), '1 ano');
-      expect(formatInterval(const Duration(days: 365), lang: 'en'), '1 yr');
-      expect(formatInterval(const Duration(days: 365), lang: 'es'), '1 año');
     });
   });
 }

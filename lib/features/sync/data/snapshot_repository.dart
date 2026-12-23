@@ -158,7 +158,7 @@ class SnapshotRepository {
 
   /// O aparelho tem dados da pessoa (para a pergunta da primeira conexão)?
   Future<bool> hasUserData() async {
-    for (final name in ['tasks', 'flashcards', 'notebooks', 'decks', 'tags']) {
+    for (final name in ['tasks', 'tags']) {
       final row = await _db
           .customSelect(
             'SELECT 1 FROM "$name" WHERE deleted_at IS NULL LIMIT 1',

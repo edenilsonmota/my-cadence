@@ -22,12 +22,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navAgenda => 'Agenda';
 
   @override
-  String get navReview => 'Revisar';
-
-  @override
-  String get navBooks => 'Books';
-
-  @override
   String get navPomodoro => 'Pomodoro';
 
   @override
@@ -56,9 +50,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get actionUndo => 'Desfazer';
-
-  @override
-  String get actionRedo => 'Refazer';
 
   @override
   String get actionClose => 'Fechar';
@@ -181,11 +172,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String navBarMaxLimit(int max) {
-    return 'Máximo de $max abas atingido';
-  }
-
-  @override
   String get navBarDrawerHint => 'Acessível pelo menu lateral';
 
   @override
@@ -195,24 +181,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String navBarDragSemantics(String label) {
     return 'Arrastar $label';
   }
-
-  @override
-  String get settingsFlashcards => 'Flashcards';
-
-  @override
-  String get settingsNewCardsPerDay => 'Cards novos por dia';
-
-  @override
-  String get settingsDesiredRetention => 'Retenção desejada';
-
-  @override
-  String settingsDesiredRetentionHint(int percent) {
-    return '$percent%: mais alta = revisões mais frequentes';
-  }
-
-  @override
-  String get settingsDesiredRetentionSemantics =>
-      'Retenção desejada em porcentagem';
 
   @override
   String get settingsPomodoro => 'Pomodoro';
@@ -350,9 +318,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tasksFilterAndSort => 'Filtrar e ordenar';
 
   @override
-  String get tasksEmpty => 'Nenhuma tarefa ainda.';
-
-  @override
   String get tasksNoMatches => 'Nenhuma tarefa com esses filtros.';
 
   @override
@@ -424,13 +389,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fieldNotes => 'Notas';
 
   @override
-  String get fieldType => 'Tipo';
-
-  @override
   String get fieldPriority => 'Prioridade';
-
-  @override
-  String get fieldDates => 'Datas';
 
   @override
   String get fieldAllDay => 'Dia inteiro';
@@ -463,19 +422,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get repeatEvery => 'A cada';
 
   @override
-  String get repeatUntil => 'Até';
-
-  @override
-  String get repeatNoEnd => 'Sem fim';
-
-  @override
   String get fieldAlarm => 'Alarme';
 
   @override
   String get fieldReminder => 'Lembrete';
-
-  @override
-  String get alarmNeedDue => 'Defina um prazo para usar alarme.';
 
   @override
   String get reminderNone => 'Nenhum';
@@ -502,9 +452,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get reminder1Day => '1 dia antes';
 
   @override
-  String get fieldEstimatedPomodoros => 'Pomodoros estimados';
-
-  @override
   String get fieldTags => 'Tags';
 
   @override
@@ -515,12 +462,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get appearanceCustom => 'Personalizado';
-
-  @override
-  String get appearanceDefault => 'Padrão';
-
-  @override
-  String get appearanceTapToChange => 'Toque para trocar';
 
   @override
   String get appearanceInherited =>
@@ -627,92 +568,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get agendaCompletedPomodoros => 'Pomodoros realizados';
 
   @override
-  String get reviewNewDeck => 'Novo deck';
-
-  @override
-  String get reviewImportCsv => 'Importar CSV';
-
-  @override
-  String get reviewNewCard => 'Novo card';
-
-  @override
-  String get reviewLoadError => 'Não foi possível carregar os cards.';
-
-  @override
-  String get reviewEmpty =>
-      'Nenhum card criado.\nCrie um no + ou importe um CSV.';
-
-  @override
-  String get reviewNow => 'Revisar agora';
-
-  @override
-  String get reviewAllCards => 'Todos os cards';
-
-  @override
-  String get reviewDecks => 'Decks';
-
-  @override
   String get reviewNameLabel => 'Nome';
-
-  @override
-  String get booksImportMarkdown => 'Importar Markdown';
-
-  @override
-  String get booksNew => 'Novo book';
-
-  @override
-  String get booksNewFolder => 'Nova pasta';
-
-  @override
-  String get booksNewSubBook => 'Novo sub-book';
-
-  @override
-  String get booksNewSubFolder => 'Nova subpasta';
-
-  @override
-  String get booksMoveTo => 'Mover para…';
-
-  @override
-  String get booksRootLevel => 'Raiz (sem pasta)';
-
-  @override
-  String get booksNavigationMenu => 'Navegar nos books';
-
-  @override
-  String get booksSubBooksSection => 'Sub-books e pastas';
-
-  @override
-  String get booksPagesSection => 'Páginas';
-
-  @override
-  String get booksFolderEmpty =>
-      'Esta pasta está vazia.\nCrie um book ou subpasta aqui.';
-
-  @override
-  String get booksFolderDeleteMessage =>
-      'Todos os sub-books, subpastas e páginas dentro desta pasta serão excluídos.';
-
-  @override
-  String get booksDeleteTreeMessage =>
-      'Todas as páginas e sub-books dentro deste book serão excluídos.';
-
-  @override
-  String booksItemsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count itens',
-      one: '1 item',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get booksLoadError => 'Não foi possível carregar os books.';
-
-  @override
-  String get booksEmpty =>
-      'Nenhum book criado.\nCrie um no + ou importe arquivos .md.';
 
   @override
   String get statsFocusTime => 'Tempo de foco';
@@ -748,40 +604,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get statsGroupTag => 'Tag';
 
   @override
-  String get statsGroupType => 'Tipo';
-
-  @override
   String get statsNoFocusGroup => 'Nenhum foco no período.';
-
-  @override
-  String get statsEstimatedVsDone => 'Pomodoros: estimado × realizado';
-
-  @override
-  String get statsNoEstimated => 'Nenhuma tarefa com pomodoros estimados.';
-
-  @override
-  String get statsReviews => 'Revisões';
-
-  @override
-  String get statsAccuracy30Days => 'Acerto (30 dias)';
-
-  @override
-  String get statsStreakDay => 'Dia seguido';
-
-  @override
-  String get statsStreakDays => 'Dias seguidos';
-
-  @override
-  String get statsReviewsPerDay => 'Revisões por dia';
-
-  @override
-  String get statsNoReviews14Days => 'Nenhuma revisão nos últimos 14 dias.';
-
-  @override
-  String get statsDueNext7Days => 'Cards a vencer nos próximos 7 dias';
-
-  @override
-  String get statsNoDueThisWeek => 'Nenhum card a vencer nesta semana.';
 
   @override
   String get statsRoutinesDone => 'Rotinas concluídas';
@@ -975,27 +798,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get hubAdd => 'ADICIONAR';
 
   @override
-  String get hubFlashcard => 'Flashcard';
-
-  @override
-  String get hubPage => 'Página';
-
-  @override
-  String get hubPages => 'Páginas';
-
-  @override
-  String get hubNewPage => 'Nova página';
-
-  @override
-  String get hubNoCardsYet => 'Nenhum card ainda';
-
-  @override
-  String get hubReviewTask => 'Revisar desta tarefa';
-
-  @override
-  String get hubCard => 'Card';
-
-  @override
   String hubFocusTimeValue(String duration) {
     return 'Tempo de foco: $duration';
   }
@@ -1013,33 +815,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get unitSessions => 'sessões';
-
-  @override
-  String get hubNoPagesYet => 'Nenhuma página ainda';
-
-  @override
-  String get hubUnlink => 'Desvincular';
-
-  @override
-  String get hubOpenNotebook => 'Abrir caderno';
-
-  @override
-  String get hubLinkExistingPage => 'Vincular página existente';
-
-  @override
-  String get hubLinkPage => 'Vincular página';
-
-  @override
-  String get hubNoBookPages => 'Nenhuma página em books ainda.';
-
-  @override
-  String get hubNoBookPagesHint =>
-      'Crie páginas na aba Books para vinculá-las.';
-
-  @override
-  String hubEstimatedVsDone(int done, int estimated) {
-    return 'Estimado × realizado: $done de $estimated';
-  }
 
   @override
   String agendaNextTaskIn(String wait) {
@@ -1064,100 +839,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get agendaRoutineRescheduled =>
       'Rotina reagendada (todas as ocorrências).';
-
-  @override
-  String get reviewEmptyAction => 'Criar deck';
-
-  @override
-  String get reviewEmptyAlt =>
-      'Nenhum card ainda.\nCrie um card no + ou importe um CSV.';
-
-  @override
-  String get reviewNothingDue => 'Nada para revisar agora';
-
-  @override
-  String reviewDueNow(int count) {
-    return '$count para revisar agora';
-  }
-
-  @override
-  String reviewNextIn(int minutes) {
-    return 'Próximo card em $minutes min.';
-  }
-
-  @override
-  String get reviewAll => 'Revisar tudo';
-
-  @override
-  String reviewDeckDueSuffix(int count) {
-    return '$count para revisar';
-  }
-
-  @override
-  String get reviewSessionTitle => 'Revisão';
-
-  @override
-  String get reviewUndoLast => 'Desfazer última avaliação';
-
-  @override
-  String get reviewProgressSemantics => 'Progresso da sessão';
-
-  @override
-  String get reviewShowAnswer => 'Mostrar resposta';
-
-  @override
-  String get reviewCardNew => 'novo';
-
-  @override
-  String get reviewGradeAgain => 'Errei';
-
-  @override
-  String get reviewGradeHard => 'Difícil';
-
-  @override
-  String get reviewGradeGood => 'Bom';
-
-  @override
-  String get reviewGradeEasy => 'Fácil';
-
-  @override
-  String reviewNextCardSoon(int minutes) {
-    return 'Próximo card em $minutes min.\nEle aparece aqui sozinho.';
-  }
-
-  @override
-  String get reviewNothingDueDot => 'Nada para revisar agora.';
-
-  @override
-  String reviewAllDone(int count, String unit) {
-    return 'Tudo revisado por agora! $count $unit nesta sessão.';
-  }
-
-  @override
-  String get unitCard => 'card';
-
-  @override
-  String get unitCards => 'cards';
-
-  @override
-  String get reviewRemainingSingular => 'card restante';
-
-  @override
-  String get reviewRemainingPlural => 'cards restantes';
-
-  @override
-  String get booksOptions => 'Opções do book';
-
-  @override
-  String get booksExportZip => 'Exportar (.zip)';
-
-  @override
-  String booksDeleteTitle(String title) {
-    return 'Excluir \"$title\"?';
-  }
-
-  @override
-  String get booksDeleteMessage => 'Todas as páginas do book serão excluídas.';
 
   @override
   String statsSameAs(String period) {
@@ -1200,29 +881,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get statsDeletedTag => 'Tag excluída';
-
-  @override
-  String statsOf(int done, int total) {
-    return '$done de $total';
-  }
-
-  @override
-  String get statsReviewsChartSemantics => 'Gráfico de revisões por dia';
-
-  @override
-  String get statsDueChartSemantics => 'Gráfico de cards a vencer';
-
-  @override
-  String get statsTodayLower => 'hoje';
-
-  @override
-  String get statsTodayWithOverdue => 'Hoje (com atrasados)';
-
-  @override
-  String get statsUnitReview => 'revisão';
-
-  @override
-  String get statsUnitReviews => 'revisões';
 
   @override
   String statsRoutineTotal(int count, String unit, int weeks) {
@@ -1383,30 +1041,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Hora do resumo diário de tarefas';
 
   @override
-  String get settingsDailyReview => 'Aviso diário de flashcards';
-
-  @override
-  String settingsDailyReviewHint(int hour) {
-    return 'Lembra às ${hour}h quando houver cards para revisar';
-  }
-
-  @override
-  String get settingsDailyReviewOffHint =>
-      'Avisa quando houver cards vencidos (não avisa com zero)';
-
-  @override
-  String get settingsDailyReviewHourSemantics =>
-      'Hora do aviso diário de flashcards';
-
-  @override
   String get settingsHourLabel => 'Horário (h)';
 
   @override
   String get fieldReminders => 'Lembretes';
-
-  @override
-  String get remindersHelperMultiple =>
-      'Escolha um ou mais horários para lembrar.';
 
   @override
   String get fieldNagIfOverdue => 'Insistir se atrasar';
@@ -1430,521 +1068,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get booksRename => 'Renomear book';
-
-  @override
-  String booksExported(int count) {
-    return 'Book exportado ($count páginas).';
-  }
-
-  @override
-  String get booksNoMarkdown => 'Nenhum arquivo .md encontrado.';
-
-  @override
-  String get booksImportedDefault => 'Importado';
-
-  @override
-  String get booksImportAsBook => 'Importar como book';
-
-  @override
-  String get booksBookTitle => 'Título do book';
-
-  @override
   String get actionImport => 'Importar';
-
-  @override
-  String booksPagesImported(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count páginas importadas.',
-      one: '1 página importada.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get pageNew => 'Nova página';
-
-  @override
-  String get pageNewSub => 'Nova subpágina';
-
-  @override
-  String get pageRename => 'Renomear página';
-
-  @override
-  String pageDeleteTitle(String title) {
-    return 'Excluir \"$title\"?';
-  }
-
-  @override
-  String get pageDeleteMessage => 'As subpáginas também serão excluídas.';
-
-  @override
-  String get pageExported => 'Página exportada.';
-
-  @override
-  String get bookFallbackTitle => 'Book';
-
-  @override
-  String get bookOptions => 'Opções do book';
-
-  @override
-  String get bookImportPages => 'Importar páginas (.md)';
-
-  @override
-  String get bookExportZip => 'Exportar (.zip)';
-
-  @override
-  String get pagesLoadError => 'Não foi possível carregar as páginas.';
-
-  @override
-  String bookTaskNotebook(String title) {
-    return 'Caderno da tarefa $title';
-  }
-
-  @override
-  String get pagesEmpty => 'Nenhuma página ainda.';
-
-  @override
-  String get pageCreate => 'Criar página';
-
-  @override
-  String get pageOptions => 'Opções da página';
-
-  @override
-  String get actionMoveUp => 'Mover para cima';
-
-  @override
-  String get actionMoveDown => 'Mover para baixo';
-
-  @override
-  String get pageExportMd => 'Exportar (.md)';
-
-  @override
-  String get pageSelectTextFirst => 'Selecione um trecho do texto primeiro.';
-
-  @override
-  String get pageUseAsFront => 'Usar como frente';
-
-  @override
-  String get pageUseAsBack => 'Usar como verso';
-
-  @override
-  String get pageFlashcardCreated => 'Flashcard criado.';
-
-  @override
-  String get pageLinkTask => 'Vincular a tarefa';
-
-  @override
-  String get pageWriteHere => 'Escreva aqui…';
-
-  @override
-  String get pageNotFound => 'Página não encontrada.';
-
-  @override
-  String get pageReadMode => 'Modo leitura';
-
-  @override
-  String get pageCreateCardFromSelection => 'Criar flashcard da seleção';
-
-  @override
-  String get pageIcon => 'Ícone';
-
-  @override
-  String get pageDelete => 'Excluir página';
-
-  @override
-  String get actionCopy => 'Copiar';
-
-  @override
-  String get actionCut => 'Recortar';
-
-  @override
-  String get actionPaste => 'Colar';
-
-  @override
-  String get pageCreateCard => 'Criar flashcard';
-
-  @override
-  String get pageIconTooltip => 'Ícone da página';
-
-  @override
-  String get editorImageByLink => 'Imagem por link';
-
-  @override
-  String get editorImageUrl => 'Endereço da imagem (https://…)';
-
-  @override
-  String get editorImageInsert => 'Inserir imagem';
-
-  @override
-  String get editorImageCamera => 'Tirar foto';
-
-  @override
-  String get editorImageGallery => 'Escolher da galeria';
-
-  @override
-  String get editorImageSizeSmall => 'P';
-
-  @override
-  String get editorImageSizeMedium => 'M';
-
-  @override
-  String get editorImageSizeFull => 'G';
-
-  @override
-  String get editorImageDelete => 'Excluir imagem';
-
-  @override
-  String get editorImageOptions => 'Opções da imagem';
-
-  @override
-  String get editorImageSizeSmallLabel => 'Pequena';
-
-  @override
-  String get editorImageSizeMediumLabel => 'Média';
-
-  @override
-  String get editorImageSizeLargeLabel => 'Grande (largura total)';
-
-  @override
-  String get editorDragToMove => 'Segurar e arrastar para mover';
-
-  @override
-  String get editorImageUnavailable =>
-      'Imagem ainda não disponível neste aparelho.';
-
-  @override
-  String get editorImageViewFull => 'Ver imagem em tela cheia';
-
-  @override
-  String get editorImageCropTitle => 'Recortar imagem';
-
-  @override
-  String get editorImageCropApply => 'Recortar e inserir';
-
-  @override
-  String get editorImageInsertFull => 'Inserir inteira';
-
-  @override
-  String get editorImageCropFree => 'Livre';
-
-  @override
-  String get editorImageCropRotate => 'Girar 90°';
-
-  @override
-  String get editorTableInsert => 'Inserir tabela';
-
-  @override
-  String get editorTableColumns => 'Colunas';
-
-  @override
-  String get editorTableRows => 'Linhas';
-
-  @override
-  String get editorTableHeaderRow => 'Primeira linha como cabeçalho';
-
-  @override
-  String get editorTableAddRow => 'Adicionar linha';
-
-  @override
-  String get editorTableRemoveRow => 'Remover linha';
-
-  @override
-  String get editorTableAddColumn => 'Adicionar coluna';
-
-  @override
-  String get editorTableRemoveColumn => 'Remover coluna';
-
-  @override
-  String get editorTableToggleHeader => 'Alternar cabeçalho';
-
-  @override
-  String get editorTableFitWidth => 'Ajustar à tela';
-
-  @override
-  String get editorTableWideWidth => 'Colunas mais largas';
-
-  @override
-  String get editorTableDelete => 'Excluir tabela';
-
-  @override
-  String get editorTableOptions => 'Opções da tabela';
-
-  @override
-  String get editorLinkInsert => 'Inserir link';
-
-  @override
-  String get editorLinkUrl => 'Endereço (https://…)';
-
-  @override
-  String get editorLinkLabel => 'Texto do link (opcional)';
-
-  @override
-  String get editorLinkAsCard => 'Card com prévia';
-
-  @override
-  String get editorLinkAsText => 'Link no texto';
-
-  @override
-  String get editorLinkOpen => 'Abrir link';
-
-  @override
-  String get editorLinkRefresh => 'Atualizar prévia';
-
-  @override
-  String get editorLinkToText => 'Converter em texto';
-
-  @override
-  String get editorLinkRemove => 'Remover link';
-
-  @override
-  String get editorLinkDelete => 'Excluir card';
-
-  @override
-  String get editorPastedLinkTitle => 'Link detectado';
-
-  @override
-  String get editorLinkLargeCover => 'Capa grande';
-
-  @override
-  String get editorLinkLargeCoverHint => 'Card em destaque com prévia completa';
-
-  @override
-  String get editorLinkCompactCover => 'Capa pequena';
-
-  @override
-  String get editorLinkCompactCoverHint => 'Card compacto com miniatura';
-
-  @override
-  String get editorLinkMention => 'Menção';
-
-  @override
-  String get editorLinkMentionHint => 'Link no texto com o título da página';
-
-  @override
-  String get editorLinkKeepText => 'Manter como texto';
-
-  @override
-  String get editorLinkSwitchToCompact => 'Mudar para capa pequena';
-
-  @override
-  String get editorLinkSwitchToLarge => 'Mudar para capa grande';
-
-  @override
-  String get editorBlocksTitle => 'Inserir ou transformar';
-
-  @override
-  String get editorBlockText => 'Texto';
-
-  @override
-  String get editorBlockHeading1 => 'Título 1';
-
-  @override
-  String get editorBlockHeading2 => 'Título 2';
-
-  @override
-  String get editorBlockHeading3 => 'Título 3';
-
-  @override
-  String get editorBlockSubpage => 'Subpágina';
-
-  @override
-  String get editorBlockBulletedList => 'Lista com marcadores';
-
-  @override
-  String get editorBlockNumberedList => 'Lista numerada';
-
-  @override
-  String get editorBlockTodoList => 'Lista de tarefas';
-
-  @override
-  String get editorBlockCode => 'Código';
-
-  @override
-  String get editorBlockQuote => 'Citação';
-
-  @override
-  String get editorBlockTable => 'Tabela';
-
-  @override
-  String get editorBlockImage => 'Imagem';
-
-  @override
-  String get editorBlockDivider => 'Divisor';
-
-  @override
-  String get editorCodeLanguage => 'Linguagem do código';
-
-  @override
-  String get editorCodeCopied => 'Código copiado.';
-
-  @override
-  String get editorCodePlaceholder => 'Escreva seu código aqui…';
-
-  @override
-  String get editorFormatTitle => 'Formatação';
-
-  @override
-  String get editorFormatBold => 'Negrito';
-
-  @override
-  String get editorFormatItalic => 'Itálico';
-
-  @override
-  String get editorFormatUnderline => 'Sublinhado';
-
-  @override
-  String get editorFormatStrike => 'Tachado';
-
-  @override
-  String get editorFormatInlineCode => 'Código inline';
-
-  @override
-  String get editorColorTitle => 'Cor';
-
-  @override
-  String get editorColorLastUsed => 'Usada por último';
-
-  @override
-  String get editorColorText => 'Cor do texto';
-
-  @override
-  String get editorColorBackground => 'Cor de fundo';
-
-  @override
-  String get editorColorDefaultText => 'Texto padrão';
-
-  @override
-  String get editorColorDefaultBg => 'Fundo padrão';
-
-  @override
-  String get editorIndent => 'Recuar';
-
-  @override
-  String get editorOutdent => 'Diminuir recuo';
-
-  @override
-  String get editorMoveBlockUp => 'Mover bloco para cima';
-
-  @override
-  String get editorMoveBlockDown => 'Mover bloco para baixo';
-
-  @override
-  String get editorDeleteBlock => 'Excluir bloco';
-
-  @override
-  String get editorHideKeyboard => 'Fechar teclado';
-
-  @override
-  String get actionInsert => 'Inserir';
-
-  @override
-  String get cardDeleted => 'Card excluído';
-
-  @override
-  String get cardsNoneInFile => 'Nenhum card encontrado no arquivo.';
-
-  @override
-  String cardsImported(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cards importados.',
-      one: '1 card importado.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get cardsImportTitle => 'Importar cards';
-
-  @override
-  String cardsFound(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cards encontrados.',
-      one: '1 card encontrado.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String cardsSkippedLines(String lines) {
-    return 'Linhas ignoradas (sem frente ou verso): $lines';
-  }
-
-  @override
-  String get fieldDeck => 'Deck';
-
-  @override
-  String get deckNone => 'Sem deck';
-
-  @override
-  String get cardEdit => 'Editar card';
 
   @override
   String get cardFront => 'Frente';
 
   @override
   String get cardBack => 'Verso';
-
-  @override
-  String get cardMarkdownHint =>
-      'Aceita **negrito**, *itálico*, `código` e - listas';
-
-  @override
-  String get cardSave => 'Salvar card';
-
-  @override
-  String get deckRename => 'Renomear deck';
-
-  @override
-  String deckDeleteTitle(String name) {
-    return 'Excluir \"$name\"?';
-  }
-
-  @override
-  String get deckDeleteMessage => 'Os cards continuam existindo, sem deck.';
-
-  @override
-  String get deckOptions => 'Opções do deck';
-
-  @override
-  String get deckDelete => 'Excluir deck';
-
-  @override
-  String get cardsEmptyHere => 'Nenhum card aqui ainda.';
-
-  @override
-  String get cardCreate => 'Criar card';
-
-  @override
-  String cardsReviewCount(int count) {
-    return 'Revisar $count agora';
-  }
-
-  @override
-  String get cardSuspended => 'Suspenso';
-
-  @override
-  String get cardNew => 'Novo';
-
-  @override
-  String cardNextReview(String when) {
-    return 'Revisão: $when';
-  }
-
-  @override
-  String get cardOptions => 'Opções do card';
-
-  @override
-  String get cardReactivate => 'Reativar';
-
-  @override
-  String get cardSuspend => 'Suspender';
 
   @override
   String get syncCloudHasData => 'Já existem dados na nuvem';
@@ -2119,39 +1249,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String countCards(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cards',
-      one: '1 card',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String countBooks(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count books',
-      one: '1 book',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String countPages(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count páginas',
-      one: '1 página',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get backupMerge => 'Mesclar';
 
   @override
@@ -2178,19 +1275,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pickerColorSection => 'COR';
 
   @override
-  String get pickerEmojiSection => 'EMOJIS';
-
-  @override
   String get pickerSearchIcon => 'Buscar ícone';
-
-  @override
-  String get booksNoChildPages => 'Não contém páginas';
-
-  @override
-  String get booksExpand => 'Expandir';
-
-  @override
-  String get booksCollapse => 'Recolher';
 
   @override
   String get actionApply => 'Aplicar';
@@ -2205,9 +1290,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fieldDetails => 'Detalhes';
-
-  @override
-  String get fieldStudy => 'Estudo vinculado';
 
   @override
   String get repeatStarts => 'Começa';
@@ -2290,94 +1372,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get fieldBooks => 'Books';
-
-  @override
-  String get fieldDecks => 'Decks';
-
-  @override
-  String get studyHint =>
-      'Ligue books e decks a esta tarefa para acompanhar no hub e nas métricas.';
-
-  @override
-  String get linkBook => 'Vincular book';
-
-  @override
-  String get linkDeck => 'Vincular deck';
-
-  @override
-  String get newBook => 'Novo book';
-
-  @override
-  String get newDeck => 'Novo deck';
-
-  @override
-  String get linkBooksTitle => 'Vincular books';
-
-  @override
-  String get linkDecksTitle => 'Vincular decks';
-
-  @override
-  String get noBooksYet => 'Nenhum book criado ainda.';
-
-  @override
-  String get noDecksYet => 'Nenhum deck criado ainda.';
-
-  @override
-  String unlinkItem(String name) {
-    return 'Desvincular $name';
-  }
-
-  @override
-  String get hubLinkedBooks => 'Books vinculados';
-
-  @override
-  String get hubLinkedDecks => 'Decks vinculados';
-
-  @override
-  String get deleteTaskTitle => 'Excluir tarefa?';
-
-  @override
-  String get deleteTaskAlsoHint => 'Excluir também o que está vinculado a ela:';
-
-  @override
-  String deleteAlsoBooks(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count books (com as páginas)',
-      one: '1 book (com as páginas)',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String deleteAlsoPages(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count páginas vinculadas',
-      one: '1 página vinculada',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String deleteAlsoDecks(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count decks (os cards ficam sem deck)',
-      one: '1 deck (os cards ficam sem deck)',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get deleteAlsoNoUndo =>
-      'O que você marcar aqui não volta com \"Desfazer\".';
-
-  @override
   String get repeatTimeHint => 'O horário vale para todas as repetições.';
 
   @override
@@ -2401,57 +1395,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get formInfoNagTitle => 'Insistir se atrasar';
-
-  @override
-  String get formInfoStudyTitle => 'Estudo vinculado';
-
-  @override
-  String get deckSpeech => 'Leitura em voz alta';
-
-  @override
-  String get deckSpeechHint =>
-      'Usa a voz do próprio celular (texto para fala). Escolha o idioma de cada lado do card.';
-
-  @override
-  String get deckSpeechFront => 'Frente';
-
-  @override
-  String get deckSpeechBack => 'Verso';
-
-  @override
-  String get deckSpeechOff => 'Não ler';
-
-  @override
-  String get deckSpeechAuto => 'Ler automaticamente na revisão';
-
-  @override
-  String get deckSpeechNoVoices =>
-      'Nenhuma voz encontrada. Instale vozes em Ajustes do Android → Texto para fala.';
-
-  @override
-  String get speakFront => 'Ouvir frente';
-
-  @override
-  String get speakFrontSlow => 'Ouvir frente devagar';
-
-  @override
-  String get speakBack => 'Ouvir verso';
-
-  @override
-  String get speakBackSlow => 'Ouvir verso devagar';
-
-  @override
-  String get speechDefault => 'Voz padrão';
-
-  @override
-  String get speechDefaultHint =>
-      'Vale para todos os decks que não têm ajuste próprio.';
-
-  @override
-  String get speechUseDefault => 'Usar a voz padrão';
-
-  @override
-  String get speechDeckTooltip => 'Voz do deck';
 
   @override
   String get manualTimeLog => 'Registrar tempo';
@@ -2513,9 +1456,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Pausada: não aparece no Hoje, nos atrasados nem nos lembretes até ser retomada.';
 
   @override
-  String get actionPause => 'Pausar';
-
-  @override
   String get actionResume => 'Retomar';
 
   @override
@@ -2548,14 +1488,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get quickAddHint => 'Nova tarefa (#tag para marcar)';
 
   @override
-  String get searchAllTooltip => 'Buscar em tudo';
+  String get searchAllTooltip => 'Buscar tarefas';
 
   @override
-  String get searchHint => 'Buscar tarefas, páginas e cards';
+  String get searchHint => 'Buscar tarefas';
 
   @override
   String get searchIntro =>
-      'Digite ao menos 2 letras. A busca olha títulos, notas, o texto das páginas e os dois lados dos cards.';
+      'Digite ao menos 2 letras. A busca olha o título e as notas das tarefas.';
 
   @override
   String get searchNoResults => 'Nada encontrado.';
@@ -2629,7 +1569,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get templatePickHint =>
-      'A tarefa é criada com tags, aparência, estimativa, lembretes, subtarefas, books e decks do modelo; depois escolha as datas.';
+      'A tarefa é criada com tags, aparência, estimativa, lembretes e subtarefas do modelo; depois escolha as datas.';
 
   @override
   String get templateDelete => 'Excluir modelo';
@@ -2648,58 +1588,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get weekReviewShort => 'Semana';
-
-  @override
-  String get cardsImportFromFile => 'Carregar arquivo';
-
-  @override
-  String get cardsImportTextLabel => 'Cards (frente;verso)';
-
-  @override
-  String get cardsImportTextHint => 'apple;maçã\nbook;livro';
-
-  @override
-  String get cardsImportTextHelper =>
-      'Um card por linha, separado por ponto e vírgula (;)';
-
-  @override
-  String get cardsSkipDuplicates => 'Ignorar frentes já existentes no deck';
-
-  @override
-  String cardsDuplicatesSkipped(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count duplicados ignorados.',
-      one: '1 duplicado ignorado.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String cardsAllDuplicates(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Todos os $count cards já existem neste deck.',
-      one: 'Este card já existe neste deck.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get cardsNoneInText => 'Nenhum card válido encontrado.';
-
-  @override
-  String cardsImportActionCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Importar $count cards',
-      one: 'Importar 1 card',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get navTags => 'Tags';
@@ -2762,47 +1650,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tagViewTasks => 'Ver tarefas';
 
   @override
-  String get cardsSearchHint => 'Buscar cards';
-
-  @override
-  String get cardsFilterAll => 'Todos';
-
-  @override
-  String get cardsFilterDue => 'Vencidos';
-
-  @override
-  String get cardsFilterNew => 'Novos';
-
-  @override
-  String get cardsFilterSuspended => 'Suspensos';
-
-  @override
-  String get cardsExportCsv => 'Exportar CSV';
-
-  @override
-  String cardsExportSubtitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count cards prontos no formato frente;verso.',
-      one: '1 card pronto no formato frente;verso.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get cardsExportCopy => 'Copiar CSV';
-
-  @override
-  String get cardsExportSaveFile => 'Salvar arquivo';
-
-  @override
-  String get cardsCsvCopied => 'CSV copiado.';
-
-  @override
-  String get cardsCsvSaved => 'Arquivo CSV salvo.';
-
-  @override
   String get navTrash => 'Lixeira';
 
   @override
@@ -2816,25 +1663,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trashFilterAll => 'Tudo';
 
   @override
-  String get trashFilterCards => 'Cards';
-
-  @override
   String get trashKindTask => 'Tarefa';
 
   @override
   String get trashKindTag => 'Tag';
-
-  @override
-  String get trashKindDeck => 'Deck';
-
-  @override
-  String get trashKindCard => 'Card';
-
-  @override
-  String get trashKindBook => 'Book';
-
-  @override
-  String get trashKindPage => 'Página';
 
   @override
   String get trashRestore => 'Restaurar';
@@ -2940,72 +1772,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shareReceiveTitle => 'Salvar no Cadence';
 
   @override
-  String get shareTargetTask => 'Tarefa';
-
-  @override
-  String get shareTargetCard => 'Card';
-
-  @override
-  String get shareTargetNote => 'Nota';
-
-  @override
   String get shareSavedTask => 'Tarefa salva.';
-
-  @override
-  String get shareSavedCard => 'Card salvo.';
-
-  @override
-  String get shareSavedNote => 'Página salva no book.';
-
-  @override
-  String get shareDefaultBook => 'Notas rápidas';
-
-  @override
-  String get shareSwapSides => 'Inverter frente e verso';
-
-  @override
-  String get shareNoteContent => 'Conteúdo';
-
-  @override
-  String get reviewPracticeTitle => 'Prática livre';
-
-  @override
-  String get reviewPracticeButton => 'Praticar';
-
-  @override
-  String get reviewPracticeBanner => 'Sem alterar o agendamento';
-
-  @override
-  String get reviewReversedBadge => 'Verso → Frente';
-
-  @override
-  String get reviewToggleReversed => 'Inverter frente e verso';
-
-  @override
-  String get reviewPracticeNormal => 'Frente → Verso';
-
-  @override
-  String get reviewPracticeNormalHint =>
-      'Estude todos os cards sem alterar o FSRS.';
-
-  @override
-  String get reviewPracticeReversed => 'Invertido (Verso → Frente)';
-
-  @override
-  String get reviewPracticeReversedHint =>
-      'Começa pelo verso — ideal para idiomas.';
-
-  @override
-  String get reviewPracticeAgain => 'Repetir depois';
-
-  @override
-  String get reviewPracticeNext => 'Acertei';
-
-  @override
-  String get reviewPracticeEmpty => 'Nenhum card ativo para praticar.';
-
-  @override
-  String get reviewPracticeRestart => 'Praticar novamente';
 
   @override
   String get settingsDailyGoals => 'Metas diárias';
@@ -3014,19 +1781,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsDailyFocusGoal => 'Meta de foco (min/dia)';
 
   @override
-  String get settingsDailyReviewGoal => 'Meta de revisões (cards/dia)';
-
-  @override
   String get settingsDailyGoalOff => 'Desativada';
-
-  @override
-  String settingsDailyReviewGoalValue(int count) {
-    return '$count cards/dia';
-  }
 
   @override
   String get dailyGoalFocusToday => 'Foco hoje';
 
   @override
-  String get dailyGoalReviewsToday => 'Revisões hoje';
+  String countTags(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tags',
+      one: '1 tag',
+    );
+    return '$_temp0';
+  }
 }

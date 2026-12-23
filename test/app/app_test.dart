@@ -11,7 +11,7 @@ void main() {
     await pumpApp(tester);
 
     expect(appBarTitle('Hoje'), findsOneWidget);
-    for (final label in ['Hoje', 'Tarefas', 'Agenda', 'Revisar', 'Books']) {
+    for (final label in ['Hoje', 'Tarefas', 'Agenda', 'Pomodoro', 'Métricas']) {
       expect(
         find.descendant(
           of: find.byType(NavigationBar),
@@ -25,7 +25,7 @@ void main() {
   testWidgets('troca de aba pela barra de navegação', (tester) async {
     await pumpApp(tester);
 
-    for (final label in ['Tarefas', 'Agenda', 'Revisar', 'Books', 'Hoje']) {
+    for (final label in ['Tarefas', 'Agenda', 'Pomodoro', 'Métricas', 'Hoje']) {
       await tester.tap(
         find.descendant(
           of: find.byType(NavigationBar),
@@ -41,10 +41,10 @@ void main() {
     }
   });
 
-  testWidgets('menu lateral abre Métricas e Ajustes', (tester) async {
+  testWidgets('menu lateral abre Lixeira e Ajustes', (tester) async {
     await pumpApp(tester);
 
-    for (final label in ['Métricas', 'Ajustes']) {
+    for (final label in ['Lixeira', 'Ajustes']) {
       await tester.tap(find.byTooltip('Abrir menu de navegação'));
       await tester.pumpAndSettle();
       await tester.tap(find.text(label));

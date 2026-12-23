@@ -51,7 +51,6 @@ class _NavBarSettingsPageState extends ConsumerState<NavBarSettingsPage> {
     final tabs = _pending ?? fromDb;
     final extraTabs = drawerNavTabs(tabs);
     final atMin = tabs.length <= minNavTabs;
-    final atMax = tabs.length >= maxNavTabs;
     final isDefault = isDefaultNavTabs(tabs);
     final previewSelected = _previewIndex.clamp(0, tabs.length - 1);
     final space = context.space;
@@ -143,18 +142,16 @@ class _NavBarSettingsPageState extends ConsumerState<NavBarSettingsPage> {
                 ),
             ],
           ),
-          SectionHeader(l10n.navBarInDrawer),
+          if (extraTabs.isNotEmpty) SectionHeader(l10n.navBarInDrawer),
           for (final tab in extraTabs)
             ListTile(
               key: ValueKey(tab),
               leading: NavTabIcon(tab),
               title: Text(tab.labelFor(l10n)),
-              subtitle: Text(
-                atMax ? l10n.navBarMaxLimit(maxNavTabs) : l10n.navBarDrawerHint,
-              ),
+              subtitle: Text(l10n.navBarDrawerHint),
               trailing: Switch(
                 value: false,
-                onChanged: atMax ? null : (_) => _toggle(tabs, tab),
+                onChanged: (_) => _toggle(tabs, tab),
               ),
             ),
           Padding(

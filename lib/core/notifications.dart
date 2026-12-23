@@ -18,7 +18,6 @@ abstract final class AlarmActions {
 
 /// Payloads reservados para deep links de notificações do sistema.
 const pomodoroPayload = 'pomodoro';
-const dailyReviewPayload = 'daily:review';
 const dailySummaryPayload = 'daily:summary';
 
 enum AlarmKind {
@@ -32,7 +31,7 @@ enum AlarmKind {
   /// Fim de um ciclo do pomodoro, sem ações.
   pomodoro,
 
-  /// Aviso diário opcional (cards para revisar ou resumo do dia).
+  /// Aviso diário opcional (resumo do dia).
   dailyDigest,
 }
 
@@ -326,7 +325,7 @@ class NotificationService implements AlarmScheduler {
     android: AndroidNotificationDetails(
       _dailyChannelId,
       'Avisos diários',
-      channelDescription: 'Resumo diário de tarefas e lembrete de flashcards',
+      channelDescription: 'Resumo diário de tarefas',
       importance: Importance.high,
       priority: Priority.defaultPriority,
       category: AndroidNotificationCategory.reminder,

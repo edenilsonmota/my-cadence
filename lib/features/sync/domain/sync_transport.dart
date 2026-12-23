@@ -2,8 +2,6 @@
 /// testes). Puro, sem Flutter.
 library;
 
-import 'dart:typed_data';
-
 import 'snapshot.dart';
 
 /// A versão remota mudou entre ler e gravar: outro aparelho sincronizou no
@@ -34,17 +32,4 @@ abstract interface class SyncTransport {
   /// [expectedVersion]. Lança [VersionConflict] se mudou. Devolve a nova
   /// versão.
   Future<String> push(Snapshot snapshot, {String? expectedVersion});
-}
-
-/// Transporte de anexos binários (imagens dos books) em arquivos separados
-/// do snapshot JSON (ex.: `attachment_<nome>` na `appDataFolder` do Drive).
-abstract interface class AttachmentSyncTransport {
-  /// Nomes dos anexos já guardados na nuvem (`<uuid>.jpg`, etc.).
-  Future<Set<String>> listAttachments();
-
-  /// Envia o anexo [name] para a nuvem (idempotente).
-  Future<void> uploadAttachment(String name, Uint8List bytes);
-
-  /// Baixa o anexo [name] da nuvem (`null` se não existir).
-  Future<Uint8List?> downloadAttachment(String name);
 }

@@ -7,8 +7,6 @@ import 'package:my_cadence/app/router.dart';
 import 'package:my_cadence/app/theme/app_theme.dart';
 import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/db/enums.dart';
-import 'package:my_cadence/data/repositories/books_repository.dart';
-import 'package:my_cadence/data/repositories/cards_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
 import 'package:my_cadence/data/repositories/templates_repository.dart';
 
@@ -156,28 +154,21 @@ void main() {
     expect((await taskNamed(tester, db, 'TCC')).estimatedMinutes, 90);
   });
 
-  testWidgets('busca geral acha tarefa, página e card', (tester) async {
+  testWidgets('busca acha pelo título e pelas notas', (tester) async {
     await pumpApp(
       tester,
       seed: (db) async {
         await tasksOf(db).createTask(title: 'Estudar Newton');
-        final books = BooksRepository(db.booksDao);
-        final book = await books.createBook(title: 'Física');
-        await books.createPage(notebookId: book, title: 'Leis de Newton');
-        await CardsRepository(db.cardsDao).createCard(
-          front: 'Quem formulou a gravitação?',
-          back: 'Isaac Newton',
-          now: DateTime(2026, 11, 23),
-        );
+        await tasksOf(db)
+            .createTask(title: 'Prova', notes: 'Leis de Newton e gravitação');
       },
     );
-    await tester.tap(find.byTooltip('Buscar em tudo'));
+    await tester.tap(find.byTooltip('Buscar tarefas'));
     await settle(tester);
     await tester.enterText(find.byType(TextField), 'newton');
     await settle(tester);
     expect(find.text('Estudar Newton'), findsOneWidget);
-    expect(find.text('Leis de Newton'), findsOneWidget);
-    expect(find.text('Quem formulou a gravitação?'), findsOneWidget);
+    expect(find.text('Leis de Newton e gravitação'), findsOneWidget);
 
     await tester.tap(find.text('Estudar Newton'));
     await settle(tester);

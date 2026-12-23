@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -18,9 +17,6 @@ import 'package:my_cadence/app/theme/theme_settings.dart';
 import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/providers.dart';
 import 'package:my_cadence/data/repositories/settings_repository.dart';
-import 'package:my_cadence/features/books/book_attachments.dart';
-import 'package:my_cadence/features/books/books_providers.dart';
-import 'package:my_cadence/features/books/link_preview.dart';
 import 'package:my_cadence/features/pomodoro/pomodoro_controller.dart';
 import 'package:my_cadence/features/sync/application/account_controller.dart';
 import 'package:my_cadence/features/sync/application/sync_service.dart';
@@ -59,8 +55,6 @@ Future<AppDatabase> pumpApp(
   SyncTransport? syncTransport,
   ReleaseFetcher? releaseFetcher,
   List<String>? openedUrls,
-  Future<LinkCardData> Function(String url)? linkPreviewFetcher,
-  BookImagePicker? bookImagePicker,
 }) async {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final db = AppDatabase(
@@ -103,22 +97,9 @@ Future<AppDatabase> pumpApp(
       ? AppLocale.pt
       : parseAppLocale(rawLocale);
 
-  // Plugin de altura do teclado (usado pela barra do editor) não existe no
-  // ambiente de teste.
-  tester.binding.defaultBinaryMessenger.setMockStreamHandler(
-    const EventChannel('keyboardHeightEventChannel'),
-    MockStreamHandler.inline(onListen: (_, _) {}),
-  );
   tester.view.physicalSize = const Size(360, 720);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-
-  final attachmentsDir = Directory.systemTemp.createTempSync(
-    'cadence_test_attachments_',
-  );
-  addTearDown(() {
-    if (attachmentsDir.existsSync()) attachmentsDir.deleteSync(recursive: true);
-  });
 
   await tester.pumpWidget(
     ProviderScope(
@@ -149,13 +130,6 @@ Future<AppDatabase> pumpApp(
           openedUrls?.add(url);
           return true;
         }),
-        linkPreviewFetcherProvider.overrideWithValue(
-          linkPreviewFetcher ?? (url) async => fallbackLinkCard(url),
-        ),
-        attachmentsDirProvider.overrideWithValue(() async => attachmentsDir),
-        bookImagePickerProvider.overrideWithValue(
-          bookImagePicker ?? (_) async => null,
-        ),
         // Padrão: meio-dia do "hoje" fixo.
         clockProvider.overrideWithValue(
           clock ??

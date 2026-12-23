@@ -4,6 +4,10 @@
 **books em Markdown estilo Notion (AppFlowy Editor)** e **calendário**. Primeiro 100% mobile e local;
 a sincronização com backend Go vem por último.
 
+> **Mudança de rumo (Etapa 22):** Books e Flashcards **saíram do app**. O Cadence agora é só gerenciador de tarefas
+> (tarefas, rotinas, pomodoro, agenda e métricas). O que este plano diz sobre books, páginas, decks e cards fica como
+> histórico e **não deve ser refeito**.
+
 > **Como trabalhar com este plano (para o Claude Code)**
 > - Execute **uma etapa por vez**, na ordem. Ao terminar uma etapa: rode `dart run build_runner build -d`
 >   (se mexeu em tabelas ou providers), `flutter analyze` e `flutter test`, corrija tudo, faça commit
@@ -474,6 +478,14 @@ Melhorias nos cadernos e no editor de páginas, entregues em fases incrementais 
    toda página têm ícone ou emoji próprio, conteúdo rico editável (`Notebooks.content`) e subpáginas ilimitadas; árvore
    expansível única na aba *Books* (com `+` rápido na linha e *"Não contém páginas"* nos nós vazios), subpáginas
    sublinhadas no topo do editor, breadcrumb `/` completo (books + páginas) e menu lateral unificado.
+
+### Etapa 22: Só tarefas (remoção de Books e Flashcards) — feito
+- Telas, vínculos com tarefas, avisos, busca, lixeira, metas e métricas de books, decks e cards removidos, com os pacotes
+  `appflowy_editor` (fork), `fsrs`, `flutter_tts`, `image_picker` e `archive` e as fontes Literata e JetBrains Mono.
+- **Esquema v12:** as 8 tabelas (`Decks`, `Flashcards`, `ReviewLogs`, `Notebooks`, `NotePages`, `TaskPageLinks`,
+  `TaskNotebookLinks`, `TaskDeckLinks`) são apagadas na migração; o upgrader do snapshot descarta as mesmas tabelas de
+  backups e cópias antigas do Drive. Tarefas, tags, pomodoros, histórico e ajustes ficam.
+- Barra de navegação padrão: Hoje, Tarefas, Agenda, Pomodoro e Métricas (de 3 a 5 abas).
 
 ---
 

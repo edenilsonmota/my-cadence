@@ -1,8 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_cadence/data/db/card_schedule.dart';
 import 'package:my_cadence/data/db/enums.dart';
-import 'package:my_cadence/data/repositories/books_repository.dart';
-import 'package:my_cadence/data/repositories/cards_repository.dart';
 import 'package:my_cadence/data/repositories/pomodoro_repository.dart';
 import 'package:my_cadence/data/repositories/settings_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
@@ -74,10 +71,6 @@ void main() {
         (task.colorKey, task.iconKey, task.notes, task.reminderMode),
         ('violeta', 'brain', null, ReminderMode.alarme),
       );
-      final card = (await CardsRepository(
-        b.cardsDao,
-      ).watchCards().first).single;
-      expect((card.stability, card.state), (3.25, CardState.review));
     },
   );
 
@@ -164,42 +157,22 @@ void main() {
   test('escritas comuns marcam dirty e atualizam updated_at', () async {
     final db = openTestDb();
     final tasks = TasksRepository(db.tasksDao, db.tagsDao);
-    final books = BooksRepository(db.booksDao);
-    final cards = CardsRepository(db.cardsDao);
     final pomodoro = PomodoroRepository(db.pomodoroDao);
     final task = await tasks.createTask(title: 'T');
-    final book = await books.createBook(title: 'B');
-    final p1 = await books.createPage(notebookId: book, title: '1');
-    final p2 = await books.createPage(notebookId: book, title: '2');
-    final card = await cards.createCard(front: 'f', back: 'b', now: now);
     final session = await pomodoro.startSession(
       kind: PomodoroKind.foco,
       plannedMinutes: 25,
       startedAt: now,
     );
-    for (final t in [
-      'tasks',
-      'note_pages',
-      'flashcards',
-      'pomodoro_sessions',
-    ]) {
+    for (final t in ['tasks', 'pomodoro_sessions']) {
       await markAllSynced(db, t);
     }
 
     await tasks.completeTask(task, now: now);
-    await books.reorderPages([p2, p1]);
-    await cards.applyReview(
-      cardId: card,
-      next: CardSchedule(state: CardState.review, due: now),
-      rating: 3,
-      reviewedAt: now,
-    );
     await pomodoro.finishSession(session, endedAt: now, completed: true);
 
     for (final (table, id) in [
       ('tasks', task),
-      ('note_pages', p1),
-      ('flashcards', card),
       ('pomodoro_sessions', session),
     ]) {
       final row = await rawRow(db, table, id);

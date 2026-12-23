@@ -33,28 +33,6 @@ PomodoroSession session(
   manual: manual,
 );
 
-ReviewLog review(DateTime at, int rating) => ReviewLog(
-  id: 'r${_n++}',
-  createdAt: at,
-  updatedAt: at,
-  dirty: true,
-  cardId: 'c',
-  rating: rating,
-  reviewedAt: at,
-);
-
-Flashcard card(DateTime due, {bool suspended = false}) => Flashcard(
-  id: 'c${_n++}',
-  createdAt: d(1),
-  updatedAt: d(1),
-  dirty: true,
-  front: 'f',
-  back: 'b',
-  state: CardState.review,
-  due: due,
-  suspended: suspended,
-);
-
 TaskCompletion done(
   DateTime occurrence, {
   OccurrenceStatus status = OccurrenceStatus.concluida,
@@ -203,42 +181,6 @@ void main() {
     });
   });
 
-  group('revisões', () {
-    final logs = [
-      review(d(22, 9), 3),
-      review(d(23, 9), 1),
-      review(d(23, 10), 4),
-      review(d(24, 8), 3),
-    ];
-
-    test('por dia e taxa de acerto', () {
-      expect(reviewsPerDay(logs, [d(22), d(23), d(24)]), [1, 2, 1]);
-      expect(accuracy(logs), 0.75);
-      expect(accuracy([]), isNull);
-    });
-
-    test('previsão de vencidos: atrasados entram hoje, suspensos não', () {
-      final cards = [
-        card(d(20, 9)),
-        card(d(24, 23)),
-        card(d(25, 1)),
-        card(d(30, 9)),
-        card(d(27), suspended: true),
-        card(d(31, 9)), // fora dos 7 dias
-      ];
-      expect(dueForecast(cards, now, 7), [2, 1, 0, 0, 0, 0, 1]);
-    });
-
-    test('sequência de dias estudando', () {
-      expect(studyStreak(logs, now), 3);
-      // Hoje ainda sem revisão: conta até ontem.
-      expect(studyStreak(logs.take(3), now), 2);
-      // Buraco ontem: zera.
-      expect(studyStreak([review(d(22), 3)], now), 0);
-      expect(studyStreak([], now), 0);
-    });
-  });
-
   test('heatmap de rotinas: semanas de seg a dom, futuro vazio', () {
     final grid = routineHeatmap(
       [done(d(16, 7)), done(d(24, 7)), done(d(24, 20)), done(d(1))],
@@ -265,8 +207,5 @@ void main() {
       durationDelta(const Duration(minutes: 5), const Duration(minutes: 5)),
       (text: 'igual', up: null),
     );
-    expect(countDelta(3, 1), (text: '+2', up: true));
-    expect(countDelta(0, 4), (text: '−4', up: false));
-    expect(countDelta(2, 2), (text: 'igual', up: null));
   });
 }

@@ -65,7 +65,7 @@ class Tasks extends Table with SyncColumns {
 }
 
 /// Modelo de tarefa (esquema v8): nome e um JSON com título, notas, tags,
-/// aparência, estimativa, lembretes, subtarefas e books/decks vinculados.
+/// aparência, estimativa, lembretes, subtarefas.
 class TaskTemplates extends Table with SyncColumns {
   TextColumn get name => text()();
   TextColumn get payload => text()();

@@ -117,8 +117,6 @@ class _Typography extends StatelessWidget {
       ('Apoio', t.bodySmall!),
       ('Rótulo', t.labelMedium!),
       ('SEÇÃO', type.section),
-      ('Leitura: era uma vez um livro', type.reading),
-      ('código()', type.code),
       ('1 h 05 min', type.metric),
       ('25:00', type.timer),
     ];
@@ -175,8 +173,6 @@ class _Icons extends StatelessWidget {
     ('hoje', AppIcons.today),
     ('tarefas', AppIcons.tasks),
     ('agenda', AppIcons.agenda),
-    ('revisar', AppIcons.review),
-    ('books', AppIcons.books),
     ('métricas', AppIcons.stats),
     ('ajustes', AppIcons.settings),
     ('adicionar', AppIcons.add),
@@ -195,10 +191,6 @@ class _Icons extends StatelessWidget {
     ('subtarefa', AppIcons.subtask),
     ('pomodoro', AppIcons.pomodoro),
     ('pausa', AppIcons.breakTime),
-    ('flashcard', AppIcons.flashcard),
-    ('deck', AppIcons.deck),
-    ('página', AppIcons.page),
-    ('book', AppIcons.book),
     ('importar', AppIcons.import),
     ('exportar', AppIcons.export),
     ('vínculo', AppIcons.link),
@@ -308,7 +300,7 @@ class _ListDemo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      for (final (i, title) in ['Estudar FSRS', 'Correr', 'Reunião'].indexed)
+      for (final (i, title) in ['Estudar', 'Correr', 'Reunião'].indexed)
         StaggeredEntry(
           index: i,
           child: Pressable(

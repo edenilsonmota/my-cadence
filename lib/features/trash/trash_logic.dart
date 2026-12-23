@@ -2,9 +2,9 @@
 /// Sem Flutter.
 library;
 
-enum TrashKind { task, tag, deck, card, book, page }
+enum TrashKind { task, tag }
 
-enum TrashFilter { all, tasks, cards, books, tags }
+enum TrashFilter { all, tasks, tags }
 
 class TrashItem {
   const TrashItem({
@@ -12,13 +12,11 @@ class TrashItem {
     required this.id,
     required this.title,
     required this.deletedAt,
-    this.subtitle,
   });
 
   final TrashKind kind;
   final String id;
   final String title;
-  final String? subtitle;
   final DateTime deletedAt;
 }
 
@@ -46,7 +44,5 @@ bool _matchesTrashFilter(TrashKind kind, TrashFilter filter) =>
     switch (filter) {
       TrashFilter.all => true,
       TrashFilter.tasks => kind == TrashKind.task,
-      TrashFilter.cards => kind == TrashKind.deck || kind == TrashKind.card,
-      TrashFilter.books => kind == TrashKind.book || kind == TrashKind.page,
       TrashFilter.tags => kind == TrashKind.tag,
     };

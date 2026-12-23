@@ -302,8 +302,7 @@ void main() {
         ),
         (null, null, 'notificacao', false),
       );
-      final book = r.merged.rows('notebooks').single;
-      expect(book.containsKey('icon'), isFalse);
+      expect(r.merged.tables.containsKey('notebooks'), isFalse); // v12
       expect(r.merged.schemaVersion, currentSchemaVersion);
     });
 
@@ -361,13 +360,33 @@ void main() {
       expect(r.merged.schemaVersion, currentSchemaVersion);
     });
 
-    test('remoto v5 ganha as tabelas de vínculo de books e decks', () {
+    test('remoto v11: books, decks e cards saem e as tarefas ficam', () {
+      final row = {
+        'id': 'x',
+        'created_at': at(1),
+        'updated_at': at(20),
+        'deleted_at': null,
+      };
       final remote = snap('B', {
         'tasks': [task('t', at(20))],
-      }, schemaVersion: 5);
+        for (final t in [
+          'decks',
+          'flashcards',
+          'review_logs',
+          'notebooks',
+          'note_pages',
+          'task_page_links',
+          'task_notebook_links',
+          'task_deck_links',
+        ])
+          t: [row],
+      }, schemaVersion: 11);
       final r = merge(snap('A', const {}), remote, now: now);
-      expect(r.merged.rows('task_notebook_links'), isEmpty);
-      expect(r.merged.rows('task_deck_links'), isEmpty);
+      expect(r.merged.rows('tasks').single['id'], 't');
+      expect(
+        r.merged.tables.keys.where((t) => !syncTables.contains(t)),
+        isEmpty,
+      );
       expect(r.merged.schemaVersion, currentSchemaVersion);
     });
 
@@ -384,58 +403,6 @@ void main() {
       expect(row['reminder_offsets'], isNull);
       expect(row.containsKey('nag_interval_minutes'), isTrue);
       expect(row['nag_interval_minutes'], isNull);
-      expect(r.merged.schemaVersion, currentSchemaVersion);
-    });
-
-    test(
-      'remoto v9: books ganham parent_notebook_id, sort_order e is_folder',
-      () {
-        final remote = snap('B', {
-          'notebooks': [
-            {
-              'id': 'b1',
-              'created_at': at(1),
-              'updated_at': at(20),
-              'deleted_at': null,
-              'title': 'Notas',
-              'task_id': null,
-              'color_key': null,
-              'icon_key': null,
-            },
-          ],
-        }, schemaVersion: 9);
-        final r = merge(snap('A', const {}), remote, now: now);
-        final row = r.merged.rows('notebooks').single;
-        expect(row['parent_notebook_id'], isNull);
-        expect(row['sort_order'], 0);
-        expect(row['is_folder'], isFalse);
-        expect(row['content'], '');
-        expect(r.merged.schemaVersion, currentSchemaVersion);
-      },
-    );
-
-    test('remoto v10: books ganham content e is_folder vira falso', () {
-      final remote = snap('B', {
-        'notebooks': [
-          {
-            'id': 'f1',
-            'created_at': at(1),
-            'updated_at': at(20),
-            'deleted_at': null,
-            'title': 'Programação',
-            'task_id': null,
-            'parent_notebook_id': null,
-            'sort_order': 0,
-            'is_folder': true,
-            'color_key': null,
-            'icon_key': null,
-          },
-        ],
-      }, schemaVersion: 10);
-      final r = merge(snap('A', const {}), remote, now: now);
-      final row = r.merged.rows('notebooks').single;
-      expect(row['content'], '');
-      expect(row['is_folder'], isFalse);
       expect(r.merged.schemaVersion, currentSchemaVersion);
     });
 

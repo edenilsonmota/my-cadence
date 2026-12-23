@@ -17,7 +17,7 @@ final _navTabsStreamProvider = StreamProvider<List<NavTab>>(
       .map(parseNavTabs),
 );
 
-/// Lista atual (sempre válida, de 3 a 6 abas) da barra de navegação.
+/// Lista atual (sempre válida, de 3 a 5 abas) da barra de navegação.
 final navTabsProvider = Provider<List<NavTab>>(
   (ref) =>
       ref.watch(_navTabsStreamProvider).value ??
@@ -40,8 +40,6 @@ extension NavTabIcons on NavTab {
     NavTab.today => AppIcons.today,
     NavTab.tasks => AppIcons.tasks,
     NavTab.agenda => AppIcons.agenda,
-    NavTab.review => AppIcons.review,
-    NavTab.books => AppIcons.books,
     NavTab.pomodoro => AppIcons.pomodoro,
     NavTab.stats => AppIcons.stats,
   };
@@ -50,8 +48,6 @@ extension NavTabIcons on NavTab {
     NavTab.today => AppIcons.todayActive,
     NavTab.tasks => AppIcons.tasksActive,
     NavTab.agenda => AppIcons.agendaActive,
-    NavTab.review => AppIcons.reviewActive,
-    NavTab.books => AppIcons.booksActive,
     NavTab.pomodoro => AppIcons.pomodoroActive,
     NavTab.stats => AppIcons.statsActive,
   };

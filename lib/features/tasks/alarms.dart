@@ -275,7 +275,6 @@ class AlarmSync {
       // tarefas que ainda querem, com horário passado, ficam (ex.: um "Adiar").
       final keep = {
         pomodoroNotificationId, // cuidado pelo controlador do pomodoro
-        dailyReviewNotificationId, // cuidado pelo DailyReminderSync
         dailySummaryNotificationId, // cuidado pelo DailyReminderSync
         for (final task in tasks)
           if (wantsAlarm(task)) ...allNotificationIdsForTask(task),

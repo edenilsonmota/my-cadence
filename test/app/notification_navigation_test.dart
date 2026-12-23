@@ -65,7 +65,10 @@ void main() {
     addTearDown(tester.view.reset);
 
     // Como no main: o toque chega antes do primeiro quadro, e duas vezes.
-    final navigator = NotificationNavigator(container.read(routerProvider));
+    final navigator = NotificationNavigator(
+      container.read(routerProvider),
+      readNavTabs: () => const [NavTab.today, NavTab.tasks, NavTab.agenda],
+    );
     navigator.open(pomodoroPayload);
     navigator.open(pomodoroPayload);
 

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:material_color_utilities/material_color_utilities.dart';
 
-/// As 12 cores que tags, tarefas e books podem usar. Guardadas no banco pela
+/// As 12 cores que tags e tarefas podem usar. Guardadas no banco pela
 /// chave (`name`), nunca por ARGB. A ordem é também a das séries nos
 /// gráficos.
 enum PaletteKey {
@@ -93,8 +93,7 @@ class Tones {
   }
 }
 
-/// Cores do app além do `ColorScheme`: a paleta, as semânticas e as das notas
-/// do flashcard. Use `context.palette`.
+/// Cores do app além do `ColorScheme`: a paleta e as semânticas. Use `context.palette`.
 @immutable
 class AppPalette extends ThemeExtension<AppPalette> {
   const AppPalette._(this.brightness, this._tones);
@@ -119,14 +118,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
   Tones get warning => of(PaletteKey.ambar);
   Tones get danger => of(PaletteKey.vermelho);
   Tones get info => of(PaletteKey.azul);
-
-  /// Nota do flashcard (1 Errei, 2 Difícil, 3 Bom, 4 Fácil).
-  Tones grade(int rating) => of(switch (rating) {
-    1 => PaletteKey.vermelho,
-    2 => PaletteKey.ambar,
-    3 => PaletteKey.verde,
-    _ => PaletteKey.azul,
-  });
 
   @override
   AppPalette copyWith() => this;

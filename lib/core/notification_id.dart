@@ -7,8 +7,7 @@ import 'dart:convert';
 /// Id fixo da notificação de fim do pomodoro (só há uma sessão por vez).
 final int pomodoroNotificationId = notificationIdFor('pomodoro');
 
-/// Ids fixos dos avisos diários opcionais (revisão de cards e resumo do dia).
-final int dailyReviewNotificationId = notificationIdFor('daily:review');
+/// Id fixo do aviso diário opcional (resumo do dia).
 final int dailySummaryNotificationId = notificationIdFor('daily:summary');
 
 /// Id estável para um lembrete de tarefa com antecedência [minutesBefore].

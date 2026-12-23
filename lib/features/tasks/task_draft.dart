@@ -41,23 +41,14 @@ class TaskDraft {
     this.colorKey,
     this.iconKey,
     Set<String>? tagIds,
-    Set<String>? notebookIds,
-    Set<String>? deckIds,
   }) : weekdays = weekdays ?? {},
-       notebookIds = notebookIds ?? {},
-       deckIds = deckIds ?? {},
        reminderOffsets =
            reminderOffsets ??
            (reminderMinutesBefore == null ? {} : {reminderMinutesBefore}),
        tagIds = tagIds ?? {};
 
   /// Preenche o formulário a partir de uma tarefa existente.
-  factory TaskDraft.fromTask(
-    Task task,
-    Set<String> tagIds, {
-    Set<String> notebookIds = const {},
-    Set<String> deckIds = const {},
-  }) {
+  factory TaskDraft.fromTask(Task task, Set<String> tagIds) {
     final rule = task.recurrenceRule == null
         ? null
         : RecurrenceRule.parse(task.recurrenceRule!);
@@ -89,8 +80,6 @@ class TaskDraft {
       colorKey: task.colorKey,
       iconKey: task.iconKey,
       tagIds: tagIds,
-      notebookIds: {...notebookIds},
-      deckIds: {...deckIds},
     );
   }
 
@@ -149,12 +138,6 @@ class TaskDraft {
   String? colorKey;
   String? iconKey;
   Set<String> tagIds;
-
-  /// Books já existentes vinculados à tarefa.
-  Set<String> notebookIds;
-
-  /// Decks vinculados à tarefa.
-  Set<String> deckIds;
 
   RecurrenceRule? get recurrence => switch (repeat) {
     Repeat.nenhuma => null,

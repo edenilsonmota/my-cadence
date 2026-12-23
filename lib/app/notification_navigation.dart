@@ -34,7 +34,6 @@ class NotificationNavigator {
 
   static NavTab? _tabForPayload(String payload) => switch (payload) {
     pomodoroPayload => NavTab.pomodoro,
-    dailyReviewPayload => NavTab.review,
     dailySummaryPayload => NavTab.today,
     _ => null,
   };

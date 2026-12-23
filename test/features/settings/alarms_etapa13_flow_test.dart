@@ -106,53 +106,36 @@ void main() {
     expect(verDiag, findsOneWidget);
   });
 
-  testWidgets(
-    'Ajustes liga avisos diários de tarefas e flashcards e persiste horários',
-    (tester) async {
-      final scheduler = FakeScheduler();
-      final db = await pumpApp(tester, scheduler: scheduler);
+  testWidgets('Ajustes liga o resumo diário de tarefas e persiste', (
+    tester,
+  ) async {
+    final scheduler = FakeScheduler();
+    final db = await pumpApp(tester, scheduler: scheduler);
 
-      await tester.tap(find.byTooltip('Abrir menu de navegação'));
-      await settle(tester);
-      await tester.tap(find.text('Ajustes'));
-      await settle(tester);
+    await tester.tap(find.byTooltip('Abrir menu de navegação'));
+    await settle(tester);
+    await tester.tap(find.text('Ajustes'));
+    await settle(tester);
 
-      final summarySwitch = find.text('Resumo diário de tarefas');
-      await tester.dragUntilVisible(
-        summarySwitch,
-        find.byType(ListView).first,
-        const Offset(0, -250),
-      );
-      await settle(tester);
-      await tester.tap(summarySwitch);
-      await settle(tester);
+    final summarySwitch = find.text('Resumo diário de tarefas');
+    await tester.dragUntilVisible(
+      summarySwitch,
+      find.byType(ListView).first,
+      const Offset(0, -250),
+    );
+    await settle(tester);
+    await tester.tap(summarySwitch);
+    await settle(tester);
 
-      final reviewSwitch = find.text('Aviso diário de flashcards');
-      await tester.dragUntilVisible(
-        reviewSwitch,
-        find.byType(ListView).first,
-        const Offset(0, -200),
-      );
-      await settle(tester);
-      await tester.tap(reviewSwitch);
-      await settle(tester);
-
-      final repo = SettingsRepository(db.settingsDao);
-      expect(
-        await tester.runAsync(
-          () => repo.getString(DailyReminderSettings.keySummaryEnabled),
-        ),
-        'true',
-      );
-      expect(
-        await tester.runAsync(
-          () => repo.getString(DailyReminderSettings.keyReviewEnabled),
-        ),
-        'true',
-      );
-      expect(scheduler.permissionRequests, greaterThanOrEqualTo(2));
-    },
-  );
+    final repo = SettingsRepository(db.settingsDao);
+    expect(
+      await tester.runAsync(
+        () => repo.getString(DailyReminderSettings.keySummaryEnabled),
+      ),
+      'true',
+    );
+    expect(scheduler.permissionRequests, greaterThanOrEqualTo(1));
+  });
 
   testWidgets(
     'formulário salva múltiplos lembretes + insistência; hub exibe e adia para amanhã cedo',

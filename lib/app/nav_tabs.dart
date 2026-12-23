@@ -5,9 +5,9 @@ library;
 /// Chave em `AppSettings` (prefixo `device.` → não sincroniza entre aparelhos).
 const navTabsSettingKey = 'device.navTabs';
 
-/// A barra de navegação aceita de 3 a 6 abas (padrão: 5).
+/// A barra de navegação aceita de 3 a 5 abas (padrão: 5).
 const minNavTabs = 3;
-const maxNavTabs = 6;
+const maxNavTabs = 5;
 
 /// Telas que podem ficar na barra de navegação ou no menu lateral.
 ///
@@ -17,8 +17,6 @@ enum NavTab {
   today(label: 'Hoje', tabRoute: '/hoje', overlayRoute: '/tela/hoje'),
   tasks(label: 'Tarefas', tabRoute: '/tarefas', overlayRoute: '/tela/tarefas'),
   agenda(label: 'Agenda', tabRoute: '/agenda', overlayRoute: '/tela/agenda'),
-  review(label: 'Revisar', tabRoute: '/revisar', overlayRoute: '/tela/revisar'),
-  books(label: 'Books', tabRoute: '/books', overlayRoute: '/tela/books'),
   pomodoro(
     label: 'Pomodoro',
     tabRoute: '/aba/pomodoro',
@@ -50,8 +48,8 @@ const defaultNavTabs = <NavTab>[
   NavTab.today,
   NavTab.tasks,
   NavTab.agenda,
-  NavTab.review,
-  NavTab.books,
+  NavTab.pomodoro,
+  NavTab.stats,
 ];
 
 final _tabsByName = NavTab.values.asNameMap();

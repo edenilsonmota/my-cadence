@@ -1,13 +1,13 @@
 # Política de privacidade do My Cadence
 
-*Última atualização: 24 de novembro de 2026*
+*Última atualização: 22 de dezembro de 2026*
 
-O My Cadence (nome no aparelho: **Cadence**) é um app pessoal de organização: tarefas, flashcards, pomodoro,
-books e agenda. Ele funciona **offline** e guarda tudo no próprio aparelho.
+O My Cadence (nome no aparelho: **Cadence**) é um app pessoal de organização: tarefas, rotinas,
+pomodoro e agenda. Ele funciona **offline** e guarda tudo no próprio aparelho.
 
 ## O que o app guarda e onde
 
-- **No aparelho:** todos os seus dados (tarefas, cards, sessões, páginas e ajustes), num banco local.
+- **No aparelho:** todos os seus dados (tarefas, tags, sessões de foco e ajustes), num banco local.
 - **No seu Google Drive, se você conectar uma conta Google:** uma cópia desses dados para sincronizar entre os
   seus aparelhos. Ela fica na **pasta privada do app** no seu Drive (`appDataFolder`), que só o próprio
   My Cadence enxerga. O app não lê nem altera nenhum outro arquivo do seu Drive.

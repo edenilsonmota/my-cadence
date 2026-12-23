@@ -7,8 +7,7 @@ import '../tasks/hub/hub_stats.dart' show formatDuration;
 import 'daily_goals.dart';
 import 'daily_goals_providers.dart';
 
-/// Faixa discreta com o progresso das metas diárias configuradas (foco e/ou
-/// revisões). Quando nenhuma meta está ligada, ocupa espaço zero.
+/// Faixa discreta com o progresso da meta diária de foco. Quando a meta está desligada, ocupa espaço zero.
 class DailyGoalsStrip extends ConsumerWidget {
   const DailyGoalsStrip({this.padding, super.key});
 
@@ -44,16 +43,6 @@ class DailyGoalsStrip extends ConsumerWidget {
                     '${formatDuration(Duration(minutes: progress.focus.current))}'
                     ' / ${formatDuration(Duration(minutes: progress.focus.target))}',
                 progress: progress.focus,
-              ),
-            if (progress.focus.active && progress.reviews.active)
-              SizedBox(height: space.sm),
-            if (progress.reviews.active)
-              _GoalBar(
-                icon: AppIcons.flashcard,
-                label: l10n.dailyGoalReviewsToday,
-                valueLabel:
-                    '${progress.reviews.current} / ${progress.reviews.target}',
-                progress: progress.reviews,
               ),
           ],
         ),

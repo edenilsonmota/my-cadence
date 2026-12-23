@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 
 import '../../data/db/enums.dart';
-import '../../features/cards/fsrs_bridge.dart';
 import '../../features/tasks/task_lists.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../nav_tabs.dart';
@@ -30,8 +29,6 @@ extension NavTabL10n on NavTab {
     NavTab.today => l10n.navToday,
     NavTab.tasks => l10n.navTasks,
     NavTab.agenda => l10n.navAgenda,
-    NavTab.review => l10n.navReview,
-    NavTab.books => l10n.navBooks,
     NavTab.pomodoro => l10n.navPomodoro,
     NavTab.stats => l10n.navStats,
   };
@@ -96,15 +93,6 @@ extension TaskSortL10n on TaskSort {
     TaskSort.prioridade => l10n.tasksSortPriority,
     TaskSort.criacao => l10n.tasksSortNewest,
     TaskSort.titulo => l10n.tasksSortTitle,
-  };
-}
-
-extension GradeL10n on Grade {
-  String labelFor(AppLocalizations l10n) => switch (this) {
-    Grade.errei => l10n.reviewGradeAgain,
-    Grade.dificil => l10n.reviewGradeHard,
-    Grade.bom => l10n.reviewGradeGood,
-    Grade.facil => l10n.reviewGradeEasy,
   };
 }
 

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_cadence/data/db/enums.dart';
-import 'package:my_cadence/data/repositories/cards_repository.dart';
 import 'package:my_cadence/data/repositories/pomodoro_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
 
@@ -14,9 +13,7 @@ final list = find.byType(Scrollable).first;
 DateTime d(int day, [int h = 0, int m = 0]) => DateTime(2026, 11, day, h, m);
 
 void main() {
-  testWidgets('métricas de foco, revisões e rotinas refletem o banco', (
-    tester,
-  ) async {
+  testWidgets('métricas de foco e rotinas refletem o banco', (tester) async {
     await pumpApp(
       tester,
       seed: (db) async {
@@ -58,20 +55,8 @@ void main() {
           plannedMinutes: 5,
           startedAt: d(23, 11),
         );
-
-        final cards = CardsRepository(db.cardsDao);
-        final card = await cards.createCard(front: 'f', back: 'v', now: d(1));
-        await cards.addReviewLog(cardId: card, rating: 4, reviewedAt: d(22, 9));
-        await cards.addReviewLog(cardId: card, rating: 3, reviewedAt: d(23, 9));
-        await cards.addReviewLog(
-          cardId: card,
-          rating: 1,
-          reviewedAt: d(23, 10),
-        );
       },
     );
-    await tester.tap(find.byTooltip('Abrir menu de navegação'));
-    await settle(tester);
     await tester.tap(find.text('Métricas'));
     await settle(tester);
 
@@ -95,14 +80,6 @@ void main() {
     expect(find.text('50 min de 1 h 40 min'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('Acerto (30 dias)'),
-      200,
-      scrollable: list,
-    );
-    expect(find.text('67%'), findsOneWidget);
-    expect(find.text('Dias seguidos'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
       find.text('2 conclusões nas últimas 17 semanas'),
       200,
       scrollable: list,
@@ -113,8 +90,6 @@ void main() {
 
   testWidgets('sem dados, as seções mostram estados vazios', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.byTooltip('Abrir menu de navegação'));
-    await settle(tester);
     await tester.tap(find.text('Métricas'));
     await settle(tester);
     expect(find.text('Nenhum foco no período.'), findsOneWidget);
@@ -128,12 +103,6 @@ void main() {
       scrollable: list,
     );
     expect(find.text('Nenhuma tarefa com tempo estimado.'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Acerto (30 dias)'),
-      200,
-      scrollable: list,
-    );
-    expect(find.text('–'), findsOneWidget); // sem revisões, sem taxa
     await tester.scrollUntilVisible(
       find.text('0 conclusões nas últimas 17 semanas'),
       200,

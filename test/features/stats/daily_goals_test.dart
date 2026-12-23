@@ -11,23 +11,17 @@ import '../../helpers/pump_app.dart';
 void main() {
   test('DailyGoals.fromMap lê e limita valores', () {
     expect(DailyGoals.fromMap(const {}).hasAny, isFalse);
-    final g = DailyGoals.fromMap(const {
-      DailyGoals.keyFocusMinutes: '60',
-      DailyGoals.keyReviews: '25',
-    });
+    final g = DailyGoals.fromMap(const {DailyGoals.keyFocusMinutes: '60'});
     expect(g.focusMinutes, 60);
-    expect(g.reviews, 25);
     expect(g.hasAny, isTrue);
 
     final clamped = DailyGoals.fromMap(const {
       DailyGoals.keyFocusMinutes: '-10',
-      DailyGoals.keyReviews: '9999',
     });
     expect(clamped.focusMinutes, 0);
-    expect(clamped.reviews, DailyGoals.maxReviews);
   });
 
-  test('computeDailyGoalsProgress calcula progresso de foco e revisões', () {
+  test('computeDailyGoalsProgress calcula progresso de foco', () {
     final today = DateTime(2026, 11, 23);
     final now = DateTime(2026, 11, 23, 14);
     final sessions = [
@@ -59,32 +53,16 @@ void main() {
         manual: false,
       ),
     ];
-    final logs = [
-      for (var i = 0; i < 3; i++)
-        ReviewLog(
-          id: 'l$i',
-          createdAt: today,
-          updatedAt: today,
-          dirty: true,
-          cardId: 'c$i',
-          rating: 3,
-          reviewedAt: DateTime(2026, 11, 23, 11, i),
-        ),
-    ];
 
     final progress = computeDailyGoalsProgress(
-      goals: const DailyGoals(focusMinutes: 60, reviews: 3),
+      goals: const DailyGoals(focusMinutes: 60),
       sessions: sessions,
-      reviewLogs: logs,
       today: today,
       now: now,
     );
     expect(progress.focus.current, 30);
     expect(progress.focus.fraction, 0.5);
     expect(progress.focus.reached, isFalse);
-    expect(progress.reviews.current, 3);
-    expect(progress.reviews.fraction, 1.0);
-    expect(progress.reviews.reached, isTrue);
   });
 
   testWidgets('meta diária configurada aparece em Hoje e nas Métricas', (
@@ -95,7 +73,6 @@ void main() {
       seed: (db) async {
         final settings = SettingsRepository(db.settingsDao);
         await settings.setString(DailyGoals.keyFocusMinutes, '60');
-        await settings.setString(DailyGoals.keyReviews, '10');
         await PomodoroRepository(db.pomodoroDao).logManualFocus(
           taskId: null,
           startedAt: DateTime(2026, 11, 23, 9),
@@ -104,15 +81,11 @@ void main() {
       },
     );
 
-    // Em Hoje: faixa discreta mostra foco e revisões do dia.
+    // Em Hoje: faixa discreta mostra o foco do dia.
     expect(find.text('Foco hoje'), findsOneWidget);
     expect(find.text('30 min / 1 h 00 min'), findsOneWidget);
-    expect(find.text('Revisões hoje'), findsOneWidget);
-    expect(find.text('0 / 10'), findsOneWidget);
 
-    // Abre o menu lateral → Métricas e confere a mesma faixa lá.
-    await tester.tap(find.byTooltip('Abrir menu de navegação'));
-    await settle(tester);
+    // A mesma faixa aparece na aba Métricas.
     await tester.tap(find.text('Métricas'));
     await settle(tester);
 

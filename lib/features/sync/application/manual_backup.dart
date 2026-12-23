@@ -1,57 +1,37 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import '../../books/book_attachments.dart';
 import '../data/file_transport.dart';
 import '../data/snapshot_repository.dart';
 import '../domain/merge.dart';
 import '../domain/snapshot.dart';
 import '../domain/upgraders.dart';
-import 'sync_engine.dart';
 
 /// O que um arquivo de backup traz, para a prévia antes de importar.
 class ImportPreview {
-  ImportPreview(this.snapshot, {this.attachments = const {}})
+  ImportPreview(this.snapshot)
     : tasks = _alive(snapshot, 'tasks'),
-      cards = _alive(snapshot, 'flashcards'),
-      books = _alive(snapshot, 'notebooks', where: (r) => r['task_id'] == null),
-      pages = _alive(snapshot, 'note_pages');
+      tags = _alive(snapshot, 'tags');
 
   /// Já atualizado para o esquema atual.
   final Snapshot snapshot;
-  final Map<String, Uint8List> attachments;
   final int tasks;
-  final int cards;
-  final int books;
-  final int pages;
+  final int tags;
 
   DateTime get generatedAt => snapshot.generatedAt;
   String get deviceName => snapshot.deviceName;
 
-  static int _alive(
-    Snapshot s,
-    String table, {
-    bool Function(SyncRow)? where,
-  }) => s
-      .rows(table)
-      .where((r) => r['deleted_at'] == null && (where?.call(r) ?? true))
-      .length;
+  static int _alive(Snapshot s, String table) =>
+      s.rows(table).where((r) => r['deleted_at'] == null).length;
 }
 
-/// Exportar e importar o snapshot como arquivo (JSON ou `.zip` com anexos).
+/// Exportar e importar o snapshot como arquivo.
 class ManualBackup {
-  ManualBackup(
-    this._repo,
-    this._store,
-    this._clock, {
-    this.autoStore,
-    this.attachments,
-  });
+  ManualBackup(this._repo, this._store, this._clock, {this.autoStore});
 
   final SnapshotRepository _repo;
   final Future<LocalBackupStore> Function() _store;
   final DateTime Function() _clock;
-  final AttachmentStore? attachments;
 
   /// Cópias automáticas diárias (pasta própria, para não disputar espaço
   /// com as cópias feitas antes de substituir).
@@ -75,47 +55,22 @@ class ManualBackup {
     return store.save(await _repo.readLocal(now: now), now);
   }
 
-  /// Arquivo com todos os dados deste aparelho: nome, snapshot e anexos locais.
-  Future<({String name, Snapshot snapshot, Map<String, Uint8List> attachments})>
-  export() async {
+  /// Arquivo com todos os dados deste aparelho: nome e conteúdo.
+  Future<({String name, Snapshot snapshot})> export() async {
     final now = _clock();
-    final snapshot = await _repo.readLocal(now: now);
-    final files = <String, Uint8List>{};
-    final store = attachments;
-    if (store != null) {
-      for (final name in referencedAttachments(snapshot)) {
-        final bytes = await store.readLocal(name);
-        if (bytes != null) files[name] = bytes;
-      }
-    }
     return (
-      name: BackupFile.name(now, withAttachments: files.isNotEmpty),
-      snapshot: snapshot,
-      attachments: files,
+      name: BackupFile.name(now),
+      snapshot: await _repo.readLocal(now: now),
     );
   }
 
-  /// Valida o arquivo (`.json` ou `.zip`) e monta a prévia. Lança
-  /// [SnapshotFormatException] (arquivo inválido, formato ou esquema mais novo).
-  ImportPreview preview(List<int> bytes) {
-    final decoded = BackupFile.decodeArchive(
-      bytes is Uint8List ? bytes : Uint8List.fromList(bytes),
-    );
-    return ImportPreview(
-      upgradeSnapshot(decoded.snapshot),
-      attachments: decoded.attachments,
-    );
-  }
-
-  Future<void> _restoreAttachments(Map<String, Uint8List> files) async {
-    final store = attachments;
-    if (store == null || files.isEmpty) return;
-    for (final entry in files.entries) {
-      if (!await store.hasLocal(entry.key)) {
-        await store.writeLocal(entry.key, entry.value);
-      }
-    }
-  }
+  /// Valida o arquivo e monta a prévia. Lança [SnapshotFormatException]
+  /// (arquivo inválido, formato ou esquema mais novo).
+  ImportPreview preview(List<int> bytes) => ImportPreview(
+    upgradeSnapshot(
+      BackupFile.decode(bytes is Uint8List ? bytes : Uint8List.fromList(bytes)),
+    ),
+  );
 
   /// Mescla o arquivo com os dados locais (nada local é apagado).
   Future<MergeCounts> importMerge(ImportPreview preview) async {
@@ -127,7 +82,6 @@ class ManualBackup {
       checkInactive: false,
     );
     await _repo.apply(result);
-    await _restoreAttachments(preview.attachments);
     return result.counts;
   }
 
@@ -140,7 +94,6 @@ class ManualBackup {
       now,
     );
     await _repo.replaceAll(preview.snapshot, markDirty: true);
-    await _restoreAttachments(preview.attachments);
     return backup;
   }
 }

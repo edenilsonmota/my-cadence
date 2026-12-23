@@ -186,17 +186,6 @@ void main() {
     ]);
   });
 
-  test('books e decks vinculados voltam no rascunho', () {
-    final draft = TaskDraft.fromTask(
-      makeTask('x'),
-      {},
-      notebookIds: {'b1'},
-      deckIds: {'d1'},
-    );
-    expect(draft.notebookIds, {'b1'});
-    expect(draft.deckIds, {'d1'});
-  });
-
   test('opções de lembrete por modo incluem as já escolhidas', () {
     expect(reminderChoicesFor(allDay: true), [0, 1440, 2880, 10080]);
     expect(reminderChoicesFor(allDay: false, selected: [45]), [

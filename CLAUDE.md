@@ -1,6 +1,7 @@
 # My Cadence
 
-App Flutter pessoal, offline-first: tarefas, flashcards FSRS, pomodoro, books e agenda.
+App Flutter pessoal, offline-first: gerenciador de tarefas com rotinas, pomodoro, agenda e métricas.
+Books e flashcards existiram até o esquema v11 e **foram removidos de propósito** (v12): não trazer de volta.
 A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md). Leia antes de começar uma etapa.
 
 ## Como trabalhar
@@ -30,11 +31,11 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   nunca fala com o DAO.
 - Pastas (feature-first): `app/` (MaterialApp, tema, rotas, shell), `core/` (utilitários puros),
   `data/db` + `data/repositories`, `features/<domínio>/`, `shared/widgets/`. `test/` espelha `lib/`.
-- Lógica pura (recorrência, ocorrências, layout do calendário, ponte FSRS, métricas) fica **sem Flutter** e tem
+- Lógica pura (recorrência, ocorrências, layout do calendário, métricas) fica **sem Flutter** e tem
   teste unitário.
 - Rotas centralizadas em `lib/app/router.dart` (`Routes`). Barra de navegação ajustável (`lib/app/nav_tabs.dart`,
-  puro e testado; salvo em `device.navTabs`, não sincroniza): de 3 a 6 abas (padrão 5) dentre Hoje, Tarefas, Agenda,
-  Revisar, Books, Pomodoro e Métricas; o restante e Ajustes ficam no menu lateral (`AppDrawer`) e abrem por cima do
+  puro e testado; salvo em `device.navTabs`, não sincroniza): de 3 a 5 abas (padrão: todas) dentre Hoje, Tarefas,
+  Agenda, Pomodoro e Métricas; o restante e Ajustes ficam no menu lateral (`AppDrawer`) e abrem por cima do
   shell. `AppShell.isTab(context)` distingue tela em aba de tela empilhada; `openNavTab` troca para a aba ou empilha
   conforme a barra atual. `main.dart` e `pumpApp` carregam `device.navTabs` antes de criar o roteador
   (`initialNavTabsProvider`) para abrir na primeira aba sem piscar.
@@ -44,7 +45,7 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 - Status `pausada` (v8): `TaskStatus.isActive` o exclui de Hoje, atrasados, lembretes e widgets; aparece em
   Tarefas com selo. Reagendar: `rescheduleToDay` (puro, `reschedule.dart`) + `showRescheduleSheet` (retoma a
   pausada). Tempo estimado em `estimatedMinutes` (o `estimatedPomodoros` é legado).
-- Busca geral (`features/search/`, `searchAll` puro; botão em todo `TabScaffold` de aba), revisão da semana
+- Busca nas tarefas (`features/search/`, `searchTasks` puro; botão em todo `TabScaffold` de aba), revisão da semana
   (`features/week/`, `buildWeekReview` puro; menu lateral), `#tag` na adição rápida (`quick_tags.dart`) e
   modelos (`TaskTemplates`, `task_template.dart` puro, `templates.dart`; criar usa `ProviderScope.containerOf`).
 - Layouts de widget (RemoteViews) só aceitam FrameLayout, LinearLayout, RelativeLayout, GridLayout, TextView,
@@ -57,14 +58,10 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 - Toda escrita nos DAOs passa por `SyncWrites` (`lib/data/db/sync_writes.dart`: `insertSynced`, `updateSynced`,
   `softDeleteSynced`), que aplica `updatedAt = now` e `dirty = true`. Nunca usar `into().insert`, `update()` ou
   `delete()` direto.
-- **Nunca exclusão física**: sempre `deletedAt`. Cascatas: tarefa → subtarefas, tag → vínculos,
-  caderno → páginas, página → subpáginas. Excluir deck desvincula os cards.
-- Tarefa ↔ books/decks (esquema v6): `TaskNotebookLinks` e `TaskDeckLinks` (muitos para muitos, revive pela
-  chave única), gravados pelo formulário com `setTaskNotebooks`/`setTaskDecks`. Excluir a tarefa pergunta
-  (`askDeleteExtras`, `task_delete.dart`) se apaga também books, páginas e decks vinculados; sem vínculos,
-  exclui direto com desfazer (o desfazer só volta a tarefa).
+- **Nunca exclusão física**: sempre `deletedAt`. Cascatas: tarefa → subtarefas, tag → vínculos.
+  Excluir tarefa é direto, com desfazer.
 - Toda leitura filtra `deletedAt.isNull()`.
-- Tabelas de vínculo (`TaskTags`, `TaskPageLinks`, `TaskNotebookLinks`, `TaskDeckLinks`) e `AppSettings` têm chave única: re-vincular **revive** a
+- Tabelas de vínculo (`TaskTags`) e `AppSettings` têm chave única: re-vincular **revive** a
   linha excluída em vez de inserir outra.
 - Repositórios criam com parâmetros nomeados (a UI não monta Companions) e `saveX(objeto)` grava só os campos
   editáveis, nunca as colunas de sync.
@@ -102,7 +99,7 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 
 ## Cores e ícones (dados)
 
-- `Tags.colorKey`, `Tasks.colorKey`/`iconKey`, `Notebooks.colorKey`/`iconKey`: **chaves** (paleta `PaletteKey`,
+- `Tags.colorKey`, `Tasks.colorKey`/`iconKey`: **chaves** (paleta `PaletteKey`,
   catálogo `IconCatalog`), nunca ARGB nem codePoint. Chave desconhecida cai na herança.
 - Herança em `features/tasks/task_appearance.dart` (puro, testado): cor da tarefa → mãe → 1ª tag (alfabética)
   → padrão; ícone da tarefa → mãe → padrão. O padrão vem da repetição (`defaultColorKeyFor`/`defaultIconKeyFor`
@@ -110,20 +107,17 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   `appearanceResolverProvider`; ícone padrão `AppIcons.taskDefault(repeats:)`.
 - **Sem tipo de tarefa desde o esquema v8**: a coluna `kind` fica (legado, tarefas novas `simples`), mas nada na
   interface lê o tipo; a separação é por tags. A migração grava cor/ícone onde a aparência mudaria
-  (`legacyKindFixes`, também no upgrader do snapshot). O hub mostra cada ferramenta só com conteúdo (as outras
-  viram atalhos, inclusive "Vincular página existente").
+  (`legacyKindFixes`, também no upgrader do snapshot). No hub, o Pomodoro é atalho até ter
+  foco ou estimativa; depois vira seção.
 - Seletor único `showAppearancePicker` (`shared/widgets/appearance_picker.dart`); `AppearanceBadge` e `TagChip`.
 
 ## Regras de domínio que não podem escorregar
 
-- **Datas FSRS em UTC** na ponte (`toUtc()` ao montar, `toLocal()` ao salvar); importar
-  `package:fsrs/fsrs.dart` com prefixo `fsrs` (`Card` e `State` colidem com o Flutter).
 - **Pomodoro sem `Timer` acumulando**: decorrido = `(pausedAt ?? agora) - startedAt - pausedTotalMs`.
   Pausar cancela a notificação de fim; retomar soma a pausa e reagenda.
 - **ID de notificação** = FNV-1a do UUID reduzido a 31 bits. **Nunca `String.hashCode`** (muda entre execuções).
 - Recorrência em RRULE (subconjunto DAILY/WEEKLY, INTERVAL, BYDAY, UNTIL); rotina é uma linha só; ocorrências
   futuras no calendário são virtuais.
-- Páginas: a fonte da verdade é o JSON do editor; Markdown só para importar e exportar.
 
 ## Rotinas e alarmes
 
@@ -132,7 +126,7 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 - Lembretes são **derivados das tarefas**: `AlarmSync` (`features/tasks/alarms.dart`) observa todas as
   tarefas e agenda/cancela o que mudou; na abertura reagenda tudo. Não agendar notificação de tarefa
   em outro lugar.
-- Formulário (`task_form_page.dart`) em grupos: Quando, Lembretes, Estudo vinculado, Detalhes. Repetir vem
+- Formulário (`task_form_page.dart`) em grupos: Quando, Lembretes, Detalhes. Repetir vem
   primeiro: sem repetição há Início e Prazo; repetindo há só "Começa" (prazo da 1ª vez), "Horário" (início e
   fim no mesmo dia; o rascunho grava início = dia do prazo + hora) e "Termina" (UNTIL). Rotina de dia inteiro
   não tem início. Antecedências por modo (`reminder_offsets.dart`): com hora `timedReminderChoices`
@@ -154,9 +148,8 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   (`AlarmActions.snooze1h`), rodando em isolate de segundo plano (`notification_actions.dart`, `@pragma('vm:entry-point')`).
   No hub da tarefa, botão "Adiar" oferece 10 min, 1 h e "Amanhã cedo" (na hora de dia inteiro). O banco usa
   `shareAcrossIsolates`, WAL e `busy_timeout`; ao voltar ao app, as consultas são forçadas a reler.
-- Avisos diários opcionais (`daily_reminders.dart` + `dailyReminderSyncProvider`, prefixo `reminders.`): resumo
-  diário de tarefas (abre Hoje) e aviso diário de flashcards (não avisa com zero; abre Revisar), canal
-  `resumos_diarios`, reagendados ao mudar os dados.
+- Aviso diário opcional (`daily_reminders.dart` + `dailyReminderSyncProvider`, prefixo `reminders.`): resumo
+  diário de tarefas (abre Hoje), canal `resumos_diarios`, reagendado ao mudar os dados.
 - Nos testes, `alarmSchedulerProvider` é trocado por `FakeScheduler` (`test/helpers/fake_scheduler.dart`).
 - Testar alarme no aparelho: fechar com `adb shell am kill` (o `force-stop` apaga os alarmes do app).
 
@@ -178,41 +171,6 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 - Nos testes, `tickerProvider` é um stream parado e `screenAwakeProvider` é falso (ver `pumpApp`);
   para simular o fim, avance o relógio do teste e `tester.pump(duração)`.
 
-## Flashcards (FSRS)
-
-- Ponte em `features/cards/fsrs_bridge.dart` (pacote com prefixo `fsrs`, datas em UTC na ida e
-  local na volta). `CardSchedule` (colunas FSRS) mora em `data/db/card_schedule.dart`.
-- A revisão calcula a prévia das 4 notas (`previewReview`) ao mostrar a resposta e grava **exatamente**
-  o resultado do botão escolhido (o "fuzz" faz duas chamadas darem intervalos diferentes).
-- Gravar revisão sempre por `CardsRepository.applyReview` (agendamento + log na mesma transação);
-  desfazer por `undoReview`.
-- Leitura em voz alta (TTS do aparelho, `flutter_tts`): `DeckSpeech` (puro, `card_speech.dart`; formato
-  `frente|verso|auto`). Vale o ajuste do deck (`cards.tts.<deckId|semDeck>`; vazio = usa o padrão), senão a voz
-  padrão (`cards.tts.padrao`), senão o idioma do app nos dois lados (`DeckSpeech.resolve`); o botão de ouvir
-  aparece sem configurar nada. Na aba Revisar: alto-falante no cabeçalho (voz padrão) e em cada deck.
-  `CardSpeaker`/`cardSpeakerProvider` em `card_speaker.dart` (engole erros do motor; nos testes, falso via
-  `overrides:`).
-- Fila: `buildQueue` (estudados por vencimento, depois novos até o limite do dia, contado pela
-  primeira revisão de cada card hoje). Ajustes com prefixo `cards.` (`CardSettings`).
-- `clockProvider`/`tickerProvider` ficam em `lib/app/clock.dart`.
-
-## Books (AppFlowy Editor)
-
-- O editor vem do **fork** `edenilsonmota/appflowy-editor`, branch `cadence/file-picker-13`, fixado
-  por commit no `pubspec.yaml` (o pub.dev 6.2.0 não compila no Flutter 3.44+ e prende file_picker 10).
-  O fork só adapta o uso do file_picker 13 / device_info_plus 13; os arquivos do editor seguem MPL-2.0.
-  Para atualizar: rebasear o branch no `main` oficial, rodar `flutter test` no fork, trocar o commit aqui.
-- Plugins Android antigos compilam com `compileSdk 37` forçado em `android/build.gradle.kts`.
-- Fonte da verdade da página: JSON do editor (`contentFromDocument`/`documentFromContent`).
-  Markdown só em `book_markdown.dart`; exportar **sempre** com `lineBreak: '\n'` (sem linha em branco,
-  dois parágrafos voltam como um).
-- Zip do book: um `.md` por página, nome `01.02 - Título.md` (posição na árvore), que a importação
-  usa para refazer a hierarquia.
-- Editor salva com `DebouncedSaver` (800 ms) e no `dispose`; grava só título e conteúdo
-  (`savePageContent`). Ao tocar no menu o editor perde a seleção: o último trecho fica guardado.
-- Testes com o editor: `pumpApp` simula o canal `keyboardHeightEventChannel`; pegar o `EditorState`
-  com `tester.widget<AppFlowyEditor>(...).editorState` e aplicar transações.
-
 ## Agenda (calendário)
 
 - Linha do tempo própria (`Stack` + `Positioned`), sem pacote de calendário: `calendar_view` não arrasta
@@ -231,8 +189,7 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 ## Métricas
 
 - Agregações puras em `features/stats/stats_logic.dart` (foco por dia/semana/mês, por tarefa/tag/tipo,
-  estimado × realizado somando subtarefas, revisões por dia, acerto, previsão de vencidos, sequência,
-  heatmap de rotinas), com testes. Foco conta só sessões `foco`, pelo início, sem as pausas (`elapsed`).
+  estimado × realizado somando subtarefas, heatmap de rotinas), com testes. Foco conta só sessões `foco`, pelo início, sem as pausas (`elapsed`).
 - Foco por tag: cada tag da tarefa recebe o tempo inteiro, e subtarefa herda as tags das tarefas acima
   (`tagsWithAncestors`).
 - Gráficos com `fl_chart` (`_Bars` em `stats_page.dart`). Nos testes há duas áreas roláveis (o heatmap
@@ -267,8 +224,8 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   Telas usam `context.l10n` e `context.lang` (`lib/app/l10n/l10n.dart`); formatadores puros recebem `lang:`.
 - Sistema de design em `lib/app/theme/` (ver `docs/EVOLUCAO-VISUAL.md`): tokens `context.space`,
   `context.radius`, `context.motion` (já respeita "remover animações"), `context.palette` (12 cores por chave,
-  tons `tint`/`strong`/`onTint` gerados em HCT, contraste testado) e `context.type` (seção, leitura, código,
-  métrica, timer). Fontes empacotadas: Inter (interface), Literata (leitura), JetBrains Mono (código), OFL.
+  tons `tint`/`strong`/`onTint` gerados em HCT, contraste testado) e `context.type` (seção, métrica, timer).
+  Fonte empacotada: Inter (OFL).
 - Ícones só pelo `AppIcons` (`lib/app/theme/app_icons.dart`, Lucide traço 300; o 500 marca estado ativo).
   Mesma ação, mesmo ícone. Tamanhos em `AppIconSize` (16 meta, 20 padrão, 24 ação, 32 destaque).
 - Temas dos componentes em `lib/app/theme/components.dart` (AppBar plana, campos preenchidos, botões, chips,
@@ -305,4 +262,5 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 ## Ambiente
 
 - Flutter 3.47 / Dart 3.13. `flutter_local_notifications` 23 exige `compileSdk = 37` e AGP ≥ 9.1.1.
+- Plugins Android antigos compilam com `compileSdk 37` forçado em `android/build.gradle.kts`.
 - No Linux não dá para compilar iOS: a configuração iOS é feita seguindo o README dos plugins, mas sem build.
