@@ -129,9 +129,11 @@ void _replaceTable(
 }) {
   _sealPreviousUndo(editorState);
   final path = oldTable.path;
+  // Insere ANTES de excluir: na ordem inversa, o `transformOperation` do editor
+  // desloca a inserção e a tabela sobe um bloco.
   final transaction = editorState.transaction
-    ..deleteNode(oldTable)
     ..insertNode(path, newTable)
+    ..deleteNode(oldTable)
     ..afterSelection = afterSelection;
   editorState.apply(transaction, skipHistoryDebounce: true);
 }

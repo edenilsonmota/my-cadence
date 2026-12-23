@@ -127,6 +127,50 @@ void main() {
       expect(roots.last.content, pages[2].content);
     });
 
+    test('texto do próprio book vai no zip e volta como primeira página', () {
+      final content = contentOf('texto do book');
+      final pages = [page('a', title: 'A', content: contentOf('texto A'))];
+      final roots = importBookPages(
+        markdownFilesFromZip(
+          bookZip(pages, cover: (title: 'Livro', content: content)),
+        ),
+      );
+      expect(roots.map((p) => p.title), ['Livro', 'A']);
+      expect(roots.first.content, content);
+      expect(bookFiles(pages, cover: (title: 'Livro', content: '')), [
+        isA<({String name, String markdown})>(),
+      ]);
+    });
+
+    test('subpágina de sub-book não vai parar na página de outro book', () {
+      final zip = bookTreeZip([
+        (
+          prefix: '',
+          cover: null,
+          pages: [
+            page('a', title: 'A'),
+            page('a1', title: 'A1', parent: 'a'),
+          ],
+        ),
+        (
+          prefix: 'Sub',
+          cover: null,
+          pages: [
+            page('b', title: 'B'),
+            page('b1', title: 'B1', parent: 'b'),
+          ],
+        ),
+      ]);
+      final roots = importBookPages(markdownFilesFromZip(zip));
+      expect(
+        {for (final r in roots) r.title: r.children.map((c) => c.title)},
+        {
+          'A': ['A1'],
+          'B': ['B1'],
+        },
+      );
+    });
+
     test(
       'arquivos soltos entram em ordem alfabética, ordem numérica antes',
       () {

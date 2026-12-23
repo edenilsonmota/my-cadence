@@ -179,6 +179,10 @@ void main() {
     final assetName = attachmentNameFromUrl(assetUrl)!;
     // Também salva um órfão não referenciado em A.
     await storeA.writeLocal('orfao.jpg', Uint8List.fromList([9, 9]));
+    (await storeA.fileFor('orfao.jpg'))
+        .setLastModifiedSync(a.now.subtract(const Duration(days: 2)));
+    // Inserida agora: a página ainda não foi salva.
+    await storeA.writeLocal('recente.jpg', Uint8List.fromList([8, 8]));
 
     final booksA = BooksRepository(a.db.booksDao);
     final bookId = await booksA.createBook(title: 'Caderno');
@@ -198,11 +202,15 @@ void main() {
       saveVersion: (v) async => a.version = v,
       clock: () => a.now,
     );
+    // O envio da imagem falha: o próximo ciclo tenta de novo.
+    drive.failUploads = 1;
+    await expectLater(engineA.run(), throwsA(isA<SyncOfflineException>()));
     final runA = await engineA.run();
     expect(runA.attachmentsUploaded, 1);
     expect(drive.attachments[assetName], imageBytes);
     // Órfão local limpo.
     expect(await storeA.hasLocal('orfao.jpg'), isFalse);
+    expect(await storeA.hasLocal('recente.jpg'), isTrue);
 
     // Aparelho B sincroniza e recebe tanto a página quanto a imagem.
     final engineB = SyncEngine(

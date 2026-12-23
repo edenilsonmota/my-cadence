@@ -114,10 +114,33 @@ String safeFileName(String title) {
 
 String _two(int n) => n.toString().padLeft(2, '0');
 
+/// Título e conteúdo próprio de um book.
+typedef BookCover = ({String title, String content});
+
+/// Um book dentro do zip da árvore: pasta, conteúdo próprio e páginas.
+typedef BookZipGroup = ({
+  String prefix,
+  BookCover? cover,
+  Iterable<NotePage> pages,
+});
+
 /// Arquivos do book: um `.md` por página, com a posição na árvore no nome
 /// (`01 - A.md`, `01.01 - A1.md`, `02 - B.md`) para manter ordem e hierarquia.
-List<({String name, String markdown})> bookFiles(Iterable<NotePage> pages) {
+/// O texto do próprio book ([cover]), se houver, vai como `00 - Título.md`.
+List<({String name, String markdown})> bookFiles(
+  Iterable<NotePage> pages, {
+  BookCover? cover,
+}) {
   final files = <({String name, String markdown})>[];
+  if (cover != null) {
+    final markdown = pageToMarkdown(cover.title, cover.content);
+    if (markdown != pageToMarkdown(cover.title, '')) {
+      files.add((
+        name: '00 - ${safeFileName(cover.title)}.md',
+        markdown: markdown,
+      ));
+    }
+  }
   final counters = <int>[];
   for (final (page, depth) in flattenPages(pages)) {
     if (counters.length > depth + 1) {
@@ -142,10 +165,11 @@ String _rewriteAssetsForExport(String markdown) =>
 
 Uint8List bookZip(
   Iterable<NotePage> pages, {
+  BookCover? cover,
   Map<String, Uint8List> attachments = const {},
 }) {
   final archive = Archive();
-  for (final file in bookFiles(pages)) {
+  for (final file in bookFiles(pages, cover: cover)) {
     final md = attachments.isEmpty
         ? file.markdown
         : _rewriteAssetsForExport(file.markdown);
@@ -160,13 +184,13 @@ Uint8List bookZip(
 /// Zip de uma árvore de books/pastas: páginas do book raiz ficam no topo e
 /// sub-books/subpastas ganham diretórios internos preservando a hierarquia.
 Uint8List bookTreeZip(
-  List<({String prefix, Iterable<NotePage> pages})> groups, {
+  List<BookZipGroup> groups, {
   Map<String, Uint8List> attachments = const {},
 }) {
   final archive = Archive();
   for (final group in groups) {
     final prefix = group.prefix.isEmpty ? '' : '${group.prefix}/';
-    for (final file in bookFiles(group.pages)) {
+    for (final file in bookFiles(group.pages, cover: group.cover)) {
       final md = attachments.isEmpty
           ? file.markdown
           : _rewriteAssetsForExport(file.markdown);
@@ -218,9 +242,13 @@ List<ImportedPage> importBookPages(Map<String, String> files) {
       continue;
     }
     final number = match.group(1)!;
-    byNumber[number] = imported;
+    // Cada pasta do zip (sub-book) tem a própria numeração.
+    final folder = path.substring(0, path.length - path.split('/').last.length);
+    byNumber['$folder$number'] = imported;
     final dot = number.lastIndexOf('.');
-    final parent = dot < 0 ? null : byNumber[number.substring(0, dot)];
+    final parent = dot < 0
+        ? null
+        : byNumber['$folder${number.substring(0, dot)}'];
     (parent?.children ?? roots).add(imported);
   }
   return roots;

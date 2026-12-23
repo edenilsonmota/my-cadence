@@ -55,6 +55,25 @@ void main() {
     });
   });
 
+  test('renomear e trocar o ícone não mexem no conteúdo', () async {
+    final id = await repo.createBook(title: 'B');
+    await repo.saveNotebookContent(id, title: 'B', content: 'novo');
+    await repo.renameNotebook(id, 'C');
+    await repo.setNotebookAppearance(id, colorKey: 'azul', iconKey: 'code');
+    final book = (await repo.getNotebook(id))!;
+    expect((book.title, book.content), ('C', 'novo'));
+    expect((book.colorKey, book.iconKey), ('azul', 'code'));
+
+    final pageId = await repo.createPage(
+      notebookId: id,
+      title: 'P',
+      content: 'texto',
+    );
+    await repo.renamePage(pageId, 'Q');
+    final page = (await repo.getPage(pageId))!;
+    expect((page.title, page.content), ('Q', 'texto'));
+  });
+
   group('páginas', () {
     test('cria, edita conteúdo e lista em ordem', () async {
       final book = await repo.createBook(title: 'B');

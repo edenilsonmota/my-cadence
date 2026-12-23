@@ -849,6 +849,13 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
     );
   }
 
+  /// Grava o pendente antes de perguntar: se a exclusão for cancelada, o
+  /// texto recém-digitado não se perde.
+  Future<void> _confirmDelete(Future<bool> Function() delete) async {
+    await _saver.flush();
+    if (mounted) await delete();
+  }
+
   Widget _buildBookMenu(
     BuildContext context,
     Notebook book, {
@@ -869,10 +876,9 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
         }),
         'mover' => moveNotebookFlow(context, ref, book),
         'icone' => _pickIcon(),
-        'excluir' => () {
-          _saver.cancel();
-          return deleteBookFlow(context, ref, book, popAfter: true);
-        }(),
+        'excluir' => _confirmDelete(
+          () => deleteBookFlow(context, ref, book, popAfter: true),
+        ),
         _ => null,
       },
       itemBuilder: (_) => [
@@ -907,10 +913,9 @@ class _PageEditorPageState extends ConsumerState<PageEditorPage> {
             await exportPageFlow(context, ref, fresh);
           }
         }),
-        'excluir' => () {
-          _saver.cancel();
-          return deletePageFlow(context, ref, page, popAfter: true);
-        }(),
+        'excluir' => _confirmDelete(
+          () => deletePageFlow(context, ref, page, popAfter: true),
+        ),
         _ => null,
       },
       itemBuilder: (_) => [

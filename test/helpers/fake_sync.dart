@@ -52,6 +52,9 @@ class FakeSyncTransport implements SyncTransport, AttachmentSyncTransport {
   /// Falha com [SyncOfflineException] nas próximas N chamadas.
   int offlineCalls = 0;
 
+  /// Falha só o envio das próximas N imagens.
+  int failUploads = 0;
+
   /// Chamado depois de cada fetch (simula outro aparelho no meio).
   Future<void> Function()? afterFetch;
 
@@ -109,6 +112,10 @@ class FakeSyncTransport implements SyncTransport, AttachmentSyncTransport {
   @override
   Future<void> uploadAttachment(String name, Uint8List bytes) async {
     _maybeOffline();
+    if (failUploads > 0) {
+      failUploads--;
+      throw const SyncOfflineException();
+    }
     attachmentUploads++;
     attachments[name] = Uint8List.fromList(bytes);
   }

@@ -82,6 +82,20 @@ class BooksRepository {
     NotebooksCompanion(title: Value(title), content: Value(content)),
   );
 
+  /// Grava só o título (o conteúdo pode estar mudando no editor aberto).
+  Future<void> renameNotebook(String id, String title) =>
+      _dao.updateNotebook(id, NotebooksCompanion(title: Value(title)));
+
+  /// Grava só cor e ícone do book.
+  Future<void> setNotebookAppearance(
+    String id, {
+    required String? colorKey,
+    required String? iconKey,
+  }) => _dao.updateNotebook(
+    id,
+    NotebooksCompanion(colorKey: Value(colorKey), iconKey: Value(iconKey)),
+  );
+
   Future<void> moveNotebook(
     String id,
     String? parentNotebookId, {
@@ -149,6 +163,9 @@ class BooksRepository {
     );
     return id;
   }
+
+  Future<void> renamePage(String id, String title) =>
+      _dao.updatePage(id, NotePagesCompanion(title: Value(title)));
 
   Future<void> savePage(NotePage page) => _dao.updatePage(
     page.id,

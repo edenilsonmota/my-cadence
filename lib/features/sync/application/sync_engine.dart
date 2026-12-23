@@ -64,6 +64,9 @@ class SyncEngine {
 
   static const maxAttempts = 3;
 
+  /// Idade mínima de um anexo sem referência para ser apagado do aparelho.
+  static const pruneGrace = Duration(days: 1);
+
   final SnapshotRepository repo;
   final SyncTransport transport;
   final AttachmentStore? attachments;
@@ -107,7 +110,11 @@ class SyncEngine {
       }
     }
 
-    await store.pruneUnused(keepAll);
+    // Uma imagem inserida durante este ciclo ainda não está em [snapshot].
+    await store.pruneUnused(
+      keepAll,
+      modifiedBefore: clock().subtract(pruneGrace),
+    );
     return (uploaded: uploaded, downloaded: downloaded);
   }
 
@@ -172,8 +179,10 @@ class SyncEngine {
       }
       // Só o que não mudou depois de lido sai de "pendente".
       await repo.markClean(toSend);
-      await saveVersion(version!);
+      // A versão só é gravada depois dos anexos: se uma imagem falhar, o
+      // próximo ciclo não é pulado e tenta de novo.
       final media = await _syncAttachments(toSend);
+      await saveVersion(version!);
       return SyncRun(
         skipped: false,
         counts: counts,
@@ -207,8 +216,8 @@ class SyncEngine {
       ),
       expectedVersion: remote.version,
     );
-    await saveVersion(version);
     await _syncAttachments(upgraded);
+    await saveVersion(version);
   }
 
   /// Existe snapshot na nuvem? (primeira conexão)

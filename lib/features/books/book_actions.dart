@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,6 +57,7 @@ Future<void> renameBookFlow(
   WidgetRef ref,
   Notebook book,
 ) async {
+  final repo = ref.read(booksRepositoryProvider);
   final title = await showTextInputDialog(
     context,
     title: context.l10n.booksRename,
@@ -66,9 +66,7 @@ Future<void> renameBookFlow(
     initialValue: book.title,
   );
   if (title == null) return;
-  await ref
-      .read(booksRepositoryProvider)
-      .saveNotebook(book.copyWith(title: title));
+  await repo.renameNotebook(book.id, title);
 }
 
 /// Cor padrão dos books (sem cor própria).
@@ -93,11 +91,10 @@ Future<void> pickBookIconFlow(
     withEmoji: true,
   );
   if (choice == null) return;
-  await repo.saveNotebook(
-    book.copyWith(
-      colorKey: Value(choice.colorKey),
-      iconKey: Value(choice.iconKey),
-    ),
+  await repo.setNotebookAppearance(
+    book.id,
+    colorKey: choice.colorKey,
+    iconKey: choice.iconKey,
   );
 }
 
@@ -282,26 +279,38 @@ Future<void> exportBookFlow(
     );
     final saved = await ref.read(fileSaverProvider)(
       '${safeFileName(book.title)}.zip',
-      bookZip(pages, attachments: attachments),
+      bookZip(
+        pages,
+        cover: (title: book.title, content: book.content),
+        attachments: attachments,
+      ),
     );
     if (saved) _snack(messenger, l10n.booksExported(pages.length));
     return;
   }
 
-  final groups = <({String prefix, Iterable<NotePage> pages})>[];
+  final groups = <BookZipGroup>[];
+  final usedPrefixes = <String>{};
   final allPages = <NotePage>[];
   final extraContents = <String>[];
   Future<void> collect(Notebook current, String prefix) async {
     if (current.content.isNotEmpty) extraContents.add(current.content);
     final pages = await repo.watchPages(current.id).first;
     allPages.addAll(pages);
-    if (pages.isNotEmpty) {
-      groups.add((prefix: prefix, pages: pages));
-    }
+    groups.add((
+      prefix: prefix,
+      cover: (title: current.title, content: current.content),
+      pages: pages,
+    ));
     for (final child in childrenOfNotebook(current.id, allBooks)) {
-      final childPrefix = prefix.isEmpty
+      final base = prefix.isEmpty
           ? safeFileName(child.title)
           : '$prefix/${safeFileName(child.title)}';
+      // Sub-books irmãos com o mesmo título não podem dividir a pasta.
+      var childPrefix = base;
+      for (var n = 2; !usedPrefixes.add(childPrefix); n++) {
+        childPrefix = '$base ($n)';
+      }
       await collect(child, childPrefix);
     }
   }
@@ -487,7 +496,7 @@ Future<void> renamePageFlow(
     initialValue: page.title,
   );
   if (title == null) return;
-  await repo.savePage(page.copyWith(title: title));
+  await repo.renamePage(page.id, title);
 }
 
 /// Sobe (`-1`) ou desce (`+1`) a página entre as irmãs.

@@ -61,6 +61,36 @@ void main() {
     },
   );
 
+  test('mexer na tabela no meio do texto não a tira do lugar', () {
+    final editor = EditorState(
+      document: Document(
+        root: pageNode(
+          children: [
+            paragraphNode(text: 'a'),
+            paragraphNode(text: 'b'),
+            createTableNode(cols: 2, rows: 2),
+            paragraphNode(text: 'c'),
+          ],
+        ),
+      ),
+    );
+    List<String> order() => [
+      for (final n in editor.document.root.children)
+        n.delta?.toPlainText() ?? n.type,
+    ];
+    for (final change in [
+      addTableRow,
+      addTableCol,
+      removeTableRow,
+      removeTableCol,
+    ]) {
+      change(editor, editor.document.root.children[2]);
+      expect(order(), ['a', 'b', 'table', 'c']);
+    }
+    editor.undoManager.undo();
+    expect(order(), ['a', 'b', 'table', 'c']);
+  });
+
   test('addTableCol e removeTableCol preservam texto e respondem ao Undo', () {
     final editor = _editorWithTable(cols: 2, rows: 2);
     addTableCol(editor, editor.document.root.children.first);

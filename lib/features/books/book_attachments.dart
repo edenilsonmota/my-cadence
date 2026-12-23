@@ -145,13 +145,20 @@ class AttachmentStore {
   }
 
   /// Remove arquivos locais que não estão em [keepNames]. Devolve quantos saíram.
-  Future<int> pruneUnused(Set<String> keepNames) async {
+  /// Com [modifiedBefore], poupa os gravados depois disso (imagem recém-inserida
+  /// que a página ainda não salvou).
+  Future<int> pruneUnused(
+    Set<String> keepNames, {
+    DateTime? modifiedBefore,
+  }) async {
     final local = await listLocalNames();
     var removed = 0;
     for (final name in local) {
       if (!keepNames.contains(name)) {
         final file = await fileFor(name);
-        if (file.existsSync()) {
+        if (file.existsSync() &&
+            (modifiedBefore == null ||
+                file.lastModifiedSync().isBefore(modifiedBefore))) {
           await file.delete();
           removed++;
         }
