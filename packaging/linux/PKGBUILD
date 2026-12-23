@@ -1,0 +1,16 @@
+# Empacota o bundle já compilado (não compila o Flutter). Usado pelo CI:
+#   CADENCE_VERSION=2.1.0 CADENCE_BUNDLE=/caminho/bundle CADENCE_SRC=/repositório makepkg
+pkgname=cadence
+pkgver="${CADENCE_VERSION:?}"
+pkgrel=1
+pkgdesc='Tarefas, rotinas, agenda e Pomodoro'
+arch=('x86_64')
+url='https://github.com/edenilsonmota/my-cadence'
+license=('custom')
+depends=('gtk3' 'libayatana-appindicator' 'gcc-libs' 'glibc')
+# O código compilado do Dart não pode ser "enxugado" pelo makepkg.
+options=('!strip' '!debug')
+
+package() {
+  "${CADENCE_SRC:?}/packaging/linux/stage.sh" "${CADENCE_BUNDLE:?}" "$pkgdir"
+}

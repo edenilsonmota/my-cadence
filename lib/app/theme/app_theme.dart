@@ -32,7 +32,7 @@ extension AppAccentSwatch on AppAccentColor {
 
 /// Constrói o tema claro, escuro neutro ou escuro "Lights out" (preto puro OLED
 /// com alto contraste), aplicando [accent] apenas nos destaques e controles.
-/// Os fundos são neutros com um leve tom do verde da marca.
+/// O fundo claro tem um leve tom do verde da marca; o escuro é cinza puro.
 ThemeData buildTheme(
   Brightness brightness, {
   AppAccentColor accent = AppAccentColor.verde,
@@ -125,20 +125,20 @@ ThemeData buildTheme(
       onSecondary: onPrimary,
       secondaryContainer: container,
       onSecondaryContainer: onContainer,
-      surface: const Color(0xFF101413),
-      surfaceDim: const Color(0xFF0C100F),
-      surfaceBright: const Color(0xFF2D3633),
-      surfaceContainerLowest: const Color(0xFF0B0F0E),
-      surfaceContainerLow: const Color(0xFF1A201E),
-      surfaceContainer: const Color(0xFF202725),
-      surfaceContainerHigh: const Color(0xFF28312E),
-      surfaceContainerHighest: const Color(0xFF313B38),
-      onSurface: const Color(0xFFF1F5F3),
-      onSurfaceVariant: const Color(0xFFA3B0AB),
-      outline: const Color(0xFF74827C),
-      outlineVariant: const Color(0xFF2F3936),
-      inverseSurface: const Color(0xFFF1F5F3),
-      onInverseSurface: const Color(0xFF1A201E),
+      surface: const Color(0xFF121212),
+      surfaceDim: const Color(0xFF0E0E0E),
+      surfaceBright: const Color(0xFF323232),
+      surfaceContainerLowest: const Color(0xFF0C0C0C),
+      surfaceContainerLow: const Color(0xFF1B1B1B),
+      surfaceContainer: const Color(0xFF232323),
+      surfaceContainerHigh: const Color(0xFF2B2B2B),
+      surfaceContainerHighest: const Color(0xFF363636),
+      onSurface: const Color(0xFFF3F3F3),
+      onSurfaceVariant: const Color(0xFFABABAB),
+      outline: const Color(0xFF7D7D7D),
+      outlineVariant: const Color(0xFF343434),
+      inverseSurface: const Color(0xFFF3F3F3),
+      onInverseSurface: const Color(0xFF1B1B1B),
       inversePrimary: hctTone(math.max(hct.chroma, 48), 42),
     );
   }

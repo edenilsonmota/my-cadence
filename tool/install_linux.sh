@@ -33,15 +33,7 @@ cp -r build/linux/x64/release/bundle "$target.novo"
 rm -rf "$target"
 mv "$target.novo" "$target"
 cp assets/branding/logo.png "$icon"
-cat > "$entry" <<DESKTOP
-[Desktop Entry]
-Type=Application
-Name=Cadence
-Comment=Tarefas, rotinas, agenda e Pomodoro
-Exec="$target/my_cadence"
-Icon=$id
-StartupWMClass=$id
-Categories=Office;ProjectManagement;
-DESKTOP
+sed "s#^Exec=.*#Exec=\"$target/my_cadence\"#" \
+  "packaging/linux/$id.desktop" > "$entry"
 command -v update-desktop-database >/dev/null && update-desktop-database "$(dirname "$entry")" || true
 echo "Pronto: procure por Cadence no menu de aplicativos."

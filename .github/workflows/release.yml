@@ -1,0 +1,321 @@
+# Gera os instaladores: APK, .deb, pacman e Windows.
+# Tag `vX.Y.Z` → GitHub Release com todos; "Run workflow" → só artefatos.
+# Secrets e passo a passo em docs/RELEASE.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.47.7
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Versão (na tag, confere com o pubspec)
+        id: version
+        run: |
+          pub="$(grep -E '^version:' pubspec.yaml | sed -E 's/version: *([^+]+).*/\1/')"
+          if [[ "$GITHUB_REF" == refs/tags/v* && "${GITHUB_REF_NAME#v}" != "$pub" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME, mas o pubspec.yaml diz $pub. Suba a versão no pubspec antes da tag."
+            exit 1
+          fi
+          echo "version=$pub" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Chave de assinatura e configuração do Google
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$GOOGLE_SERVER_CLIENT_ID" ]; then
+            echo "::error::Faltam secrets (ver docs/RELEASE.md)."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          mkdir -p config
+          printf '{"GOOGLE_SERVER_CLIENT_ID": "%s", "GOOGLE_IOS_CLIENT_ID": ""}\n' \
+            "$GOOGLE_SERVER_CLIENT_ID" > config/google.json
+
+      - name: Build
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          flutter build apk --release --split-per-abi \
+            --target-platform android-arm64,android-arm \
+            --dart-define-from-file=config/google.json
+          version="$(grep -E '^version:' pubspec.yaml | sed -E 's/version: *([^+]+).*/\1/')"
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "dist/cadence-$version.apk"
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk \
+            "dist/cadence-$version-aparelhos-antigos.apk"
+
+      - name: Remove a chave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" config/google.json
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cadence-apk
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+  # Compila uma vez, no Ubuntu mais antigo atendido (glibc 2.35), e o mesmo programa vai nos dois pacotes.
+  linux:
+    runs-on: ubuntu-22.04
+    needs: check
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Dependências
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev \
+            libstdc++-12-dev libayatana-appindicator3-dev xvfb dbus-x11 imagemagick
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Configuração do Google
+        env:
+          DESKTOP_ID: ${{ secrets.GOOGLE_DESKTOP_CLIENT_ID }}
+          DESKTOP_SECRET: ${{ secrets.GOOGLE_DESKTOP_CLIENT_SECRET }}
+        run: |
+          if [ -z "$DESKTOP_ID" ]; then
+            echo "::warning::Sem GOOGLE_DESKTOP_CLIENT_ID: o login com Google sai desligado neste pacote."
+          fi
+          jq -n '{GOOGLE_DESKTOP_CLIENT_ID: env.DESKTOP_ID, GOOGLE_DESKTOP_CLIENT_SECRET: env.DESKTOP_SECRET}' \
+            > config/google.json
+
+      - run: flutter build linux --release --dart-define-from-file=config/google.json
+
+      - name: Pacote .deb
+        run: packaging/linux/build_deb.sh "$VERSION" build/linux/x64/release/bundle dist
+
+      - name: Instala e abre
+        run: |
+          sudo apt-get install -y ./dist/*.deb
+          packaging/linux/smoke.sh foto-debian.png
+
+      # Em .tar para não perder as permissões de execução.
+      - run: tar -C build/linux/x64/release -cf bundle.tar bundle
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cadence-deb
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v7
+        with:
+          name: interno-bundle-linux
+          path: bundle.tar
+          retention-days: 1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: interno-foto-debian
+          path: foto-debian.png
+          retention-days: 7
+
+  pacman:
+    runs-on: ubuntu-latest
+    needs: [check, linux]
+    timeout-minutes: 20
+    container: archlinux:base-devel
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: interno-bundle-linux
+
+      - name: Pacote do pacman
+        run: |
+          pacman -Syu --noconfirm --needed gtk3 libayatana-appindicator xorg-server-xvfb xorg-xauth \
+            dbus imagemagick mesa ttf-dejavu
+          tar -xf bundle.tar
+          # O makepkg não roda como root.
+          useradd -m builder
+          mkdir -p /tmp/pkg dist
+          cp packaging/linux/PKGBUILD /tmp/pkg/
+          chown -R builder /tmp/pkg
+          chmod -R a+rX "$PWD"
+          runuser -u builder -- env CADENCE_VERSION="$VERSION" CADENCE_BUNDLE="$PWD/bundle" \
+            CADENCE_SRC="$PWD" bash -c 'cd /tmp/pkg && makepkg --nodeps'
+          cp /tmp/pkg/*.pkg.tar.zst "dist/cadence-$VERSION-arch-x86_64.pkg.tar.zst"
+
+      - name: Instala e abre
+        run: |
+          pacman -U --noconfirm dist/*.pkg.tar.zst
+          packaging/linux/smoke.sh foto-arch.png
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cadence-pacman
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: interno-foto-arch
+          path: foto-arch.png
+          retention-days: 7
+
+  windows:
+    runs-on: windows-latest
+    needs: check
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Configuração do Google
+        shell: bash
+        env:
+          DESKTOP_ID: ${{ secrets.GOOGLE_DESKTOP_CLIENT_ID }}
+          DESKTOP_SECRET: ${{ secrets.GOOGLE_DESKTOP_CLIENT_SECRET }}
+        run: |
+          if [ -z "$DESKTOP_ID" ]; then
+            echo "::warning::Sem GOOGLE_DESKTOP_CLIENT_ID: o login com Google sai desligado neste pacote."
+          fi
+          jq -n '{GOOGLE_DESKTOP_CLIENT_ID: env.DESKTOP_ID, GOOGLE_DESKTOP_CLIENT_SECRET: env.DESKTOP_SECRET}' \
+            > config/google.json
+
+      - run: flutter build windows --release --dart-define-from-file=config/google.json
+
+      - name: Instalador
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundle = Resolve-Path build\windows\x64\runner\Release
+          # Bibliotecas do Visual C++, que nem todo Windows tem.
+          foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            Copy-Item "$env:SystemRoot\System32\$dll" $bundle
+          }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
+          & $iscc "/DAppVersion=$env:VERSION" "/DBundle=$bundle" "/DOutDir=$PWD\dist" packaging\windows\cadence.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Instala e abre
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-ChildItem dist\*.exe
+          Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\Cadence\my_cadence.exe"
+          $app = Start-Process $exe -PassThru
+          Start-Sleep 20
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$PWD\foto-windows.png")
+          if ($app.HasExited) { throw "O app fechou sozinho ($($app.ExitCode))" }
+          # Abrir de novo só mostra a janela que já existe.
+          $second = Start-Process $exe -PassThru
+          if (-not $second.WaitForExit(10000)) { throw 'Abriu duas vezes' }
+          Get-ChildItem "$env:APPDATA\com.nextinfor\mycadence" -Recurse | Select-Object FullName, Length
+          if (-not (Test-Path "$env:APPDATA\com.nextinfor\mycadence\my_cadence.sqlite")) { throw 'Banco não criado' }
+          Stop-Process $app
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cadence-windows
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: interno-foto-windows
+          path: foto-windows.png
+          retention-days: 7
+
+  # Só publica com todos prontos: o app do celular não avisa de uma versão pela metade.
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    needs: [check, android, linux, pacman, windows]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: cadence-*
+          path: dist
+          merge-multiple: true
+
+      - name: Notas da versão
+        id: notes
+        run: |
+          f="docs/releases/${GITHUB_REF_NAME}.md"
+          if [ -f "$f" ]; then echo "path=$f" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: dist/*
+          fail_on_unmatched_files: true
+          body_path: ${{ steps.notes.outputs.path }}
+          generate_release_notes: true

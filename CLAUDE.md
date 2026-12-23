@@ -130,6 +130,10 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 - Testes: `pumpApp(platform: const DesktopPlatform(), size: Size(1180, 780))`, como em `test/desktop/desktop_app_test.dart`.
 - Instalar e testar: `tool/install_linux.sh`.
 
+- Pacotes: `packaging/` + `.github/workflows/release.yml` (`.deb`, pacman e Windows, instalados e abertos no CI).
+  Não mudar o `AppId` do instalador, nem `CompanyName`/`ProductName` do `Runner.rc` (é a pasta de dados no Windows).
+- No Windows, o aviso devolve um texto só: os botões levam "ação|tarefa" (`readNotificationTap`).
+
 ## Regras de domínio que não podem escorregar
 
 - **Pomodoro sem `Timer` acumulando**: decorrido = `(pausedAt ?? agora) - startedAt - pausedTotalMs`.
@@ -271,7 +275,7 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   Catálogo em `/dev/componentes` (só debug, pelo menu). Componente que se repete vai para o catálogo.
 - Nada de `Colors.*`, `Color(0x..)`, `Icons.*`, `fontSize:` ou duração literal fora do tema:
   `test/app/theme/visual_debt_test.dart` é uma catraca por arquivo (só pode baixar; arquivo novo começa em 0).
-- Tema claro, escuro neutro (`#121214`) e escuro "Lights out" (`#000000` e alto contraste) com cor de destaque
+- Tema claro, escuro neutro (cinza puro, `#121212`, sem tom de cor nos fundos) e escuro "Lights out" (`#000000` e alto contraste) com cor de destaque
   escolhida pelo usuário (`AppAccentColor`: Azul, Amarelo, Rosa, Violeta, Laranja, Verde) em
   `lib/app/theme/app_theme.dart` e `palette.dart`; escolha em Ajustes → Tema e cor (`device.themeMode`,
   `device.accentColor`, `device.lightsOut`, locais do aparelho, pré-carregados em `main.dart` e `pumpApp`).
@@ -292,7 +296,7 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   app mostra na atualização), commit, tag e push.
 - APK assinado pela chave de release (`~/keys`, fora do git; `android/key.properties` ou variáveis
   `ANDROID_*` no CI; sem elas, cai na chave debug). Tag `vX.Y.Z` (igual à versão do `pubspec.yaml`) →
-  GitHub Actions publica a Release (`docs/RELEASE.md`). O `+n` da versão sempre sobe.
+  GitHub Actions publica a Release com todos os instaladores (`docs/RELEASE.md`). O `+n` da versão sempre sobe.
 - O app consulta a última Release (`features/update/`): ao abrir, no máximo 1×/dia (`device.updateLastCheck`),
   e em Ajustes → Atualizações. Nos testes, `pumpApp(releaseFetcher:, openedUrls:)`; versão fixa `1.0.0`.
 

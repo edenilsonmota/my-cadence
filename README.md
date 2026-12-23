@@ -29,10 +29,15 @@ os alarmes não atrasarem.
 
 [Política de privacidade](docs/PRIVACIDADE.md)
 
-### No computador (Linux, em teste)
+### No computador (Linux e Windows, em teste)
 
 A mesma base do celular, com menu lateral, atalhos de teclado e um ícone na barra do sistema com o Pomodoro e as
 tarefas do dia. Funciona sem login; com a mesma conta do Google, recebe as tarefas do celular.
+
+Baixe em [Releases](https://github.com/edenilsonmota/my-cadence/releases): `.deb` (Debian, Ubuntu), `.pkg.tar.zst`
+(Arch, Omarchy) ou `-windows-setup.exe`. Como instalar cada um: `docs/RELEASE.md`.
+
+Para compilar no próprio Linux:
 
 ```bash
 tool/install_linux.sh            # compila e instala só para o seu usuário

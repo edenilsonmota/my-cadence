@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Cadence
+Comment=Tarefas, rotinas, agenda e Pomodoro
+Comment[en]=Tasks, routines, calendar and Pomodoro
+Comment[es]=Tareas, rutinas, agenda y Pomodoro
+Exec=cadence
+Icon=com.nextinfor.mycadence
+StartupWMClass=com.nextinfor.mycadence
+Categories=Office;ProjectManagement;

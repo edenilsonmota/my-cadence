@@ -3,6 +3,29 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../app/l10n/l10n.dart';
 import '../core/notifications.dart';
 
+/// O que foi tocado no aviso: um botão ([action]) ou o próprio aviso.
+///
+/// O Linux separa o botão do conteúdo. O Windows manda um texto só, repetido
+/// nos dois campos; por isso os botões de lá levam "ação|tarefa".
+({String? action, String? payload}) readNotificationTap(
+  String? actionId,
+  String? payload,
+) {
+  const actions = {
+    AlarmActions.complete,
+    AlarmActions.snooze,
+    AlarmActions.snooze1h,
+  };
+  final parts = (actionId ?? '').split('|');
+  if (actions.contains(parts.first)) {
+    return (
+      action: parts.first,
+      payload: parts.length > 1 ? parts[1] : payload,
+    );
+  }
+  return (action: null, payload: payload == '' ? null : payload);
+}
+
 /// Mostra avisos na central de notificações do computador.
 class DesktopNotifications {
   final _plugin = FlutterLocalNotificationsPlugin();
@@ -18,12 +41,19 @@ class DesktopNotifications {
         defaultActionName: l10n.desktopOpen,
         defaultIcon: AssetsLinuxIcon('assets/branding/logo.png'),
       ),
+      // Identidade fixa: se mudar, o Windows trata como outro app.
+      windows: const WindowsInitializationSettings(
+        appName: 'Cadence',
+        appUserModelId: 'com.nextinfor.mycadence',
+        guid: 'c0d3a6b2-6a53-4c19-9c58-3f0a7f3be4d1',
+        groupName: 'cadence',
+      ),
     ),
     onDidReceiveNotificationResponse: (response) {
-      final action = response.actionId;
-      if (action != null && action.isNotEmpty) {
-        onAction(action, response.payload);
-      } else if (response.payload case final payload?) {
+      final tap = readNotificationTap(response.actionId, response.payload);
+      if (tap.action case final action?) {
+        onAction(action, tap.payload);
+      } else if (tap.payload case final payload?) {
         onOpen(payload);
       }
     },
@@ -38,6 +68,25 @@ class DesktopNotifications {
       body: alarm.body,
       payload: alarm.payload,
       notificationDetails: NotificationDetails(
+        windows: WindowsNotificationDetails(
+          audio: alarm.sound ? null : WindowsNotificationAudio.silent(),
+          scenario: alarm.kind == AlarmKind.taskAlarm
+              ? WindowsNotificationScenario.reminder
+              : null,
+          actions: [
+            if (isTask) ...[
+              WindowsAction(
+                content: l10n.actionComplete,
+                arguments: '${AlarmActions.complete}|${alarm.payload}',
+              ),
+              if (alarm.canSnooze)
+                WindowsAction(
+                  content: l10n.desktopSnooze10,
+                  arguments: '${AlarmActions.snooze}|${alarm.payload}',
+                ),
+            ],
+          ],
+        ),
         linux: LinuxNotificationDetails(
           urgency: alarm.kind == AlarmKind.taskAlarm
               ? LinuxNotificationUrgency.critical
