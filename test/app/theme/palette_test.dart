@@ -120,4 +120,11 @@ void main() {
       palette.of(PaletteKey.azul).strong,
     );
   });
+
+  test('cor de fora vira a mais parecida da paleta', () {
+    expect(PaletteKey.nearest(0x0b8043), PaletteKey.verde);
+    expect(PaletteKey.nearest(0xd50000), PaletteKey.vermelho);
+    expect(PaletteKey.nearest(0x616161), PaletteKey.ardosia);
+    expect(PaletteKey.nearest(null), PaletteKey.azul);
+  });
 }

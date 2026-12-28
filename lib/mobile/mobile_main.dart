@@ -1,11 +1,16 @@
 import 'dart:async';
+import 'dart:io';
 
-import 'package:flutter/widgets.dart';
+import 'package:cadence_alarm/cadence_alarm.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/bootstrap.dart';
 import '../app/nav_tabs_providers.dart';
 import '../app/notification_navigation.dart';
 import '../app/router.dart';
+import '../app/theme/app_theme.dart';
+import '../app/theme/theme_providers.dart';
 import '../core/notifications.dart';
 import '../data/db/database.dart';
 import '../data/providers.dart';
@@ -44,6 +49,19 @@ Future<void> runMobile() async {
   container.read(dailyReminderSyncProvider);
   container.read(homeWidgetSyncProvider);
   container.read(routineRolloverProvider);
+  if (Platform.isAndroid) {
+    // A tela do alarme é nativa e escura: usa a mesma cor do tema escuro.
+    container.listen(
+      themeSettingsProvider.select((s) => s.accent),
+      (_, accent) => CadenceAlarm.setAccent(
+        buildTheme(
+          Brightness.dark,
+          accent: accent,
+        ).colorScheme.primary.toARGB32(),
+      ),
+      fireImmediately: true,
+    );
+  }
 
   final widgetNavigator = WidgetNavigator(
     container.read(routerProvider),

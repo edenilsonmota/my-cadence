@@ -37,6 +37,10 @@ abstract final class CadenceAlarm {
   static Future<void> cancel(int id) =>
       _channel.invokeMethod<void>('cancel', {'id': id});
 
+  /// Cor de destaque (ARGB) da tela do alarme, que é nativa e abre sem o app.
+  static Future<void> setAccent(int color) =>
+      _channel.invokeMethod<void>('setAccent', {'color': color});
+
   static Future<Set<int>> pendingIds() async => {
     ...?await _channel.invokeListMethod<int>('pendingIds'),
   };

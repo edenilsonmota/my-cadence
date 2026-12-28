@@ -11,8 +11,10 @@ import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
 
-const val SNOOZE_MINUTES = 10
-const val SNOOZE_LONG_MINUTES = 60
+/** Soneca de um toque; na tela, muda de [SNOOZE_STEP] em [SNOOZE_STEP]. */
+const val SNOOZE_MINUTES = 5
+const val SNOOZE_STEP = 5
+const val SNOOZE_MAX = 60
 
 /** Textos dos botões no idioma escolhido no app (não o do aparelho). */
 class RingTexts(lang: String) {
@@ -23,8 +25,14 @@ class RingTexts(lang: String) {
             else -> pt
         }
     }
-    val snooze = pick("Soneca 10 min", "Snooze 10 min", "Posponer 10 min")
-    val snoozeLong = pick("Soneca 1 h", "Snooze 1 h", "Posponer 1 h")
+    val snoozeWord = pick("Soneca", "Snooze", "Posponer")
+    val snooze = "$snoozeWord $SNOOZE_MINUTES min"
+    val minutes = pick("minutos", "minutes", "minutos")
+    val less = pick("Menos 5 minutos", "5 minutes less", "5 minutos menos")
+    val more = pick("Mais 5 minutos", "5 minutes more", "5 minutos más")
+    val ringsAt = pick("toca às", "rings at", "suena a las")
+    val now = pick("Agora", "Now", "Ahora")
+    val completeShort = pick("Concluir", "Complete", "Completar")
     val stop = pick("Parar", "Stop", "Parar")
     val complete = pick("Concluir tarefa", "Complete task", "Completar tarea")
     val missed = pick("Alarme não atendido", "Missed alarm", "Alarma perdida")

@@ -14,6 +14,9 @@ import '../../core/dates.dart';
 import '../../data/db/database.dart';
 import '../../data/db/enums.dart';
 import '../../data/providers.dart';
+import '../google_calendar/domain/google_event.dart';
+import '../google_calendar/google_calendar_providers.dart';
+import '../google_calendar/presentation/google_event_views.dart';
 import '../tasks/task_appearance.dart';
 import '../tasks/task_providers.dart';
 import 'calendar_entries.dart';
@@ -183,6 +186,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
           entry.task.id,
           startAt: times.startAt,
           dueAt: times.dueAt,
+          moveSeries: true,
         );
     if (!mounted || !entry.isRoutine) return;
     ScaffoldMessenger.of(context)
@@ -206,6 +210,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
     final hourHeight = ref.watch(hourHeightProvider);
     final today = ref.watch(todayProvider);
     final list = entries.value ?? const <CalendarEntry>[];
+    final google = ref.watch(googleEventsProvider(_range));
 
     return Column(
       children: [
@@ -219,6 +224,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
         _AllDayStrip(
           days: widget.days,
           entries: list,
+          events: google,
           resolver: resolver,
           expanded: _allDayExpanded,
           onToggle: () => setState(() => _allDayExpanded = !_allDayExpanded),
@@ -249,6 +255,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
                     return _buildGrid(
                       context,
                       list,
+                      google,
                       sessions,
                       resolver,
                       hourHeight,
@@ -268,6 +275,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
   Widget _buildGrid(
     BuildContext context,
     List<CalendarEntry> entries,
+    List<GoogleEvent> google,
     List<PomodoroSession> sessions,
     AppearanceResolver resolver,
     double hourHeight,
@@ -282,8 +290,16 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
     for (final (i, day) in widget.days.indexed) {
       final timed = entriesOfDay(entries, day).timed;
       final dayEnd = addDays(day, 1);
+      final events = [
+        for (final e in google)
+          if (!e.allDay && e.occursOn(day)) e,
+      ];
+      // Tarefas e eventos do Google dividem as mesmas colunas.
       final spans = [
-        for (final e in timed)
+        for (final e in [
+          for (final t in timed) (start: t.start, end: t.end),
+          for (final g in events) (start: g.start, end: g.end),
+        ])
           (
             start: e.start.isBefore(day) ? day : e.start,
             end: e.end.isAfter(dayEnd) ? dayEnd : e.end,
@@ -291,22 +307,46 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
       ];
       final slots = layoutOverlaps(spans);
       final usable = dayWidth - lane - 2;
-      for (final (j, e) in timed.indexed) {
+      ({double left, double top, double width, double height}) place(int j) {
         final top = minutesFrom(day, spans[j].start) * hourHeight / 60;
-        final height = math.max(
-          minutesFrom(day, spans[j].end) * hourHeight / 60 - top,
-          hourHeight / 4,
-        );
         final width = usable / slots[j].columns;
+        return (
+          left: _gutter + i * dayWidth + slots[j].column * width + 1,
+          top: top,
+          width: width - 2,
+          height:
+              math.max(
+                minutesFrom(day, spans[j].end) * hourHeight / 60 - top,
+                hourHeight / 4,
+              ) -
+              1,
+        );
+      }
+
+      for (final (j, e) in events.indexed) {
+        final at = place(timed.length + j);
+        children.add(
+          Positioned(
+            key: ValueKey('google-${e.id}-${day.day}'),
+            left: at.left,
+            top: at.top,
+            width: at.width,
+            height: at.height,
+            child: GoogleEventBlock(event: e),
+          ),
+        );
+      }
+      for (final (j, e) in timed.indexed) {
+        final at = place(j);
         final dragging =
             drag?.entry.key == e.key && drag?.entry.start == e.start;
         children.add(
           Positioned(
             key: ValueKey('bloco-${e.key}-${day.day}'),
-            left: _gutter + i * dayWidth + slots[j].column * width + 1,
-            top: top,
-            width: width - 2,
-            height: height - 1,
+            left: at.left,
+            top: at.top,
+            width: at.width,
+            height: at.height,
             child: Opacity(
               opacity: dragging ? 0.35 : 1,
               child: _Block(
@@ -669,6 +709,7 @@ class _AllDayStrip extends StatelessWidget {
   const _AllDayStrip({
     required this.days,
     required this.entries,
+    required this.events,
     required this.resolver,
     required this.expanded,
     required this.onToggle,
@@ -678,13 +719,22 @@ class _AllDayStrip extends StatelessWidget {
 
   final List<DateTime> days;
   final List<CalendarEntry> entries;
+  final List<GoogleEvent> events;
   final AppearanceResolver resolver;
   final bool expanded;
   final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
-    final perDay = [for (final d in days) entriesOfDay(entries, d).allDay];
+    final perDay = <List<Widget>>[
+      for (final d in days)
+        [
+          for (final e in entriesOfDay(entries, d).allDay)
+            EntryChip(entry: e, tones: entryTones(context, e.task, resolver)),
+          for (final e in events)
+            if (e.allDay && e.occursOn(d)) GoogleEventChip(event: e),
+        ],
+    ];
     if (perDay.every((l) => l.isEmpty)) return const SizedBox.shrink();
     final canToggle = perDay.any((l) => l.length > _collapsed);
 
@@ -721,11 +771,7 @@ class _AllDayStrip extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final e in expanded ? list : list.take(_collapsed))
-                      EntryChip(
-                        entry: e,
-                        tones: entryTones(context, e.task, resolver),
-                      ),
+                    ...expanded ? list : list.take(_collapsed),
                     if (!expanded && list.length > _collapsed)
                       InkWell(
                         onTap: onToggle,

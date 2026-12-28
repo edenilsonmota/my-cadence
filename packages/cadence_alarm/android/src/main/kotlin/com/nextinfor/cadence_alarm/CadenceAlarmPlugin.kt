@@ -41,6 +41,10 @@ class CadenceAlarmPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 Alarms.cancel(context, id)
                 result.success(null)
             }
+            "setAccent" -> {
+                RingLook.saveAccent(context, call.argument<Number>("color")!!.toInt())
+                result.success(null)
+            }
             "pendingIds" -> result.success(Alarms.all(context).map { it.id })
             else -> result.notImplemented()
         }

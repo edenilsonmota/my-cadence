@@ -487,7 +487,7 @@ class _FormControlsDemo extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       SegmentRow<int>(
-        options: const [(0, 'Não repete'), (1, 'Todo dia'), (2, 'Alguns dias')],
+        options: const [(0, 'Não repete'), (1, 'Todo dia'), (2, 'Semanal')],
         selected: 2,
         onSelected: (_) {},
       ),

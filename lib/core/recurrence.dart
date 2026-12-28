@@ -1,5 +1,6 @@
 /// Recorrência de tarefas num subconjunto de RRULE (RFC 5545):
-/// `FREQ=DAILY|WEEKLY`, `INTERVAL`, `BYDAY` (só semanal) e `UNTIL`.
+/// `FREQ=DAILY|WEEKLY|MONTHLY`, `INTERVAL`, `BYDAY` (só semanal),
+/// `BYMONTHDAY` (só mensal, um dia) e `UNTIL`.
 ///
 /// Guardar em RRULE permite que o backend leia com `rrule-go` depois.
 /// Semanas começam na segunda-feira (WKST=MO, o padrão da RFC).
@@ -7,13 +8,14 @@ library;
 
 import 'dates.dart';
 
-enum Frequency { daily, weekly }
+enum Frequency { daily, weekly, monthly }
 
 class RecurrenceRule {
   RecurrenceRule({
     required this.frequency,
     this.interval = 1,
     Set<int> weekdays = const {},
+    this.monthDay,
     DateTime? until,
   }) : weekdays = Set.unmodifiable(weekdays),
        until = until == null ? null : startOfDay(until) {
@@ -23,8 +25,12 @@ class RecurrenceRule {
     if (weekdays.any((d) => d < DateTime.monday || d > DateTime.sunday)) {
       throw ArgumentError.value(weekdays, 'weekdays', 'use 1 (seg) a 7 (dom)');
     }
-    if (frequency == Frequency.daily && weekdays.isNotEmpty) {
+    if (frequency != Frequency.weekly && weekdays.isNotEmpty) {
       throw ArgumentError.value(weekdays, 'weekdays', 'só vale para semanal');
+    }
+    if (monthDay case final d?
+        when frequency != Frequency.monthly || d < 1 || d > 31) {
+      throw ArgumentError.value(d, 'monthDay', '1 a 31, só na mensal');
     }
   }
 
@@ -38,6 +44,7 @@ class RecurrenceRule {
     Frequency? frequency;
     var interval = 1;
     var weekdays = <int>{};
+    int? monthDay;
     DateTime? until;
 
     for (final part in text.split(';')) {
@@ -51,6 +58,7 @@ class RecurrenceRule {
           frequency = switch (value) {
             'DAILY' => Frequency.daily,
             'WEEKLY' => Frequency.weekly,
+            'MONTHLY' => Frequency.monthly,
             _ => throw FormatException('FREQ não suportada: $value', rule),
           };
         case 'INTERVAL':
@@ -63,6 +71,12 @@ class RecurrenceRule {
           weekdays = {
             for (final code in value.split(',')) _parseDay(code, rule),
           };
+        case 'BYMONTHDAY':
+          // Um dia só; "-1" (último dia) e listas ficam de fora.
+          monthDay = int.tryParse(value);
+          if (monthDay == null || monthDay < 1 || monthDay > 31) {
+            throw FormatException('BYMONTHDAY não suportado: $value', rule);
+          }
         case 'UNTIL':
           until = _parseUntil(value, rule);
         case 'WKST' when value == 'MO':
@@ -73,13 +87,17 @@ class RecurrenceRule {
     }
 
     if (frequency == null) throw FormatException('FREQ ausente', rule);
-    if (frequency == Frequency.daily && weekdays.isNotEmpty) {
+    if (frequency != Frequency.weekly && weekdays.isNotEmpty) {
       throw FormatException('BYDAY só é suportado com FREQ=WEEKLY', rule);
+    }
+    if (frequency != Frequency.monthly && monthDay != null) {
+      throw FormatException('BYMONTHDAY só vale com FREQ=MONTHLY', rule);
     }
     return RecurrenceRule(
       frequency: frequency,
       interval: interval,
       weekdays: weekdays,
+      monthDay: monthDay,
       until: until,
     );
   }
@@ -95,12 +113,16 @@ class RecurrenceRule {
 
   final Frequency frequency;
 
-  /// A cada quantos dias ou semanas.
+  /// A cada quantos dias, semanas ou meses.
   final int interval;
 
   /// Dias da semana ([DateTime.monday] a [DateTime.sunday]). Vazio em regra
   /// semanal = mesmo dia da semana da ocorrência atual.
   final Set<int> weekdays;
+
+  /// Dia do mês (1 a 31) da regra mensal. Em mês mais curto, vale o último
+  /// dia dele. `null` = o dia da ocorrência atual.
+  final int? monthDay;
 
   /// Último dia (inclusive) com ocorrência. Só a data conta, sem hora.
   final DateTime? until;
@@ -108,10 +130,11 @@ class RecurrenceRule {
   /// Texto RRULE, ex.: `FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;UNTIL=20261231`.
   String toRule() {
     final parts = [
-      'FREQ=${frequency == Frequency.daily ? 'DAILY' : 'WEEKLY'}',
+      'FREQ=${frequency.name.toUpperCase()}',
       if (interval != 1) 'INTERVAL=$interval',
       if (weekdays.isNotEmpty)
         'BYDAY=${[for (final d in _sortedDays) _dayCodes[d - 1]].join(',')}',
+      if (monthDay case final d?) 'BYMONTHDAY=$d',
       if (until case final u?)
         'UNTIL=${u.year.toString().padLeft(4, '0')}'
             '${_two(u.month)}${_two(u.day)}',
@@ -127,6 +150,8 @@ class RecurrenceRule {
     final DateTime candidate;
     if (frequency == Frequency.daily) {
       candidate = addDays(from, interval);
+    } else if (frequency == Frequency.monthly) {
+      candidate = _nextMonth(from);
     } else {
       final days = weekdays.isEmpty ? [from.weekday] : _sortedDays;
       final laterThisWeek = days.where((d) => d > from.weekday);
@@ -144,6 +169,34 @@ class RecurrenceRule {
     if (u != null && startOfDay(candidate).isAfter(u)) return null;
     return candidate;
   }
+
+  DateTime _nextMonth(DateTime from) {
+    final wanted = monthDay ?? from.day;
+    DateTime inMonth(int offset) {
+      final last = DateTime(from.year, from.month + offset + 1, 0).day;
+      return DateTime(
+        from.year,
+        from.month + offset,
+        wanted > last ? last : wanted,
+        from.hour,
+        from.minute,
+        from.second,
+      );
+    }
+
+    // Do dia 31 adiada para o dia 1º: a próxima ainda é neste mês.
+    final here = inMonth(0);
+    if (interval == 1 && here.isAfter(from)) return here;
+    return inMonth(interval);
+  }
+
+  RecurrenceRule copyWith({int? monthDay, DateTime? until}) => RecurrenceRule(
+    frequency: frequency,
+    interval: interval,
+    weekdays: weekdays,
+    monthDay: monthDay ?? this.monthDay,
+    until: until ?? this.until,
+  );
 
   /// Primeira ocorrência estritamente depois de [after], partindo da
   /// ocorrência [from] e pulando as que ficaram no passado.
@@ -165,6 +218,19 @@ class RecurrenceRule {
         'es' => interval == 1 ? 'Todos los días' : 'Cada $interval días',
         _ => interval == 1 ? 'Todo dia' : 'A cada $interval dias',
       });
+    } else if (frequency == Frequency.monthly) {
+      buffer.write(switch (lang) {
+        'en' => interval == 1 ? 'Every month' : 'Every $interval months',
+        'es' => interval == 1 ? 'Cada mes' : 'Cada $interval meses',
+        _ => interval == 1 ? 'Todo mês' : 'A cada $interval meses',
+      });
+      if (monthDay case final d?) {
+        buffer.write(switch (lang) {
+          'en' => ', on day $d',
+          'es' => ', el día $d',
+          _ => ', dia $d',
+        });
+      }
     } else {
       buffer.write(switch (lang) {
         'en' => interval == 1 ? 'Every week' : 'Every $interval weeks',
@@ -199,6 +265,7 @@ class RecurrenceRule {
       other is RecurrenceRule &&
       other.frequency == frequency &&
       other.interval == interval &&
+      other.monthDay == monthDay &&
       other.until == until &&
       other.weekdays.length == weekdays.length &&
       other.weekdays.containsAll(weekdays);
@@ -207,6 +274,7 @@ class RecurrenceRule {
   int get hashCode => Object.hash(
     frequency,
     interval,
+    monthDay,
     until,
     Object.hashAllUnordered(weekdays),
   );

@@ -371,7 +371,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get repeatDaily => 'Cada día';
 
   @override
-  String get repeatWeekly => 'Algunos días';
+  String get repeatWeekly => 'Semanal';
 
   @override
   String get repeatEvery => 'Cada';
@@ -2095,4 +2095,133 @@ class AppLocalizationsEs extends AppLocalizations {
   String remindSentence(String what) {
     return 'Recordatorio: $what.';
   }
+
+  @override
+  String get googleCalendarTitle => 'Sincronizar Google Calendar';
+
+  @override
+  String get googleCalendarOff => 'Desactivado';
+
+  @override
+  String googleCalendarShown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count calendarios visibles',
+      one: '1 calendario visible',
+      zero: 'Ningún calendario visible',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get googleCalendarSwitchHint =>
+      'Muestra los eventos de Google en la Agenda';
+
+  @override
+  String get googleCalendarNotice =>
+      'Solo para ver. No se crea, cambia ni borra nada en tu Google Calendar, y tus tareas no se envían allí.';
+
+  @override
+  String get googleCalendarNeedsAccount =>
+      'Conecta tu cuenta de Google para activarlo.';
+
+  @override
+  String get googleCalendarCalendars => 'Calendarios visibles';
+
+  @override
+  String googleCalendarUpdated(String when) {
+    return 'Actualizado: $when';
+  }
+
+  @override
+  String get googleCalendarLoading => 'Buscando los eventos…';
+
+  @override
+  String get googleCalendarWaiting =>
+      'Autoriza en la ventana de Google que se abrió.';
+
+  @override
+  String get googleCalendarRefresh => 'Actualizar ahora';
+
+  @override
+  String get googleCalendarAuthorize => 'Autorizar de nuevo';
+
+  @override
+  String get googleCalendarOffline =>
+      'Sin internet. Sigue mostrando lo ya cargado.';
+
+  @override
+  String get googleCalendarUnauthorized => 'Google pidió el permiso de nuevo.';
+
+  @override
+  String get googleCalendarNotEnabled =>
+      'El acceso a Google Calendar aún no está activado en el proyecto de Google de esta app.';
+
+  @override
+  String get googleCalendarFailed =>
+      'Google no respondió como se esperaba. Inténtalo más tarde.';
+
+  @override
+  String get googleEventUntitled => 'Ocupado';
+
+  @override
+  String get googleEventReadOnly =>
+      'Evento de Google Calendar, solo para consulta.';
+
+  @override
+  String get googleEventLocation => 'Lugar';
+
+  @override
+  String get googleEventImport => 'Importar a Cadence';
+
+  @override
+  String get googleEventBecomesTask =>
+      'Se convierte en una tarea con el mismo día y hora.';
+
+  @override
+  String googleEventBecomesRoutine(String rule) {
+    return 'Se convierte en una tarea con repetición ($rule).';
+  }
+
+  @override
+  String get googleEventOnlyThisDate =>
+      'Cadence no puede repetir como este evento. Solo se importará esta fecha.';
+
+  @override
+  String get googleEventReadingRepeat => 'Viendo cómo se repite…';
+
+  @override
+  String get googleEventRepeatFailed =>
+      'No se pudo ver cómo se repite. Revisa la conexión y abre el evento de nuevo.';
+
+  @override
+  String googleBusy(String title, String start, String end) {
+    return 'A esa hora ya tienes $title, de $start a $end.';
+  }
+
+  @override
+  String googleBusyMore(int count, String title, String start, String end) {
+    return 'A esa hora ya tienes $title, de $start a $end, y $count más.';
+  }
+
+  @override
+  String get repeatMonthly => 'Mensual';
+
+  @override
+  String repeatEveryMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meses',
+      one: '1 mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get googleCalendarName => 'Google Calendar';
+
+  @override
+  String get repeatNever => 'Nunca';
 }

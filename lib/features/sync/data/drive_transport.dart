@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:googleapis/drive/v3.dart' as drive;
+import 'package:googleapis_auth/googleapis_auth.dart'
+    show AccessDeniedException;
 import 'package:http/http.dart' as http;
 
 import '../domain/snapshot.dart';
@@ -61,6 +63,15 @@ class DriveTransport implements SyncTransport {
         throw SyncOfflineException(e);
       } on TimeoutException catch (e) {
         throw SyncOfflineException(e);
+      } on AccessDeniedException {
+        // É assim que o cliente autorizado mostra o 401 do Google.
+        if (attempt == 0 && onUnauthorized != null) {
+          await onUnauthorized!();
+          continue;
+        }
+        throw const AccountAuthException(
+          'O acesso ao Google Drive expirou. Entre novamente.',
+        );
       } on drive.DetailedApiRequestError catch (e) {
         if (e.status == 401 && attempt == 0 && onUnauthorized != null) {
           await onUnauthorized!();

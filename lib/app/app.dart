@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/providers.dart';
+import '../features/google_calendar/google_calendar_providers.dart';
 import '../features/pomodoro/pomodoro_controller.dart';
 import '../features/tasks/routine_rollover.dart';
 import 'l10n/l10n.dart';
@@ -34,6 +35,7 @@ class _CadenceAppState extends ConsumerState<CadenceApp> {
     ref.read(routineRolloverProvider).run();
     // O ciclo pode ter acabado com o app em segundo plano.
     ref.read(pomodoroControllerProvider.notifier).checkDue();
+    ref.read(googleCalendarProvider.notifier).onResume();
     final db = ref.read(databaseProvider);
     db.markTablesUpdated(db.allTables);
   }

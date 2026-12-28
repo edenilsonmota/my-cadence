@@ -97,6 +97,8 @@ abstract final class AppIcons {
 
   // ─── Agenda ─────────────────────────────────────────────────────────────
   static const viewDay = _I.rows3;
+  static const place = _I.mapPin;
+  static const conflict = _I.calendarClock;
   static const viewWeek = _I.columns3;
   static const viewMonth = _I.layoutGrid;
   static const viewList = _I.list;

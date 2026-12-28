@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../core/dates.dart';
 import '../features/calendar/agenda_page.dart';
 import '../features/dev/components_page.dart';
+import '../features/google_calendar/presentation/google_calendar_page.dart';
 import '../features/pomodoro/pomodoro_page.dart';
 import '../features/search/search_page.dart';
 import '../features/settings/appearance_settings_page.dart';
@@ -34,6 +35,7 @@ abstract final class Routes {
   static const appearanceSettings = '/ajustes/aparencia';
   static const pomodoroSettings = '/ajustes/pomodoro';
   static const reminderSettings = '/ajustes/lembretes';
+  static const googleCalendar = '/ajustes/google-agenda';
   static const navBarSettings = '/ajustes/barra';
   static const alarmDiagnostics = '/ajustes/alarmes';
 
@@ -150,6 +152,11 @@ GoRouter buildRouter(
       path: Routes.reminderSettings,
       parentNavigatorKey: overlay,
       builder: (_, _) => page(const ReminderSettingsPage()),
+    ),
+    GoRoute(
+      path: Routes.googleCalendar,
+      parentNavigatorKey: overlay,
+      builder: (_, _) => page(const GoogleCalendarPage()),
     ),
     if (kDebugMode)
       GoRoute(

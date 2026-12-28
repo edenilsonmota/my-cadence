@@ -187,7 +187,7 @@ void main() {
                 options: const [
                   (0, 'Não repete'),
                   (1, 'Todo dia'),
-                  (2, 'Alguns dias'),
+                  (2, 'Semanal'),
                 ],
                 selected: 2,
                 onSelected: (_) {},

@@ -223,7 +223,7 @@ void main() {
       () => tester.tap(find.text('Dia inteiro').last),
     );
     await editTaskField(tester, 'Repetir', () async {
-      await tester.tap(find.text('Alguns dias'));
+      await tester.tap(find.text('Semanal'));
       await settle(tester);
       await tester.tap(find.text('qua').last);
     });

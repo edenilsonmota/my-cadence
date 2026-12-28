@@ -92,22 +92,38 @@ class TasksRepository {
     return id;
   }
 
-  /// Reagenda pelo calendário: grava só início e prazo (com hora).
+  /// Reagenda: grava só início e prazo (com hora). Com [moveSeries] (arrastar
+  /// na agenda), a rotina mensal passa a valer no novo dia do mês; sem ela
+  /// (adiar), a próxima volta ao dia de sempre.
   Future<void> rescheduleTask(
     String id, {
     required DateTime? startAt,
     required DateTime? dueAt,
     bool hasTime = true,
     TaskStatus? status,
-  }) => _tasks.updateTask(
-    id,
-    TasksCompanion(
-      startAt: Value(startAt),
-      dueAt: Value(dueAt),
-      hasTime: Value(hasTime),
-      status: status == null ? const Value.absent() : Value(status),
-    ),
-  );
+    bool moveSeries = false,
+  }) async {
+    var rule = const Value<String?>.absent();
+    if (moveSeries && dueAt != null) {
+      final task = await _tasks.getTask(id);
+      final current = task?.recurrenceRule == null
+          ? null
+          : RecurrenceRule.tryParse(task!.recurrenceRule!);
+      if (current?.monthDay != null && task!.dueAt?.day != dueAt.day) {
+        rule = Value(current!.copyWith(monthDay: dueAt.day).toRule());
+      }
+    }
+    await _tasks.updateTask(
+      id,
+      TasksCompanion(
+        recurrenceRule: rule,
+        startAt: Value(startAt),
+        dueAt: Value(dueAt),
+        hasTime: Value(hasTime),
+        status: status == null ? const Value.absent() : Value(status),
+      ),
+    );
+  }
 
   /// Grava os campos editáveis de [task] (as colunas de sync não são tocadas).
   Future<void> saveTask(Task task) => _tasks.updateTask(

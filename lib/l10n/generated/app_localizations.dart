@@ -775,7 +775,7 @@ abstract class AppLocalizations {
   /// No description provided for @repeatWeekly.
   ///
   /// In pt, this message translates to:
-  /// **'Alguns dias'**
+  /// **'Semanal'**
   String get repeatWeekly;
 
   /// No description provided for @repeatEvery.
@@ -3434,6 +3434,192 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Lembrete: {what}.'**
   String remindSentence(String what);
+
+  /// No description provided for @googleCalendarTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sincronizar Google Agenda'**
+  String get googleCalendarTitle;
+
+  /// No description provided for @googleCalendarOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desligado'**
+  String get googleCalendarOff;
+
+  /// No description provided for @googleCalendarShown.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{Nenhuma agenda à mostra} =1{1 agenda à mostra} other{{count} agendas à mostra}}'**
+  String googleCalendarShown(int count);
+
+  /// No description provided for @googleCalendarSwitchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostra os eventos do Google na Agenda'**
+  String get googleCalendarSwitchHint;
+
+  /// No description provided for @googleCalendarNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'É só para ver. Nada é criado, mudado ou apagado no seu Google Agenda, e suas tarefas não são enviadas para lá.'**
+  String get googleCalendarNotice;
+
+  /// No description provided for @googleCalendarNeedsAccount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conecte sua conta Google para poder ligar.'**
+  String get googleCalendarNeedsAccount;
+
+  /// No description provided for @googleCalendarCalendars.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agendas à mostra'**
+  String get googleCalendarCalendars;
+
+  /// No description provided for @googleCalendarUpdated.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizado: {when}'**
+  String googleCalendarUpdated(String when);
+
+  /// No description provided for @googleCalendarLoading.
+  ///
+  /// In pt, this message translates to:
+  /// **'Buscando os eventos…'**
+  String get googleCalendarLoading;
+
+  /// No description provided for @googleCalendarWaiting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Autorize na janela do Google que abriu.'**
+  String get googleCalendarWaiting;
+
+  /// No description provided for @googleCalendarRefresh.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar agora'**
+  String get googleCalendarRefresh;
+
+  /// No description provided for @googleCalendarAuthorize.
+  ///
+  /// In pt, this message translates to:
+  /// **'Autorizar de novo'**
+  String get googleCalendarAuthorize;
+
+  /// No description provided for @googleCalendarOffline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem internet. Continua mostrando o que já foi buscado.'**
+  String get googleCalendarOffline;
+
+  /// No description provided for @googleCalendarUnauthorized.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Google pediu a permissão de novo.'**
+  String get googleCalendarUnauthorized;
+
+  /// No description provided for @googleCalendarNotEnabled.
+  ///
+  /// In pt, this message translates to:
+  /// **'O acesso ao Google Agenda ainda não foi ativado no projeto do Google deste app.'**
+  String get googleCalendarNotEnabled;
+
+  /// No description provided for @googleCalendarFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Google não respondeu como esperado. Tente de novo mais tarde.'**
+  String get googleCalendarFailed;
+
+  /// No description provided for @googleEventUntitled.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ocupado'**
+  String get googleEventUntitled;
+
+  /// No description provided for @googleEventReadOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Evento do Google Agenda, só para consulta.'**
+  String get googleEventReadOnly;
+
+  /// No description provided for @googleEventLocation.
+  ///
+  /// In pt, this message translates to:
+  /// **'Local'**
+  String get googleEventLocation;
+
+  /// No description provided for @googleEventImport.
+  ///
+  /// In pt, this message translates to:
+  /// **'Importar para o Cadence'**
+  String get googleEventImport;
+
+  /// No description provided for @googleEventBecomesTask.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vira uma tarefa com o mesmo dia e horário.'**
+  String get googleEventBecomesTask;
+
+  /// No description provided for @googleEventBecomesRoutine.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vira uma tarefa com repetição ({rule}).'**
+  String googleEventBecomesRoutine(String rule);
+
+  /// No description provided for @googleEventOnlyThisDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Cadence não consegue repetir como este evento. Só esta data será importada.'**
+  String get googleEventOnlyThisDate;
+
+  /// No description provided for @googleEventReadingRepeat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vendo como ele se repete…'**
+  String get googleEventReadingRepeat;
+
+  /// No description provided for @googleEventRepeatFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não deu para ver como ele se repete. Confira a internet e abra o evento de novo.'**
+  String get googleEventRepeatFailed;
+
+  /// No description provided for @googleBusy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nesse horário você já tem {title}, das {start} às {end}.'**
+  String googleBusy(String title, String start, String end);
+
+  /// No description provided for @googleBusyMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nesse horário você já tem {title}, das {start} às {end}, e mais {count}.'**
+  String googleBusyMore(int count, String title, String start, String end);
+
+  /// No description provided for @repeatMonthly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mensal'**
+  String get repeatMonthly;
+
+  /// No description provided for @repeatEveryMonths.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 mês} other{{count} meses}}'**
+  String repeatEveryMonths(int count);
+
+  /// No description provided for @googleCalendarName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Google Agenda'**
+  String get googleCalendarName;
+
+  /// No description provided for @repeatNever.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nunca'**
+  String get repeatNever;
 }
 
 class _AppLocalizationsDelegate

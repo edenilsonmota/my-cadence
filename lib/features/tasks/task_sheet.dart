@@ -16,6 +16,8 @@ import '../../shared/widgets/appearance_badge.dart';
 import '../../shared/widgets/appearance_picker.dart';
 import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/skeleton.dart';
+import '../calendar/calendar_entries.dart' show defaultBlockDuration;
+import '../google_calendar/google_calendar_providers.dart';
 import 'alarm_diagnostics.dart';
 import 'alarms.dart';
 import 'hub/hub_stats.dart' show formatDuration;
@@ -216,6 +218,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
     }
     setState(() => _saving = true);
     final repo = ref.read(tasksRepositoryProvider);
+    final settings = ref.read(settingsRepositoryProvider);
     final scheduler = ref.read(alarmSchedulerProvider);
     final f = draft.toFields(_today);
     final String id;
@@ -247,6 +250,13 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
       ...draft.tagIds,
       ...await _typedTagIds(repo, parsed.tags),
     });
+    if (draft.importedEvent case final event? when !_editing) {
+      // Sincroniza: o evento some da agenda em todos os aparelhos.
+      await settings.setString(
+        '${GoogleCalendarKeys.importPrefix}${event.key}',
+        importLinkValue(id, event.from),
+      );
+    }
     if (f.reminderOffsets != null) {
       // Android 13+ e iOS pedem permissão para notificar; pergunta na hora em
       // que o primeiro lembrete é criado.
@@ -445,6 +455,8 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
               color: _error != null ? colors.error : colors.onSurfaceVariant,
             ),
           ),
+          if (_field == null || _field == TaskField.when)
+            _BusyHint(draft: d, taskId: widget.taskId, today: _today),
           SizedBox(height: space.md),
           if (_field != null)
             FilledButton(
@@ -723,16 +735,19 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
     final l10n = context.l10n;
     final space = context.space;
     final today = _today;
-    final everyFewDays = d.repeat == Repeat.diaria && d.interval > 1;
+    final noWeekdays =
+        d.repeat == Repeat.mensal ||
+        d.repeat == Repeat.diaria && d.interval > 1;
     void step(int by) => _edit(
       (d) => d.interval = (d.interval + by).clamp(1, math.max(99, d.interval)),
     );
     return [
       SegmentRow<Repeat>(
         options: [
-          (Repeat.nenhuma, l10n.repeatNo),
+          (Repeat.nenhuma, l10n.repeatNever),
           (Repeat.diaria, l10n.repeatDaily),
           (Repeat.semanal, l10n.repeatWeekly),
+          (Repeat.mensal, l10n.repeatMonthly),
         ],
         selected: d.repeat,
         onSelected: (r) => _edit((d) => d.setRepeat(r, today: today)),
@@ -740,7 +755,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
       SizedBox(height: space.lg),
       // Continua tocável: marcar um dia troca para "Alguns dias".
       Opacity(
-        opacity: everyFewDays ? 0.4 : 1,
+        opacity: noWeekdays ? 0.4 : 1,
         child: WeekdayRow(
           selected: d.shownWeekdays,
           onToggle: (day) => _edit((d) => d.toggleWeekday(day, today: today)),
@@ -753,9 +768,11 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
           children: [
             StepperRow(
               label: l10n.repeatEvery,
-              value: d.repeat == Repeat.diaria
-                  ? l10n.repeatEveryDays(d.interval)
-                  : l10n.repeatEveryWeeks(d.interval),
+              value: switch (d.repeat) {
+                Repeat.diaria => l10n.repeatEveryDays(d.interval),
+                Repeat.mensal => l10n.repeatEveryMonths(d.interval),
+                _ => l10n.repeatEveryWeeks(d.interval),
+              },
               onDecrease: d.interval > 1 ? () => step(-1) : null,
               onIncrease: () => step(1),
             ),
@@ -769,7 +786,10 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
               value: d.until != null,
               onChanged: (on) => on
                   ? _pickDate(
-                      addDays(d.day ?? today, 30),
+                      addDays(
+                        d.day ?? today,
+                        d.repeat == Repeat.mensal ? 365 : 30,
+                      ),
                       (d, date) => d.until = date,
                       first: d.day,
                     )
@@ -1014,6 +1034,74 @@ class _AppearanceButton extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// "Nesse horário você já tem…": só avisa, não impede de criar.
+class _BusyHint extends ConsumerWidget {
+  const _BusyHint({
+    required this.draft,
+    required this.taskId,
+    required this.today,
+  });
+
+  final TaskDraft draft;
+  final String? taskId;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (draft.allDay || draft.day == null || draft.spansDays) {
+      return const SizedBox.shrink();
+    }
+    final fields = draft.toFields(today);
+    final start = fields.startAt ?? fields.dueAt!;
+    final due = fields.dueAt ?? start;
+    final busy = ref.watch(
+      googleBusyProvider((
+        start: start,
+        end: due.isAfter(start) ? due : start.add(defaultBlockDuration),
+        taskId: taskId,
+        eventKey: draft.importedEvent?.key,
+      )),
+    );
+    if (busy.isEmpty) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final first = busy.first;
+    final title = first.title.isEmpty ? l10n.googleEventUntitled : first.title;
+    final from = formatTime(first.start), to = formatTime(first.end);
+    final tones = context.palette.warning;
+    return Container(
+      margin: EdgeInsets.only(top: context.space.sm),
+      padding: EdgeInsets.symmetric(
+        horizontal: context.space.md,
+        vertical: context.space.sm,
+      ),
+      decoration: BoxDecoration(
+        color: tones.tint,
+        borderRadius: context.radius.mdAll,
+      ),
+      child: Row(
+        children: [
+          Icon(
+            AppIcons.conflict,
+            size: AppIconSize.standard,
+            color: tones.onTint,
+          ),
+          SizedBox(width: context.space.sm),
+          Expanded(
+            child: Text(
+              busy.length == 1
+                  ? l10n.googleBusy(title, from, to)
+                  : l10n.googleBusyMore(busy.length - 1, title, from, to),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.text.bodyMedium!.copyWith(color: tones.onTint),
+            ),
+          ),
+        ],
       ),
     );
   }

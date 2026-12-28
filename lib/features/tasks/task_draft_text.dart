@@ -35,13 +35,13 @@ String draftRepeatLabel(
       }
       final names = weekdaysShortFor(lang);
       return _capitalize(joinList([for (final w in days) names[w - 1]], lang));
-    case Repeat.diaria || Repeat.semanal:
+    case Repeat.diaria || Repeat.semanal || Repeat.mensal:
+      final rule = d.recurrence!;
       return RecurrenceRule(
-        frequency: d.repeat == Repeat.diaria
-            ? Frequency.daily
-            : Frequency.weekly,
-        interval: d.interval,
-        weekdays: d.weekdays,
+        frequency: rule.frequency,
+        interval: rule.interval,
+        weekdays: rule.weekdays,
+        monthDay: rule.monthDay,
       ).describe(lang: lang);
   }
 }

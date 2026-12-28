@@ -29,6 +29,22 @@ enum PaletteKey {
   static PaletteKey? tryParse(String? key) =>
       key == null ? null : PaletteKey.values.asNameMap()[key];
 
+  /// A cor daqui mais parecida com uma cor de fora ([rgb], sem alfa), como a
+  /// das agendas do Google; os tons continuam sendo os do tema.
+  static PaletteKey nearest(int? rgb) {
+    if (rgb == null) return azul;
+    final color = Hct.fromInt(0xFF000000 | rgb);
+    if (color.chroma < 12) return ardosia;
+    double distance(PaletteKey key) {
+      final d = (Hct.fromInt(key.seed).hue - color.hue).abs();
+      return math.min(d, 360 - d);
+    }
+
+    return values
+        .where((k) => k != ardosia)
+        .reduce((a, b) => distance(b) < distance(a) ? b : a);
+  }
+
   /// Nome para a interface.
   String get label => switch (this) {
     azul => 'Azul',

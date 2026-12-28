@@ -146,7 +146,7 @@ alarme padrão, modo do calendário etc.).
 ### Decisões importantes
 - **Fonte da verdade das páginas = JSON do AppFlowy** (sem perdas). Markdown é formato de
   **importação e exportação** (`markdownToDocument` / `documentToMarkdown`).
-- **Recorrência** guardada em **RRULE** (subconjunto: `FREQ=DAILY|WEEKLY`, `INTERVAL`, `BYDAY`, `UNTIL`),
+- **Recorrência** guardada em **RRULE** (subconjunto: `FREQ=DAILY|WEEKLY|MONTHLY`, `INTERVAL`, `BYDAY`, `BYMONTHDAY`, `UNTIL`),
   implementada em `core/recurrence.dart` com `parse`, `toRule`, `next(from)` e `describe()` em português.
   Assim o backend Go pode ler com `rrule-go` depois.
 - **Tarefa recorrente = uma linha só.** Ao concluir: grava `TaskCompletions`, avança `dueAt`/`startAt` para a próxima

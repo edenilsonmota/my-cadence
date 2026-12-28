@@ -47,6 +47,50 @@ class BrowserAccountApi implements GoogleAccountApi {
 
   @override
   Future<AccountInfo> signIn() async {
+    final (:account, :credentials) = await _consent(scopes);
+    await store.write(account.id, credentials);
+    return account;
+  }
+
+  /// Novo consentimento, com a agenda a mais. O acesso guardado (que é
+  /// também o do Drive) só é trocado se a conta for a mesma e a permissão
+  /// tiver sido dada.
+  @override
+  Future<void> authorizeCalendar(AccountInfo account) async {
+    final result = await _consent(const [...scopes, calendarReadScope]);
+    if (result.account.id != account.id) {
+      throw AccountAuthException(
+        'Escolha no navegador a mesma conta: ${account.email}.',
+      );
+    }
+    if (!result.credentials.scopes.contains(calendarReadScope)) {
+      throw const AccountAuthException(_calendarDenied);
+    }
+    await store.write(account.id, result.credentials);
+  }
+
+  static const _calendarDenied =
+      'Falta a permissão para ver o Google Agenda. Tente de novo e deixe a '
+      'opção marcada.';
+
+  @override
+  Future<http.Client> calendarClient(AccountInfo account) async {
+    final saved = await store.read();
+    if (saved == null ||
+        !saved.credentials.scopes.contains(calendarReadScope)) {
+      throw const AccountAuthException(_calendarDenied);
+    }
+    return driveClient(account);
+  }
+
+  /// O token é um só para o Drive e a agenda.
+  @override
+  Future<void> invalidateCalendarToken() => invalidateDriveToken();
+
+  /// Abre o navegador e espera a pessoa autorizar [scopes].
+  Future<({AccountInfo account, AccessCredentials credentials})> _consent(
+    List<String> scopes,
+  ) async {
     if (!configured) {
       throw const AccountAuthException(
         'Login com Google ainda não configurado neste app.',
@@ -103,8 +147,7 @@ class BrowserAccountApi implements GoogleAccountApi {
           'marcada.',
         );
       }
-      await store.write(account.id, credentials);
-      return account;
+      return (account: account, credentials: credentials);
     } on UserConsentException {
       throw const AccountAuthException('Login cancelado.', canceled: true);
     } on AuthorizationCallbackException {

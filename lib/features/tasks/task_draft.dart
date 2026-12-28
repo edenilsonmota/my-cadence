@@ -12,7 +12,11 @@ import 'reminder_offsets.dart';
 
 typedef ClockTime = ({int hour, int minute});
 
-enum Repeat { nenhuma, diaria, semanal }
+enum Repeat { nenhuma, diaria, semanal, mensal }
+
+/// Evento do Google que virou esta tarefa e a partir de que dia ele some da
+/// agenda.
+typedef ImportedEvent = ({String key, DateTime from});
 
 /// Hora usada quando a tarefa deixa de ser "dia inteiro" sem hora escolhida.
 const defaultTime = (hour: 9, minute: 0);
@@ -39,6 +43,7 @@ class TaskDraft {
     this.repeat = Repeat.nenhuma,
     this.interval = 1,
     Set<int>? weekdays,
+    this.monthDay,
     this.until,
     this.skipMissed = true,
     int? reminderMinutesBefore,
@@ -48,6 +53,7 @@ class TaskDraft {
     this.estimatedMinutes,
     this.colorKey,
     this.iconKey,
+    this.importedEvent,
     Set<String>? tagIds,
   }) : weekdays = weekdays ?? {},
        reminderOffsets =
@@ -79,9 +85,11 @@ class TaskDraft {
         null => Repeat.nenhuma,
         Frequency.daily => Repeat.diaria,
         Frequency.weekly => Repeat.semanal,
+        Frequency.monthly => Repeat.mensal,
       },
       interval: rule?.interval ?? 1,
       weekdays: {...?rule?.weekdays},
+      monthDay: rule?.monthDay,
       until: rule?.until,
       skipMissed: task.skipMissed,
       // Com hora e sem aviso foi escolha da pessoa; sem hora, ainda não.
@@ -202,6 +210,7 @@ class TaskDraft {
         }
       }
     }
+    if (repeat == Repeat.mensal) monthDay = next.day;
     if (repeats) {
       startDate = null;
     } else if (startDate != null && dueDate != null) {
@@ -269,6 +278,7 @@ class TaskDraft {
   Set<int> get shownWeekdays => switch (repeat) {
     Repeat.nenhuma => {},
     Repeat.diaria => interval == 1 ? {1, 2, 3, 4, 5, 6, 7} : {},
+    Repeat.mensal => {},
     Repeat.semanal =>
       weekdays.isEmpty && day != null ? {day!.weekday} : weekdays,
   };
@@ -281,6 +291,7 @@ class TaskDraft {
     repeat = value;
     interval = 1;
     weekdays = value == Repeat.semanal ? {dueDate!.weekday} : {};
+    monthDay = value == Repeat.mensal ? dueDate!.day : null;
   }
 
   /// Marca ou desmarca um dia: nenhum = não repete; os sete = todo dia.
@@ -306,6 +317,7 @@ class TaskDraft {
     repeat = Repeat.nenhuma;
     interval = 1;
     weekdays = {};
+    monthDay = null;
     until = null;
     startDate = !allDay && startTime != null ? dueDate : null;
   }
@@ -325,6 +337,9 @@ class TaskDraft {
   Repeat repeat;
   int interval;
   Set<int> weekdays;
+
+  /// Dia do mês da repetição mensal.
+  int? monthDay;
   DateTime? until;
   bool skipMissed;
 
@@ -353,6 +368,9 @@ class TaskDraft {
   String? iconKey;
   Set<String> tagIds;
 
+  /// Preenchido quando a tarefa vem de um evento do Google.
+  ImportedEvent? importedEvent;
+
   RecurrenceRule? get recurrence => switch (repeat) {
     Repeat.nenhuma => null,
     Repeat.diaria => RecurrenceRule(
@@ -364,6 +382,12 @@ class TaskDraft {
       frequency: Frequency.weekly,
       interval: interval,
       weekdays: weekdays,
+      until: until,
+    ),
+    Repeat.mensal => RecurrenceRule(
+      frequency: Frequency.monthly,
+      interval: interval,
+      monthDay: monthDay ?? day?.day,
       until: until,
     ),
   };

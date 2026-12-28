@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:googleapis_auth/googleapis_auth.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:my_cadence/features/sync/data/drive_transport.dart';
@@ -15,10 +16,17 @@ class _Drive {
   int invalidations = 0;
   bool hang = false;
 
+  /// Recusa como o cliente autorizado de verdade (exceção, não resposta).
+  int denials = 0;
+
   Future<http.Client> client() async {
     clients++;
     return MockClient((request) async {
       if (hang) await Completer<void>().future;
+      if (denials > 0) {
+        denials--;
+        throw AccessDeniedException('negado');
+      }
       final status = statuses.isEmpty ? 200 : statuses.removeAt(0);
       if (status != 200) {
         return http.Response(
@@ -72,6 +80,16 @@ void main() {
       throwsA(isA<AccountAuthException>()),
     );
     expect(d.invalidations, 1);
+  });
+
+  test('recusa do cliente autorizado vale como 401', () async {
+    final once = _Drive()..denials = 1;
+    expect(await once.transport().version(), '7');
+    expect(once.invalidations, 1);
+    await expectLater(
+      (_Drive()..denials = 2).transport().version(),
+      throwsA(isA<AccountAuthException>()),
+    );
   });
 
   test('requisição pendurada vira offline (não trava o sync)', () async {

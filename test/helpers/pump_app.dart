@@ -18,6 +18,9 @@ import 'package:my_cadence/app/theme/theme_settings.dart';
 import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/providers.dart';
 import 'package:my_cadence/data/repositories/settings_repository.dart';
+import 'package:my_cadence/features/google_calendar/data/google_calendar_api.dart';
+import 'package:my_cadence/features/google_calendar/data/google_calendar_cache.dart';
+import 'package:my_cadence/features/google_calendar/google_calendar_providers.dart';
 import 'package:my_cadence/features/pomodoro/pomodoro_controller.dart';
 import 'package:my_cadence/features/sync/application/account_controller.dart';
 import 'package:my_cadence/features/sync/application/sync_service.dart';
@@ -31,6 +34,7 @@ import 'package:my_cadence/features/update/update_providers.dart';
 import 'package:my_cadence/mobile/home_widgets/home_widget_sync.dart';
 import 'package:my_cadence/mobile/mobile_platform.dart';
 
+import 'fake_google_calendar.dart';
 import 'fake_home_widget.dart';
 import 'fake_scheduler.dart';
 import 'fake_sync.dart';
@@ -57,6 +61,8 @@ Future<AppDatabase> pumpApp(
   List<Override> overrides = const [],
   GoogleAccountApi? accountApi,
   SyncTransport? syncTransport,
+  GoogleCalendarApi? calendarApi,
+  GoogleCalendarCache? calendarCache,
   ReleaseFetcher? releaseFetcher,
   List<String>? openedUrls,
   Directory? backups,
@@ -127,6 +133,12 @@ Future<AppDatabase> pumpApp(
         ),
         syncTransportProvider.overrideWithValue(
           syncTransport ?? FakeSyncTransport(),
+        ),
+        googleCalendarApiProvider.overrideWithValue(
+          calendarApi ?? FakeGoogleCalendarApi(),
+        ),
+        googleCalendarCacheProvider.overrideWithValue(
+          calendarCache ?? MemoryGoogleCalendarCache(),
         ),
         backupStoreProvider.overrideWithValue(
           Future.value(LocalBackupStore(copies)),

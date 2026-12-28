@@ -171,7 +171,7 @@
   "fieldRepeat": "Repetir",
   "repeatNo": "Não repete",
   "repeatDaily": "Todo dia",
-  "repeatWeekly": "Alguns dias",
+  "repeatWeekly": "Semanal",
   "repeatEvery": "A cada",
   "fieldAlarm": "Alarme",
   "fieldReminder": "Lembrete",
@@ -1568,5 +1568,93 @@
         "type": "String"
       }
     }
-  }
+  },
+  "googleCalendarTitle": "Sincronizar Google Agenda",
+  "googleCalendarOff": "Desligado",
+  "googleCalendarShown": "{count, plural, =0{Nenhuma agenda à mostra} =1{1 agenda à mostra} other{{count} agendas à mostra}}",
+  "@googleCalendarShown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "googleCalendarSwitchHint": "Mostra os eventos do Google na Agenda",
+  "googleCalendarNotice": "É só para ver. Nada é criado, mudado ou apagado no seu Google Agenda, e suas tarefas não são enviadas para lá.",
+  "googleCalendarNeedsAccount": "Conecte sua conta Google para poder ligar.",
+  "googleCalendarCalendars": "Agendas à mostra",
+  "googleCalendarUpdated": "Atualizado: {when}",
+  "@googleCalendarUpdated": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "googleCalendarLoading": "Buscando os eventos…",
+  "googleCalendarWaiting": "Autorize na janela do Google que abriu.",
+  "googleCalendarRefresh": "Atualizar agora",
+  "googleCalendarAuthorize": "Autorizar de novo",
+  "googleCalendarOffline": "Sem internet. Continua mostrando o que já foi buscado.",
+  "googleCalendarUnauthorized": "O Google pediu a permissão de novo.",
+  "googleCalendarNotEnabled": "O acesso ao Google Agenda ainda não foi ativado no projeto do Google deste app.",
+  "googleCalendarFailed": "O Google não respondeu como esperado. Tente de novo mais tarde.",
+  "googleEventUntitled": "Ocupado",
+  "googleEventReadOnly": "Evento do Google Agenda, só para consulta.",
+  "googleEventLocation": "Local",
+  "googleEventImport": "Importar para o Cadence",
+  "googleEventBecomesTask": "Vira uma tarefa com o mesmo dia e horário.",
+  "googleEventBecomesRoutine": "Vira uma tarefa com repetição ({rule}).",
+  "@googleEventBecomesRoutine": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "googleEventOnlyThisDate": "O Cadence não consegue repetir como este evento. Só esta data será importada.",
+  "googleEventReadingRepeat": "Vendo como ele se repete…",
+  "googleEventRepeatFailed": "Não deu para ver como ele se repete. Confira a internet e abra o evento de novo.",
+  "googleBusy": "Nesse horário você já tem {title}, das {start} às {end}.",
+  "@googleBusy": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "googleBusyMore": "Nesse horário você já tem {title}, das {start} às {end}, e mais {count}.",
+  "@googleBusyMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatMonthly": "Mensal",
+  "repeatEveryMonths": "{count, plural, =1{1 mês} other{{count} meses}}",
+  "@repeatEveryMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "googleCalendarName": "Google Agenda",
+  "repeatNever": "Nunca"
 }

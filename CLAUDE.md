@@ -139,7 +139,8 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 - **Pomodoro sem `Timer` acumulando**: decorrido = `(pausedAt ?? agora) - startedAt - pausedTotalMs`.
   Pausar cancela a notificação de fim; retomar soma a pausa e reagenda.
 - **ID de notificação** = FNV-1a do UUID reduzido a 31 bits. **Nunca `String.hashCode`** (muda entre execuções).
-- Recorrência em RRULE (subconjunto DAILY/WEEKLY, INTERVAL, BYDAY, UNTIL); rotina é uma linha só; ocorrências
+- Recorrência em RRULE (subconjunto DAILY/WEEKLY/MONTHLY, INTERVAL, BYDAY, BYMONTHDAY com um dia, UNTIL; dia 31 em mês
+  curto = último dia; arrastar na agenda muda o dia do mês, `moveSeries`, adiar não); rotina é uma linha só; ocorrências
   futuras no calendário são virtuais.
 
 ## Rotinas e alarmes
@@ -170,7 +171,9 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   IDs estáveis via FNV-1a (`core/notification_id.dart`: `taskReminderNotificationId`, `taskNagNotificationId`).
 - Modo `alarme` (`AlarmKind.taskAlarm`) no Android é um despertador próprio, `packages/cadence_alarm` (plugin interno, para
   valer também no isolate das ações): `setAlarmClock` → `RingService` (som de alarme em repetição, volume a 85% e
-  devolvido no fim, vibração, até 10 min) → `RingActivity` por cima do bloqueio (Soneca 10 min, 1 h, Parar, Concluir).
+  devolvido no fim, vibração, até 10 min) → `RingActivity` por cima do bloqueio: o círculo
+  (`SnoozeDial`) é o botão da soneca, 5 min e − / + de 5 em 5 até 60 (cada alarme volta a 5), Parar e Concluir. A cor de
+  destaque vai do Dart (`CadenceAlarm.setAccent`, em `mobile_main.dart`); a fonte sai dos assets do app (`RingLook`).
   A soneca é nativa; "Concluir" usa o `ActionBroadcastReceiver` do flutter_local_notifications **pelo nome**: conferir ao
   atualizar esse pacote. Os alarmes ficam em `SharedPreferences` e são refeitos no reinício e na atualização do app.
   `AlarmSync` não cancela o que já tocou enquanto a tarefa espera resposta (calaria o alarme ou a soneca).
@@ -218,6 +221,21 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   bloco redimensionam. Toque longo no vazio abre `Routes.newTask(at:)` arredondado em 15 min.
 - Ajustes com prefixo `calendar.` (`CalendarSettings`: modo e camada de pomodoros). Zoom (pinça) fica só
   em memória (`hourHeightProvider`). Semana mostra 3 dias abaixo de 600 dp.
+
+## Google Agenda (`features/google_calendar/`)
+
+- **Só leitura, desligado por padrão** (Ajustes → Sincronizar Google Agenda; `calendar.google.*`, por aparelho). Nunca escrever
+  no Google nem enviar tarefas para lá: foi pedido assim. O escopo é `calendar.readonly`, pedido só ao ligar
+  (`GoogleAccountApi.authorizeCalendar`); no computador é um novo consentimento que troca o acesso guardado.
+- Eventos ficam num arquivo do aparelho (`google_calendar.json`), fora do banco, das cópias e da sincronização. São buscados
+  por ano, conforme a pessoa navega (`ensure`); sem internet vale o que já veio.
+- Na agenda, tarefa é bloco cheio; evento é claro com barra ao lado (`GoogleEventBlock`, `GoogleEventChip`) e não arrasta. A cor
+  é a da paleta mais próxima (`PaletteKey.nearest`).
+- Importar (`google_import.dart`, puro) abre a tarefa nova preenchida. Regra que o app não repete igual = só aquela data, com
+  aviso. O vínculo `google.import.<evento ou série>` sincroniza: esconde o evento e impede importar duas vezes; excluir a tarefa
+  devolve o evento.
+- `googleBusyProvider`: aviso de horário ocupado na folha da tarefa (não impede de criar).
+- Testes: `FakeGoogleCalendarApi` (`pumpApp(calendarApi:, calendarCache:)`).
 
 ## Métricas
 

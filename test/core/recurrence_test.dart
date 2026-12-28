@@ -40,7 +40,7 @@ void main() {
       for (final text in [
         '',
         'INTERVAL=2',
-        'FREQ=MONTHLY',
+        'FREQ=YEARLY',
         'FREQ=DAILY;INTERVAL=0',
         'FREQ=DAILY;BYDAY=MO',
         'FREQ=WEEKLY;BYDAY=XX',
@@ -132,6 +132,54 @@ void main() {
     test('nextAfter respeita UNTIL', () {
       final rule = RecurrenceRule.parse('FREQ=DAILY;UNTIL=20261125');
       expect(rule.nextAfter(monday, DateTime(2026, 12, 1)), isNull);
+    });
+  });
+
+  group('mensal', () {
+    RecurrenceRule rule(String text) => RecurrenceRule.parse(text);
+
+    test('lê, escreve e descreve', () {
+      const text = 'FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=5;UNTIL=20271231';
+      expect(rule(text).toRule(), text);
+      expect(rule('FREQ=MONTHLY;BYMONTHDAY=5').describe(), 'Todo mês, dia 5');
+      expect(
+        rule('FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=5').describe(lang: 'en'),
+        'Every 2 months, on day 5',
+      );
+      for (final bad in [
+        'FREQ=MONTHLY;BYMONTHDAY=32',
+        'FREQ=MONTHLY;BYMONTHDAY=1,15',
+        'FREQ=MONTHLY;BYDAY=1MO',
+        'FREQ=DAILY;BYMONTHDAY=5',
+      ]) {
+        expect(RecurrenceRule.tryParse(bad), isNull, reason: bad);
+      }
+    });
+
+    test('dia 31 vale o último dia do mês curto e volta ao 31', () {
+      final r = rule('FREQ=MONTHLY;BYMONTHDAY=31');
+      final feb = r.next(DateTime(2027, 1, 31, 9))!;
+      expect(feb, DateTime(2027, 2, 28, 9));
+      expect(r.next(feb), DateTime(2027, 3, 31, 9));
+    });
+
+    test('adiada volta ao dia de sempre, sem pular mês', () {
+      expect(
+        rule('FREQ=MONTHLY;BYMONTHDAY=5').next(DateTime(2026, 12, 7)),
+        DateTime(2027, 1, 5),
+      );
+      expect(
+        rule('FREQ=MONTHLY;BYMONTHDAY=31').next(DateTime(2027, 2)),
+        DateTime(2027, 2, 28),
+      );
+    });
+
+    test('UNTIL corta', () {
+      expect(
+        rule('FREQ=MONTHLY;BYMONTHDAY=5;UNTIL=20270104')
+            .next(DateTime(2026, 12, 5)),
+        isNull,
+      );
     });
   });
 

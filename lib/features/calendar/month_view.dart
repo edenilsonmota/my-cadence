@@ -5,6 +5,9 @@ import '../../app/l10n/l10n.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/calendar_layout.dart';
 import '../../core/dates.dart';
+import '../google_calendar/domain/google_event.dart';
+import '../google_calendar/google_calendar_providers.dart';
+import '../google_calendar/presentation/google_event_views.dart';
 import '../tasks/task_appearance.dart';
 import '../tasks/task_providers.dart';
 import 'calendar_entries.dart';
@@ -27,6 +30,7 @@ class MonthView extends ConsumerWidget {
     final entries =
         ref.watch(calendarEntriesProvider(range)).value ??
         const <CalendarEntry>[];
+    final google = ref.watch(googleEventsProvider(range));
     final resolver = ref.watch(appearanceResolverProvider);
     final today = ref.watch(todayProvider);
     final theme = Theme.of(context);
@@ -68,6 +72,10 @@ class MonthView extends ConsumerWidget {
                         for (final e in entries)
                           if (e.occursOn(day)) e,
                       ],
+                      events: [
+                        for (final e in google)
+                          if (e.occursOn(day)) e,
+                      ],
                       resolver: resolver,
                       onTap: () => onOpenDay(day),
                     ),
@@ -86,6 +94,7 @@ class _DayCell extends StatelessWidget {
     required this.inMonth,
     required this.isToday,
     required this.entries,
+    required this.events,
     required this.resolver,
     required this.onTap,
   });
@@ -94,6 +103,7 @@ class _DayCell extends StatelessWidget {
   final bool inMonth;
   final bool isToday;
   final List<CalendarEntry> entries;
+  final List<GoogleEvent> events;
   final AppearanceResolver resolver;
   final VoidCallback onTap;
 
@@ -101,10 +111,20 @@ class _DayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    // Dia inteiro primeiro, depois por horário.
-    final sorted = [
-      ...entries.where((e) => e.allDay),
-      ...entries.where((e) => !e.allDay),
+    // As tarefas antes dos eventos do Google; em cada grupo, dia inteiro
+    // primeiro e depois por horário.
+    final sorted = <Widget>[
+      for (final allDay in [true, false])
+        for (final e in entries)
+          if (e.allDay == allDay)
+            EntryChip(
+              entry: e,
+              tones: entryTones(context, e.task, resolver),
+              dense: true,
+            ),
+      for (final allDay in [true, false])
+        for (final e in events)
+          if (e.allDay == allDay) GoogleEventChip(event: e, dense: true),
     ];
 
     return InkWell(
@@ -158,12 +178,7 @@ class _DayCell extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    for (final e in sorted.take(shown))
-                      EntryChip(
-                        entry: e,
-                        tones: entryTones(context, e.task, resolver),
-                        dense: true,
-                      ),
+                    ...sorted.take(shown),
                     if (extra > 0)
                       SizedBox(
                         height: more,

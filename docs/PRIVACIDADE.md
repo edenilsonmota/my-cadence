@@ -1,6 +1,6 @@
 # Política de privacidade do My Cadence
 
-*Última atualização: 22 de dezembro de 2026*
+*Última atualização: 28 de dezembro de 2026*
 
 O My Cadence (nome no aparelho: **Cadence**) é um app pessoal de organização: tarefas, rotinas,
 pomodoro e agenda. Ele funciona **offline** e guarda tudo no próprio aparelho.
@@ -13,13 +13,17 @@ pomodoro e agenda. Ele funciona **offline** e guarda tudo no próprio aparelho.
   My Cadence enxerga. O app não lê nem altera nenhum outro arquivo do seu Drive.
 - **Da sua conta Google** o app usa só o nome, o e-mail e a foto, para mostrar qual conta está conectada.
 
+- **Do seu Google Agenda, só se você ligar "Sincronizar Google Agenda":** o app lê suas agendas e eventos para mostrá-los na
+  tela, sem criar, mudar ou apagar nada lá. Uma cópia fica só no aparelho, para aparecer sem internet, e é apagada quando
+  você desliga a opção ou desconecta a conta. Ela não vai para o Drive; vai só o evento que você importar, já como tarefa.
+
 ## O que o app não faz
 
 - Não envia seus dados para servidores do desenvolvedor (não existe servidor do app).
 - Não compartilha nem vende dados a terceiros.
 - Não tem anúncios, rastreamento nem análise de uso.
 
-O único contato com a internet, além do Google Drive, é a verificação de versão nova, que consulta a página
+O único contato com a internet, além do Google (Drive e Agenda), é a verificação de versão nova, que consulta a página
 pública de releases do projeto no GitHub sem enviar nenhum dado seu.
 
 ## Como apagar

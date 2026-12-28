@@ -41,6 +41,27 @@ class FakeAccountApi implements GoogleAccountApi {
 
   @override
   Future<void> invalidateDriveToken() async {}
+
+  /// Permissões da agenda pedidas; [denyCalendar] simula a recusa.
+  int calendarRequests = 0;
+  bool denyCalendar = false;
+
+  @override
+  Future<void> authorizeCalendar(AccountInfo account) async {
+    calendarRequests++;
+    if (denyCalendar) {
+      throw const AccountAuthException(
+        'Falta a permissão para ver o Google Agenda.',
+      );
+    }
+  }
+
+  @override
+  Future<http.Client> calendarClient(AccountInfo account) =>
+      throw UnimplementedError('use FakeGoogleCalendarApi');
+
+  @override
+  Future<void> invalidateCalendarToken() async {}
 }
 
 /// "Drive" em memória, com versão que muda a cada gravação.

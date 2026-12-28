@@ -12,6 +12,10 @@ import '../../../app/config/google_config.dart';
 /// `drive` nem `drive.file`.
 const driveAppDataScope = 'https://www.googleapis.com/auth/drive.appdata';
 
+/// Ver as agendas e os eventos, sem poder mudar nada. Só é pedida quando a
+/// pessoa liga o Google Agenda nos ajustes.
+const calendarReadScope = 'https://www.googleapis.com/auth/calendar.readonly';
+
 /// Conta conectada (o que a tela mostra, também offline).
 class AccountInfo {
   const AccountInfo({
@@ -87,6 +91,15 @@ abstract interface class GoogleAccountApi {
   /// O Drive recusou o último token (401): descarta-o do cache do aparelho
   /// para o próximo [driveClient] pedir outro.
   Future<void> invalidateDriveToken();
+
+  /// Pede a permissão de **ver** o Google Agenda da [account] (com a pessoa
+  /// interagindo); lança [AccountAuthException] se ela não der.
+  Future<void> authorizeCalendar(AccountInfo account);
+
+  /// Como [driveClient], para ler o Google Agenda.
+  Future<http.Client> calendarClient(AccountInfo account);
+
+  Future<void> invalidateCalendarToken();
 }
 
 /// Implementação com o `google_sign_in` 7 (autenticação e autorização
@@ -95,6 +108,7 @@ class GoogleSignInAccountApi implements GoogleAccountApi {
   GoogleSignIn get _signIn => GoogleSignIn.instance;
   Future<void>? _initialized;
   String? _token;
+  String? _calendarToken;
 
   @override
   bool get configured => GoogleConfig.configured;
@@ -147,7 +161,7 @@ class GoogleSignInAccountApi implements GoogleAccountApi {
   Future<void> signOut() async {
     if (!configured) return;
     await _init();
-    _token = null;
+    _token = _calendarToken = null;
     await _signIn.signOut();
   }
 
@@ -156,8 +170,20 @@ class GoogleSignInAccountApi implements GoogleAccountApi {
   /// seletor de contas quando não consegue entrar sozinha).
   @override
   Future<http.Client> driveClient(AccountInfo account) async {
+    final (:token, :client) = await _authorize(account, const [
+      driveAppDataScope,
+    ], denied: 'Autorize o acesso ao Google Drive para sincronizar.');
+    _token = token;
+    return client;
+  }
+
+  Future<({String token, http.Client client})> _authorize(
+    AccountInfo account,
+    List<String> scopes, {
+    required String denied,
+    bool prompt = false,
+  }) async {
     await _init();
-    const scopes = [driveAppDataScope];
     final ClientAuthorizationTokenData? tokens;
     try {
       tokens = await GoogleSignInPlatform.instance
@@ -167,23 +193,55 @@ class GoogleSignInAccountApi implements GoogleAccountApi {
                 scopes: scopes,
                 userId: account.id,
                 email: account.email,
-                promptIfUnauthorized: false,
+                promptIfUnauthorized: prompt,
               ),
             ),
           );
     } on GoogleSignInException catch (e) {
       throw AccountAuthException(
-        'Não foi possível autorizar o Google Drive (${e.code.name}).',
+        'Não foi possível autorizar o acesso ao Google (${e.code.name}).',
+        canceled: e.code == GoogleSignInExceptionCode.canceled,
       );
     }
-    if (tokens == null) {
-      throw const AccountAuthException(
-        'Autorize o acesso ao Google Drive para sincronizar.',
-      );
-    }
-    _token = tokens.accessToken;
-    return GoogleSignInClientAuthorization(accessToken: tokens.accessToken)
-        .authClient(scopes: scopes);
+    if (tokens == null) throw AccountAuthException(denied);
+    return (
+      token: tokens.accessToken,
+      client: GoogleSignInClientAuthorization(accessToken: tokens.accessToken)
+          .authClient(scopes: scopes),
+    );
+  }
+
+  static const _calendarDenied = 'Falta a permissão para ver o Google Agenda.';
+
+  @override
+  Future<void> authorizeCalendar(AccountInfo account) async {
+    final (:token, :client) = await _authorize(
+      account,
+      const [calendarReadScope],
+      denied: _calendarDenied,
+      prompt: true,
+    );
+    _calendarToken = token;
+    client.close();
+  }
+
+  @override
+  Future<http.Client> calendarClient(AccountInfo account) async {
+    final (:token, :client) = await _authorize(account, const [
+      calendarReadScope,
+    ], denied: _calendarDenied);
+    _calendarToken = token;
+    return client;
+  }
+
+  @override
+  Future<void> invalidateCalendarToken() async {
+    final token = _calendarToken;
+    _calendarToken = null;
+    if (token == null) return;
+    await _signIn.authorizationClient.clearAuthorizationToken(
+      accessToken: token,
+    );
   }
 
   @override

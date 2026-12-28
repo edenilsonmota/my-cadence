@@ -194,6 +194,25 @@ void main() {
     });
   });
 
+  test('arrastar a rotina mensal muda o dia do mês; adiar, não', () async {
+    final id = await repo.createTask(
+      title: 'Aluguel',
+      dueAt: DateTime(2026, 12, 5, 9),
+      hasTime: true,
+      recurrenceRule: 'FREQ=MONTHLY;BYMONTHDAY=5',
+    );
+    final moved = DateTime(2026, 12, 7, 9);
+    await repo.rescheduleTask(id, startAt: null, dueAt: moved);
+    expect((await repo.getTask(id))!.recurrenceRule, contains('BYMONTHDAY=5'));
+    await repo.rescheduleTask(
+      id,
+      startAt: null,
+      dueAt: DateTime(2026, 12, 8, 9),
+      moveSeries: true,
+    );
+    expect((await repo.getTask(id))!.recurrenceRule, contains('BYMONTHDAY=8'));
+  });
+
   group('tags', () {
     test('CRUD e ordenação por nome', () async {
       final b = await repo.createTag(name: 'trabalho', colorKey: 'azul');

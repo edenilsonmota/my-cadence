@@ -246,6 +246,23 @@ void main() {
     ]);
   });
 
+  test('repetir todo mês segue o dia escolhido em Quando', () {
+    final d = TaskDraft(title: 'Aluguel', dueDate: DateTime(2026, 11, 30))
+      ..setRepeat(Repeat.mensal, today: DateTime(2026, 11, 23));
+    expect(d.recurrence!.toRule(), 'FREQ=MONTHLY;BYMONTHDAY=30');
+    d.setDay(DateTime(2026, 12, 31));
+    expect(d.upcoming(DateTime(2026, 11, 23)), [
+      DateTime(2026, 12, 31),
+      DateTime(2027, 1, 31),
+      DateTime(2027, 2, 28),
+    ]);
+    // Trocar para "Alguns dias" ou desligar não deixa resto.
+    d.toggleWeekday(DateTime.monday, today: DateTime(2026, 11, 23));
+    expect(d.recurrence!.toRule(), 'FREQ=WEEKLY;BYDAY=MO');
+    d.setRepeat(Repeat.nenhuma, today: DateTime(2026, 11, 23));
+    expect(d.recurrence, isNull);
+  });
+
   group('campos da folha', () {
     final monday = DateTime(2026, 11, 23);
 

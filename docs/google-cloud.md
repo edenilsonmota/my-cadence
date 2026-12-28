@@ -10,7 +10,8 @@ JSON continua disponível.
 ## 1. Projeto e API
 
 1. Acesse <https://console.cloud.google.com> e crie o projeto **My Cadence**.
-2. Em **APIs e serviços → Biblioteca**, ative a **Google Drive API**.
+2. Em **APIs e serviços → Biblioteca**, ative a **Google Drive API** e a **Google Calendar API** (esta só para mostrar
+   os eventos do Google Agenda, sem alterar nada lá).
 
 ## 2. Tela de consentimento OAuth
 
@@ -20,11 +21,14 @@ Em **APIs e serviços → Tela de consentimento OAuth** (ou "Google Auth Platfor
 2. Nome do app: **My Cadence**; e-mail de suporte e de contato do desenvolvedor: o seu.
 3. Escopos (Acesso aos dados → Adicionar escopos):
    - `.../auth/drive.appdata` (ver, criar e excluir os próprios dados de configuração no Google Drive);
+   - `.../auth/calendar.readonly` (ver as agendas e os eventos; o app só pede ao ligar "Sincronizar Google Agenda");
    - `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`.
 4. Branding: página inicial = o repositório no GitHub, política de privacidade = link para
    `docs/PRIVACIDADE.md` no GitHub, domínio autorizado `github.com`.
 5. **Publique como "Em produção"** (Público-alvo → Publicar app). Em modo de teste só os usuários de teste
-   entram e o login pode expirar a cada 7 dias. Como os escopos não são sensíveis, não há revisão demorada.
+   entram e o login pode expirar a cada 7 dias. O escopo da agenda é tratado pelo Google como sensível: sem pedir a
+   verificação, quem liga a agenda vê antes a tela "O Google não verificou este app" (Avançado → Acessar). Para uso
+   pessoal, basta seguir por ela.
 
 ## 3. Clientes OAuth (Credenciais → Criar credenciais → ID do cliente OAuth)
 
@@ -76,6 +80,9 @@ Os APKs distribuídos saem do GitHub Actions (`docs/RELEASE.md`), com o ID do cl
 No VS Code, acrescente `"args": ["--dart-define-from-file=config/google.json"]` na configuração de execução.
 
 ## Problemas comuns
+
+- **"O acesso ao Google Agenda ainda não foi ativado no projeto"**: falta ativar a Google Calendar API (passo 1). Depois de
+  ativar, pode levar alguns minutos.
 
 - **"canceled" logo depois de escolher a conta** ou `clientConfigurationError`: SHA-1 ou pacote errado no
   cliente Android, ou `GOOGLE_SERVER_CLIENT_ID` não é o do cliente **Web**.

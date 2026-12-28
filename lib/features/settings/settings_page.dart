@@ -7,10 +7,12 @@ import '../../app/nav_tabs_providers.dart';
 import '../../app/platform/app_platform.dart';
 import '../../app/router.dart';
 import '../../app/theme/app_theme.dart';
+import '../../app/theme/google_calendar_icon.dart';
 import '../../app/theme/theme_providers.dart';
 import '../../data/providers.dart';
 import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/tab_scaffold.dart';
+import '../google_calendar/google_calendar_providers.dart';
 import '../pomodoro/pomodoro_controller.dart';
 import '../pomodoro/pomodoro_logic.dart';
 import '../sync/presentation/account_card.dart';
@@ -81,11 +83,27 @@ class SettingsPage extends ConsumerWidget {
     final diagnostics =
         ref.watch(alarmDiagnosticsProvider).value ?? AlarmDiagnostics.allGood;
 
+    final google =
+        ref.watch(googleCalendarProvider).value ?? const GoogleCalendarState();
+
     final platform = ref.watch(appPlatformProvider);
     return ListPage(
       title: l10n.navSettings,
       children: [
         const AccountCard(),
+        SizedBox(height: context.space.sm),
+        LinkRow(
+          leading: const GoogleCalendarIcon(size: AppIconSize.standard),
+          label: l10n.googleCalendarTitle,
+          detail: google.enabled
+              ? google.calendars.isEmpty
+                    ? l10n.googleCalendarLoading
+                    : l10n.googleCalendarShown(
+                        google.calendars.where(google.shows).length,
+                      )
+              : l10n.googleCalendarOff,
+          onTap: () => context.push(Routes.googleCalendar),
+        ),
         ListPageTitle(l10n.settingsAppearance),
         LinkRow(
           icon: AppIcons.color,

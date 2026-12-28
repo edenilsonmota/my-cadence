@@ -223,4 +223,41 @@ void main() {
     expect(google.requests, hasLength(1));
     await expectLater(google_.driveClient(account), authError());
   });
+
+  group('Google Agenda', () {
+    const calendar = calendarReadScope;
+
+    test('pede a permissão a mais e usa o mesmo acesso', () async {
+      final google_ = api(approve);
+      final account = await google_.signIn();
+      await expectLater(google_.calendarClient(account), authError());
+      google.scopes = [...BrowserAccountApi.scopes, calendar].join(' ');
+      await google_.authorizeCalendar(account);
+      (await google_.calendarClient(account)).close();
+      (await google_.driveClient(account)).close();
+      // Continua valendo depois de renovar.
+      await google_.invalidateCalendarToken();
+      (await google_.calendarClient(account)).close();
+      expect(google.requests.last['grant_type'], 'refresh_token');
+      (await google_.calendarClient(account)).close();
+    });
+
+    test('recusar ou usar outra conta não mexe no acesso do Drive', () async {
+      final google_ = api(approve);
+      final account = await google_.signIn();
+      await expectLater(google_.authorizeCalendar(account), authError());
+      google.scopes = [...BrowserAccountApi.scopes, calendar].join(' ');
+      await expectLater(
+        google_.authorizeCalendar(
+          const AccountInfo(id: 'outra', email: 'outra@exemplo.com'),
+        ),
+        authError(),
+      );
+      expect(
+        (await store.read())!.credentials.scopes,
+        isNot(contains(calendar)),
+      );
+      (await google_.driveClient(account)).close();
+    });
+  });
 }
