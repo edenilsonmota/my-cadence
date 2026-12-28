@@ -144,14 +144,6 @@
   "tasksFilterAndSort": "Filtrar e ordenar",
   "tasksNoMatches": "Nenhuma tarefa com esses filtros.",
   "tasksClearFilters": "Limpar filtros",
-  "tasksCreated": "Criada: {title}",
-  "@tasksCreated": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "taskKindSimple": "Simples",
   "taskKindStudy": "Estudo",
   "taskKindRoutine": "Rotina",
@@ -166,7 +158,7 @@
   "reminderModeNotification": "Notificação",
   "reminderModeAlarm": "Alarme",
   "reminderModeNotificationHint": "Um aviso discreto, com o som normal.",
-  "reminderModeAlarmHint": "Toca sem parar até você responder.",
+  "reminderModeAlarmHint": "No celular, toca como despertador: volume alto, sem parar, até você responder. Tem soneca.",
   "reminderFullScreenBanner": "Para abrir na tela bloqueada, permita notificações em tela cheia nas configurações do Android.",
   "reminderAllowFullScreen": "Permitir tela cheia",
   "fieldTitle": "Título",
@@ -578,7 +570,6 @@
     }
   },
   "fieldWhen": "Quando",
-  "fieldDetails": "Detalhes",
   "repeatStarts": "Começa",
   "repeatEnds": "Termina",
   "remindersNeedDate": "Escolha um dia em Quando para poder receber avisos.",
@@ -833,8 +824,6 @@
   },
   "notesHint": "Notas ou links",
   "fieldRemind": "Lembrar",
-  "fieldTimeShort": "Tempo",
-  "actionCollapse": "Recolher",
   "actionDone": "Pronto",
   "actionChoose": "Escolher",
   "whenNextMonday": "Próxima segunda",
@@ -909,7 +898,6 @@
       }
     }
   },
-  "remindHow": "Como avisar",
   "remindAgainEvery": "Se eu não concluir, avisar de novo a cada",
   "remindAgainNo": "Não",
   "minutesShort": "{minutes} min",
@@ -1569,6 +1557,14 @@
   "@insightMissedTags": {
     "placeholders": {
       "tags": {
+        "type": "String"
+      }
+    }
+  },
+  "remindSentence": "Lembrete: {what}.",
+  "@remindSentence": {
+    "placeholders": {
+      "what": {
         "type": "String"
       }
     }

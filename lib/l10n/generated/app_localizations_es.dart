@@ -287,11 +287,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tasksClearFilters => 'Limpiar filtros';
 
   @override
-  String tasksCreated(String title) {
-    return 'Creada: $title';
-  }
-
-  @override
   String get taskKindSimple => 'Simple';
 
   @override
@@ -335,7 +330,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Un aviso discreto, con el sonido normal.';
 
   @override
-  String get reminderModeAlarmHint => 'Suena sin parar hasta que respondas.';
+  String get reminderModeAlarmHint =>
+      'En el móvil, suena como un despertador: fuerte y sin parar hasta que respondas. Se puede posponer.';
 
   @override
   String get reminderFullScreenBanner =>
@@ -1063,9 +1059,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fieldWhen => 'Cuándo';
 
   @override
-  String get fieldDetails => 'Detalles';
-
-  @override
   String get repeatStarts => 'Empieza';
 
   @override
@@ -1473,12 +1466,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fieldRemind => 'Recordar';
 
   @override
-  String get fieldTimeShort => 'Tiempo';
-
-  @override
-  String get actionCollapse => 'Contraer';
-
-  @override
   String get actionDone => 'Listo';
 
   @override
@@ -1560,9 +1547,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String repeatUpcomingAt(String dates, String time) {
     return 'Próximas: $dates, a las $time.';
   }
-
-  @override
-  String get remindHow => 'Cómo avisar';
 
   @override
   String get remindAgainEvery => 'Si no la termino, avisar de nuevo cada';
@@ -2105,5 +2089,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String insightMissedTags(String tags) {
     return 'Dejaste sin hacer tareas de $tags.';
+  }
+
+  @override
+  String remindSentence(String what) {
+    return 'Recordatorio: $what.';
   }
 }

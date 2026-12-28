@@ -178,7 +178,7 @@ class MainActivity : FlutterActivity() {
         return mapOf(
             "notificationsEnabled" to notificationsEnabled,
             "remindersChannelMuted" to isChannelMuted("lembretes"),
-            "alarmsChannelMuted" to isChannelMuted("alarmes_tarefas"),
+            "alarmsChannelMuted" to isChannelMuted("alarmes_tocando"),
             "exactAlarmsAllowed" to canScheduleExactAlarms(),
             "fullScreenIntentAllowed" to canUseFullScreenIntent(),
             "batteryOptimizationIgnored" to isIgnoringBatteryOptimizations(),

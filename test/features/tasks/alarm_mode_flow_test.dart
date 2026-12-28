@@ -38,8 +38,6 @@ void main() {
       await settle(tester);
 
       await editTaskField(tester, 'Lembrar', () async {
-        await tester.tap(find.text('Na hora'));
-        await settle(tester);
         await tester.tap(find.text('Alarme'));
         await settle(tester);
 

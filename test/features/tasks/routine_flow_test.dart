@@ -79,7 +79,7 @@ void main() {
     await editTaskField(
       tester,
       'Lembrar',
-      () => tester.tap(find.text('No dia')),
+      () => tester.tap(find.text('Notificação')),
     );
     await tester.tap(find.text('Criar tarefa').last);
     await settle(tester);

@@ -138,6 +138,53 @@ void main() {
       sync = AlarmSync(scheduler, clock: () => now);
     });
 
+    test('mudança no banco não cala alarme tocando nem soneca', () async {
+      var clock = DateTime(2026, 11, 25, 14);
+      final sync = AlarmSync(scheduler, clock: () => clock);
+      final task = withReminder(
+        'a',
+        due: DateTime(2026, 11, 25, 15),
+        minutes: 0,
+      );
+      await sync.update([task]);
+      final id = notificationIdFor('a');
+      expect(scheduler.pending, contains(id));
+
+      // Tocou às 15h; outra tarefa muda em seguida.
+      clock = DateTime(2026, 11, 25, 15, 1);
+      await sync.update([task, makeTask('b')]);
+      expect(scheduler.log, isNot(contains('cancel $id')));
+
+      // Concluída: aí, sim, cala.
+      await sync.update([task.copyWith(status: TaskStatus.feita)]);
+      expect(scheduler.log.last, 'cancel $id');
+    });
+
+    test('app reaberto na soneca: concluir a tarefa cala o alarme', () async {
+      final task = withReminder(
+        'a',
+        due: DateTime(2026, 11, 25, 15),
+        minutes: 0,
+      );
+      final id = notificationIdFor('a');
+      final snoozed = DateTime(2026, 11, 25, 15, 10);
+      final sync = AlarmSync(
+        scheduler,
+        clock: () => DateTime(2026, 11, 25, 15, 2),
+      );
+      await snoozeTaskAlarm(
+        task: task,
+        targetTime: snoozed,
+        now: DateTime(2026, 11, 25, 15),
+        scheduler: scheduler,
+      );
+      await sync.update([task]);
+      await sync.update([task, makeTask('b')]);
+      expect(scheduler.pending[id]!.time, snoozed);
+      await sync.update([task.copyWith(status: TaskStatus.feita)]);
+      expect(scheduler.pending, isNot(contains(id)));
+    });
+
     test('mudar a hora do dia inteiro reagenda só esses lembretes', () async {
       final allDay = withReminder(
         'a',

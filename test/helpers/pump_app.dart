@@ -208,11 +208,6 @@ Future<void> editTaskField(
   String field,
   Future<void> Function() change,
 ) async {
-  final details = find.text('Detalhes');
-  if (details.evaluate().isNotEmpty) {
-    await tester.tap(details);
-    await settle(tester);
-  }
   await tester.tap(find.text(field).last);
   await settle(tester);
   await change();

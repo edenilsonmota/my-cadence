@@ -111,7 +111,7 @@ void main() {
     await tester.tap(find.byTooltip('Nova tarefa'));
     await settle(tester);
     await tester.enterText(
-      find.byType(TextField).last,
+      find.byType(TextField).first,
       'Verbos #estudos #Inglês',
     );
     await settle(tester);

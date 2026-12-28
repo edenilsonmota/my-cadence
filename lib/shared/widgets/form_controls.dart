@@ -607,61 +607,7 @@ class LinkRow extends StatelessWidget {
   }
 }
 
-/// Campo da tarefa na grade rápida: ícone em cima, valor embaixo.
-class FieldTile extends StatelessWidget {
-  const FieldTile({
-    required this.icon,
-    required this.label,
-    required this.active,
-    required this.onTap,
-    super.key,
-  });
-
-  final IconData icon;
-  final String label;
-
-  /// Já tem valor (destaca o ícone e o texto).
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Material(
-      color: colors.surfaceContainerHigh,
-      borderRadius: context.radius.lgAll,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: context.radius.lgAll,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 76),
-          padding: EdgeInsets.all(context.space.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Icon(
-                icon,
-                size: AppIconSize.standard,
-                color: active ? colors.primary : colors.onSurfaceVariant,
-              ),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.text.titleSmall!.copyWith(
-                  color: active ? colors.onSurface : colors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Campo da tarefa na lista de detalhes: ícone, nome e valor à direita.
+/// Campo da tarefa na folha de criar e editar: ícone, nome e valor à direita.
 class FieldValueRow extends StatelessWidget {
   const FieldValueRow({
     required this.icon,

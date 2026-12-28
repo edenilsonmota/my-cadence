@@ -85,7 +85,6 @@
   "tasksFilterAndSort": "Filtrar y ordenar",
   "tasksNoMatches": "Ninguna tarea coincide con estos filtros.",
   "tasksClearFilters": "Limpiar filtros",
-  "tasksCreated": "Creada: {title}",
   "taskKindSimple": "Simple",
   "taskKindStudy": "Estudio",
   "taskKindRoutine": "Rutina",
@@ -100,7 +99,7 @@
   "reminderModeNotification": "Notificación",
   "reminderModeAlarm": "Alarma",
   "reminderModeNotificationHint": "Un aviso discreto, con el sonido normal.",
-  "reminderModeAlarmHint": "Suena sin parar hasta que respondas.",
+  "reminderModeAlarmHint": "En el móvil, suena como un despertador: fuerte y sin parar hasta que respondas. Se puede posponer.",
   "reminderFullScreenBanner": "Para mostrarse en la pantalla bloqueada, permite notificaciones en pantalla completa en los ajustes de Android.",
   "reminderAllowFullScreen": "Permitir pantalla completa",
   "fieldTitle": "Título",
@@ -312,7 +311,6 @@
   "actionApply": "Aplicar",
   "timelineFocus": "Enfoque {range}",
   "fieldWhen": "Cuándo",
-  "fieldDetails": "Detalles",
   "repeatStarts": "Empieza",
   "repeatEnds": "Termina",
   "remindersNeedDate": "Elige un día en Cuándo para recibir avisos.",
@@ -413,8 +411,6 @@
   "countTags": "{count, plural, =1{1 etiqueta} other{{count} etiquetas}}",
   "notesHint": "Notas o enlaces",
   "fieldRemind": "Recordar",
-  "fieldTimeShort": "Tiempo",
-  "actionCollapse": "Contraer",
   "actionDone": "Listo",
   "actionChoose": "Elegir",
   "whenNextMonday": "Próximo lunes",
@@ -489,7 +485,6 @@
       }
     }
   },
-  "remindHow": "Cómo avisar",
   "remindAgainEvery": "Si no la termino, avisar de nuevo cada",
   "remindAgainNo": "No",
   "minutesShort": "{minutes} min",
@@ -1115,6 +1110,14 @@
   "@insightMissedTags": {
     "placeholders": {
       "tags": {
+        "type": "String"
+      }
+    }
+  },
+  "remindSentence": "Recordatorio: {what}.",
+  "@remindSentence": {
+    "placeholders": {
+      "what": {
         "type": "String"
       }
     }

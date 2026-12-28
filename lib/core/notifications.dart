@@ -1,7 +1,7 @@
 import 'dart:io' show Platform;
-import 'dart:typed_data' show Int32List;
 import 'dart:ui' show Color;
 
+import 'package:cadence_alarm/cadence_alarm.dart';
 import 'package:flutter/services.dart'
     show MethodChannel, MissingPluginException;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -24,8 +24,8 @@ enum AlarmKind {
   /// Lembrete de tarefa como notificação comum, com "Concluir", "10 min" e "1 h".
   task,
 
-  /// Lembrete de tarefa em modo alarme: som de alarme insistente (toca no
-  /// silencioso) e tela cheia até a pessoa interagir.
+  /// Lembrete de tarefa em modo alarme: no Android toca como despertador
+  /// (`packages/cadence_alarm`), com soneca, até a pessoa responder.
   taskAlarm,
 
   /// Fim de um ciclo do pomodoro, sem ações.
@@ -49,6 +49,7 @@ class AlarmSpec {
     this.vibrate = true,
     this.lang = 'pt',
     this.canSnooze = false,
+    this.isNag = false,
   });
 
   final int id;
@@ -63,9 +64,11 @@ class AlarmSpec {
   /// Idioma dos botões da notificação (`pt`, `en`, `es`).
   final String lang;
 
-  /// Exibe os botões "Adiar 10 min" e "Adiar 1 h" na notificação (apenas em
-  /// alarmes de tarefas com hora definida).
+  /// Tem soneca (só no modo alarme).
   final bool canSnooze;
+
+  /// Repetição de "avisar de novo"; a soneca cala as que cairiam dentro dela.
+  final bool isNag;
 
   AlarmSpec copyWith({DateTime? time}) => AlarmSpec(
     id: id,
@@ -78,6 +81,7 @@ class AlarmSpec {
     vibrate: vibrate,
     lang: lang,
     canSnooze: canSnooze,
+    isNag: isNag,
   );
 
   @override
@@ -92,7 +96,8 @@ class AlarmSpec {
       other.sound == sound &&
       other.vibrate == vibrate &&
       other.lang == lang &&
-      other.canSnooze == canSnooze;
+      other.canSnooze == canSnooze &&
+      other.isNag == isNag;
 
   @override
   int get hashCode => Object.hash(
@@ -106,6 +111,7 @@ class AlarmSpec {
     vibrate,
     lang,
     canSnooze,
+    isNag,
   );
 
   @override
@@ -158,18 +164,9 @@ class NotificationService implements AlarmScheduler {
   static const brandColor = Color(0xFF00796B);
 
   static const _channelId = 'lembretes';
-  static const _alarmChannelId = 'alarmes_tarefas';
+  static const _alarmChannelId = CadenceAlarm.channelId;
   static const _dailyChannelId = 'resumos_diarios';
   static const _iosCategory = 'lembrete_tarefa';
-
-  /// `Notification.FLAG_INSISTENT` do Android: repete o toque até a pessoa
-  /// tocar na notificação, numa ação ou dispensar.
-  static const _flagInsistent = 4;
-
-  /// Som padrão de alarme do sistema (`Settings.System.DEFAULT_ALARM_ALERT_URI`).
-  static const _systemAlarmSound = UriAndroidNotificationSound(
-    'content://settings/system/alarm_alert',
-  );
 
   /// Inicializa no isolate principal. [onTap] recebe o payload de um toque na
   /// notificação (ou numa ação com interface); [onBackgroundAction] precisa
@@ -224,37 +221,14 @@ class NotificationService implements AlarmScheduler {
     return response.actionId == null ? response.payload : null;
   }
 
-  /// Botões dos lembretes de tarefa no idioma do app. Os botões de adiar
-  /// aparecem apenas quando [withSnooze] é verdadeiro (alarme com hora).
-  static List<AndroidNotificationAction> _taskActions(
-    String lang, {
-    required bool withSnooze,
-  }) {
-    final (complete, snooze, snooze1h) = switch (lang) {
-      'en' => ('Complete', 'Snooze 10 min', 'Snooze 1 h'),
-      'es' => ('Completar', 'Posponer 10 min', 'Posponer 1 h'),
-      _ => ('Concluir', 'Adiar 10 min', 'Adiar 1 h'),
-    };
-    return [
-      AndroidNotificationAction(
-        AlarmActions.complete,
-        complete,
-        cancelNotification: true,
-      ),
-      if (withSnooze) ...[
-        AndroidNotificationAction(
-          AlarmActions.snooze,
-          snooze,
-          cancelNotification: true,
-        ),
-        AndroidNotificationAction(
-          AlarmActions.snooze1h,
-          snooze1h,
-          cancelNotification: true,
-        ),
-      ],
-    ];
-  }
+  /// "Concluir" no idioma do app. Os botões do alarme são do `cadence_alarm`.
+  static List<AndroidNotificationAction> _taskActions(String lang) => [
+    AndroidNotificationAction(AlarmActions.complete, switch (lang) {
+      'en' => 'Complete',
+      'es' => 'Completar',
+      _ => 'Concluir',
+    }, cancelNotification: true),
+  ];
 
   static NotificationDetails _details(String lang) => NotificationDetails(
     android: AndroidNotificationDetails(
@@ -267,33 +241,14 @@ class NotificationService implements AlarmScheduler {
       // Ícone explícito: no isolate das ações o plugin não é inicializado.
       icon: '@drawable/ic_notification',
       color: brandColor,
-      actions: _taskActions(lang, withSnooze: false),
+      actions: _taskActions(lang),
     ),
     iOS: const DarwinNotificationDetails(categoryIdentifier: _iosCategory),
   );
 
-  /// Alarme insistente de tarefa: canal próprio com áudio de alarme (toca no
-  /// silencioso), som de alarme do sistema em repetição e tela cheia.
-  static NotificationDetails _alarmDetails(
-    String lang, {
-    required bool withSnooze,
-  }) => NotificationDetails(
-    android: AndroidNotificationDetails(
-      _alarmChannelId,
-      'Alarmes de tarefas',
-      channelDescription: 'Alarmes insistentes que tocam até você interagir',
-      importance: Importance.max,
-      priority: Priority.max,
-      category: AndroidNotificationCategory.alarm,
-      audioAttributesUsage: AudioAttributesUsage.alarm,
-      sound: _systemAlarmSound,
-      fullScreenIntent: true,
-      additionalFlags: Int32List.fromList([_flagInsistent]),
-      icon: '@drawable/ic_notification',
-      color: brandColor,
-      actions: _taskActions(lang, withSnooze: withSnooze),
-    ),
-    iOS: const DarwinNotificationDetails(
+  /// Modo alarme no iOS (no Android quem toca é o `cadence_alarm`).
+  static const _iosAlarmDetails = NotificationDetails(
+    iOS: DarwinNotificationDetails(
       categoryIdentifier: _iosCategory,
       interruptionLevel: InterruptionLevel.timeSensitive,
     ),
@@ -336,33 +291,51 @@ class NotificationService implements AlarmScheduler {
   );
 
   @override
-  Future<void> schedule(AlarmSpec alarm) => plugin.zonedSchedule(
-    id: alarm.id,
-    scheduledDate: tz.TZDateTime.from(alarm.time, tz.local),
-    notificationDetails: switch (alarm.kind) {
-      AlarmKind.task => _details(alarm.lang),
-      AlarmKind.taskAlarm => _alarmDetails(
-        alarm.lang,
-        withSnooze: alarm.canSnooze,
-      ),
-      AlarmKind.pomodoro => _pomodoroDetails(alarm),
-      AlarmKind.dailyDigest => _dailyDigestDetails,
-    },
-    androidScheduleMode: alarm.kind == AlarmKind.taskAlarm
-        ? AndroidScheduleMode.alarmClock
-        : AndroidScheduleMode.exactAllowWhileIdle,
-    title: alarm.title,
-    body: alarm.body,
-    payload: alarm.payload,
-  );
+  Future<void> schedule(AlarmSpec alarm) async {
+    if (Platform.isAndroid) {
+      // Ao trocar de modo (ou vindo de uma versão antiga), o mesmo id pode
+      // estar agendado do outro lado.
+      if (alarm.kind == AlarmKind.taskAlarm) {
+        await plugin.cancel(id: alarm.id);
+        return CadenceAlarm.schedule(
+          id: alarm.id,
+          time: alarm.time,
+          title: alarm.title,
+          body: alarm.body,
+          payload: alarm.payload,
+          lang: alarm.lang,
+          isNag: alarm.isNag,
+        );
+      }
+      await CadenceAlarm.cancel(alarm.id);
+    }
+    await plugin.zonedSchedule(
+      id: alarm.id,
+      scheduledDate: tz.TZDateTime.from(alarm.time, tz.local),
+      notificationDetails: switch (alarm.kind) {
+        AlarmKind.task => _details(alarm.lang),
+        AlarmKind.taskAlarm => _iosAlarmDetails,
+        AlarmKind.pomodoro => _pomodoroDetails(alarm),
+        AlarmKind.dailyDigest => _dailyDigestDetails,
+      },
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      title: alarm.title,
+      body: alarm.body,
+      payload: alarm.payload,
+    );
+  }
 
   @override
-  Future<void> cancel(int id) => plugin.cancel(id: id);
+  Future<void> cancel(int id) async {
+    await plugin.cancel(id: id);
+    if (Platform.isAndroid) await CadenceAlarm.cancel(id);
+  }
 
   @override
   Future<Set<int>> pendingIds() async => {
     for (final request in await plugin.pendingNotificationRequests())
       request.id,
+    if (Platform.isAndroid) ...await CadenceAlarm.pendingIds(),
   };
 
   @override

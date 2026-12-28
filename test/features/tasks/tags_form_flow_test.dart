@@ -73,24 +73,20 @@ void main() {
     expect(tags.map((t) => t.name), ['Casa']);
   });
 
-  testWidgets('abrir os detalhes mantém título e tag já escolhidos', (
-    tester,
-  ) async {
+  testWidgets('escolher a tag mantém o título já digitado', (tester) async {
     final db = await pumpApp(
       tester,
       seed: (db) => tasksOf(db).createTag(name: 'Casa', colorKey: 'azul'),
     );
     await tester.tap(find.byTooltip('Nova tarefa'));
     await settle(tester);
-    await tester.enterText(find.byType(TextField).last, 'Lavar louça');
+    await tester.enterText(find.byType(TextField).first, 'Lavar louça');
     await settle(tester);
     await tester.tap(find.text('Tags'));
     await settle(tester);
     await tester.tap(find.text('Casa').last);
     await settle(tester);
     await tester.tap(find.text('Pronto'));
-    await settle(tester);
-    await tester.tap(find.text('Detalhes'));
     await settle(tester);
 
     expect(find.widgetWithText(TextField, 'Lavar louça'), findsOneWidget);

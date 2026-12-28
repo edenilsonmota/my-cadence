@@ -1,0 +1,18 @@
+name: cadence_alarm
+description: Despertador do modo alarme do Cadence (Android).
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.nextinfor.cadence_alarm
+        pluginClass: CadenceAlarmPlugin

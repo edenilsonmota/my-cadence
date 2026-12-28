@@ -537,28 +537,6 @@ class _FormControlsDemo extends StatelessWidget {
         active: true,
         onTap: () {},
       ),
-      SizedBox(height: context.space.md),
-      Row(
-        children: [
-          Expanded(
-            child: FieldTile(
-              icon: AppIcons.date,
-              label: 'Hoje, 15:00',
-              active: true,
-              onTap: () {},
-            ),
-          ),
-          SizedBox(width: context.space.sm),
-          Expanded(
-            child: FieldTile(
-              icon: AppIcons.notification,
-              label: 'Lembrar',
-              active: false,
-              onTap: () {},
-            ),
-          ),
-        ],
-      ),
     ],
   );
 }

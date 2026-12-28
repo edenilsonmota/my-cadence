@@ -149,11 +149,14 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 - Lembretes são **derivados das tarefas**: `AlarmSync` (`features/tasks/alarms.dart`) observa todas as
   tarefas e agenda/cancela o que mudou; na abertura reagenda tudo. Não agendar notificação de tarefa
   em outro lugar.
-- Criar e editar é uma folha só (`task_sheet.dart`, `TaskSheetPage` nas rotas `newTask`/`editTask`): título + grade
-  de seis campos (`TaskField`); "Detalhes" vira lista com rótulo e valor; cada campo abre um painel só dele, com
+- Criar e editar é uma folha só (`task_sheet.dart`, `TaskSheetPage` nas rotas `newTask`/`editTask`): título, notas e a
+  **lista** dos seis campos (`TaskField`, rótulo e valor), igual nos dois casos. A grade de quadradinhos e o Enter que
+  criava em sequência saíram na 2.4.0 a pedido: não trazer de volta. Cada campo abre um painel só dele, com
   controles de altura fixa (`shared/widgets/form_controls.dart`), uma frase embaixo dizendo o que vai acontecer
-  (`task_draft_text.dart`) e "Pronto", que volta para onde estava. Na folha rápida, Enter cria e deixa pronto para a
-  próxima; o botão cria e fecha. **Nada de chips que quebram linha com larguras diferentes** (era confuso).
+  (`task_draft_text.dart`) e "Pronto", que volta para a lista. **Nada de chips que quebram linha com larguras
+  diferentes** (era confuso).
+- Lembrar: primeiro como avisar (Não, Notificação, Alarme), depois quando. **Tarefa com hora já nasce com notificação na
+  hora** (`TaskDraft.suggestReminder`), até a pessoa escolher outra coisa; dia inteiro nasce sem aviso.
 - Regras do rascunho em `task_draft.dart` (puro): `setDay`, `setBegin`, `setEnd`, `setRepeat`, `toggleWeekday`.
   Início e fim ficam no mesmo dia; tarefa antiga com dias diferentes (`spansDays`) é preservada. Antecedências:
   `timedReminderChoices` (na hora, 15 min, 1 h, 1 dia) e `allDayReminderChoices`; as já escolhidas fora da lista
@@ -165,13 +168,16 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
   ex.: `'0,15,1440'`, esquema v5; `reminderMinutesBefore` guarda a menor antecedência por compatibilidade) e
   opcionalmente "Insistir se atrasar" (`nagIntervalMinutes`, até `maxNagRepeats = 5` repetições após o horário).
   IDs estáveis via FNV-1a (`core/notification_id.dart`: `taskReminderNotificationId`, `taskNagNotificationId`).
-- No modo `alarme` (`AlarmKind.taskAlarm`), usa o canal `alarmes_tarefas` (`AudioAttributesUsage.alarm`, som de
-  alarme do sistema, `FLAG_INSISTENT`, `fullScreenIntent`, `AndroidScheduleMode.alarmClock`).
+- Modo `alarme` (`AlarmKind.taskAlarm`) no Android é um despertador próprio, `packages/cadence_alarm` (plugin interno, para
+  valer também no isolate das ações): `setAlarmClock` → `RingService` (som de alarme em repetição, volume a 85% e
+  devolvido no fim, vibração, até 10 min) → `RingActivity` por cima do bloqueio (Soneca 10 min, 1 h, Parar, Concluir).
+  A soneca é nativa; "Concluir" usa o `ActionBroadcastReceiver` do flutter_local_notifications **pelo nome**: conferir ao
+  atualizar esse pacote. Os alarmes ficam em `SharedPreferences` e são refeitos no reinício e na atualização do app.
+  `AlarmSync` não cancela o que já tocou enquanto a tarefa espera resposta (calaria o alarme ou a soneca).
 - Diagnóstico em Ajustes → Diagnóstico de alarmes (`Routes.alarmDiagnostics`, `alarm_diagnostics.dart`): consulta
   via `MainActivity` (`com.nextinfor.mycadence/alarm_permissions`) notificações, canais, alarmes exatos, tela cheia
   (Android 14+) e otimização de bateria, abrindo cada tela do sistema; o formulário avisa quando há bloqueio.
-- Ações da notificação (3 no Android): "Concluir", "Adiar 10 min" (`AlarmActions.snooze`) e "Adiar 1 h"
-  (`AlarmActions.snooze1h`), rodando em isolate de segundo plano (`notification_actions.dart`, `@pragma('vm:entry-point')`).
+- Ação da notificação comum: "Concluir" (no iOS e no computador há também as de adiar), rodando em isolate de segundo plano (`notification_actions.dart`, `@pragma('vm:entry-point')`).
   No hub da tarefa, botão "Adiar" oferece 10 min, 1 h e "Amanhã cedo" (na hora de dia inteiro). O banco usa
   `shareAcrossIsolates`, WAL e `busy_timeout`; ao voltar ao app, as consultas são forçadas a reler.
 - Aviso diário opcional (`daily_reminders.dart` + `dailyReminderSyncProvider`, prefixo `reminders.`): resumo

@@ -610,12 +610,6 @@ abstract class AppLocalizations {
   /// **'Limpar filtros'**
   String get tasksClearFilters;
 
-  /// No description provided for @tasksCreated.
-  ///
-  /// In pt, this message translates to:
-  /// **'Criada: {title}'**
-  String tasksCreated(String title);
-
   /// No description provided for @taskKindSimple.
   ///
   /// In pt, this message translates to:
@@ -703,7 +697,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderModeAlarmHint.
   ///
   /// In pt, this message translates to:
-  /// **'Toca sem parar até você responder.'**
+  /// **'No celular, toca como despertador: volume alto, sem parar, até você responder. Tem soneca.'**
   String get reminderModeAlarmHint;
 
   /// No description provided for @reminderFullScreenBanner.
@@ -1972,12 +1966,6 @@ abstract class AppLocalizations {
   /// **'Quando'**
   String get fieldWhen;
 
-  /// No description provided for @fieldDetails.
-  ///
-  /// In pt, this message translates to:
-  /// **'Detalhes'**
-  String get fieldDetails;
-
   /// No description provided for @repeatStarts.
   ///
   /// In pt, this message translates to:
@@ -2578,18 +2566,6 @@ abstract class AppLocalizations {
   /// **'Lembrar'**
   String get fieldRemind;
 
-  /// No description provided for @fieldTimeShort.
-  ///
-  /// In pt, this message translates to:
-  /// **'Tempo'**
-  String get fieldTimeShort;
-
-  /// No description provided for @actionCollapse.
-  ///
-  /// In pt, this message translates to:
-  /// **'Recolher'**
-  String get actionCollapse;
-
   /// No description provided for @actionDone.
   ///
   /// In pt, this message translates to:
@@ -2703,12 +2679,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Próximas: {dates}, às {time}.'**
   String repeatUpcomingAt(String dates, String time);
-
-  /// No description provided for @remindHow.
-  ///
-  /// In pt, this message translates to:
-  /// **'Como avisar'**
-  String get remindHow;
 
   /// No description provided for @remindAgainEvery.
   ///
@@ -3458,6 +3428,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Você deixou de fazer tarefas de {tags}.'**
   String insightMissedTags(String tags);
+
+  /// No description provided for @remindSentence.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembrete: {what}.'**
+  String remindSentence(String what);
 }
 
 class _AppLocalizationsDelegate

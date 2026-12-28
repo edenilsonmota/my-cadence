@@ -12,18 +12,10 @@ String clockLabel(ClockTime t) => '${two(t.hour)}:${two(t.minute)}';
 String _capitalize(String s) =>
     s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
-/// "Hoje, 15:00". Curto, usa só o dia da semana na próxima semana ("seg").
-String draftWhenLabel(
-  TaskDraft d,
-  DateTime today, {
-  String lang = 'pt',
-  bool short = false,
-}) {
+/// "Hoje, 15:00".
+String draftWhenLabel(TaskDraft d, DateTime today, {String lang = 'pt'}) {
   final day = d.day!;
-  final ahead = startOfDay(day).difference(startOfDay(today)).inDays;
-  final label = short && ahead > 1 && ahead < 7
-      ? weekdaysShortFor(lang)[day.weekday - 1]
-      : formatRelative(day, today, lang: lang);
+  final label = formatRelative(day, today, lang: lang);
   return d.allDay ? label : '$label, ${clockLabel(d.begin)}';
 }
 

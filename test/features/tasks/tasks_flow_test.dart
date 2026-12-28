@@ -303,35 +303,29 @@ void main() {
     expect(task.priority, 3);
   });
 
-  testWidgets('adição rápida: Enter cria e já deixa pronto para a próxima', (
-    tester,
-  ) async {
+  testWidgets('criar abre na lista; Enter só fecha o teclado', (tester) async {
     final db = await pumpApp(tester);
     await tester.tap(find.byTooltip('Nova tarefa'));
     await settle(tester);
-
-    await tester.tap(find.text('Prioridade'));
-    await settle(tester);
-    await tester.tap(find.text('Alta').last);
-    await settle(tester);
-    await tester.tap(find.text('Pronto'));
-    await settle(tester);
-    await tester.enterText(find.byType(TextField).last, 'Pão');
+    for (final field in ['Quando', 'Repetir', 'Lembrar', 'Tempo previsto']) {
+      expect(find.text(field), findsOneWidget);
+    }
+    await tester.enterText(find.byType(TextField).first, 'Pão');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settle(tester);
-    expect(find.text('Criada: Pão'), findsOneWidget);
+    expect(await read(tester, () => db.select(db.tasks).get()), isEmpty);
 
-    await tester.enterText(find.byType(TextField).last, 'Leite');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await settle(tester);
-
-    final tasks = await read(tester, () => db.select(db.tasks).get());
-    expect(
-      {for (final t in tasks) t.title: (t.priority, t.dueAt)},
-      {
-        'Pão': (3, DateTime(2026, 11, 23)),
-        'Leite': (3, DateTime(2026, 11, 23)),
-      },
+    // Pôr hora já liga o lembrete na hora.
+    await editTaskField(
+      tester,
+      'Quando',
+      () => tester.tap(find.text('Dia inteiro').last),
     );
+    expect(find.text('Na hora'), findsOneWidget);
+    await tester.tap(find.text('Criar tarefa').last);
+    await settle(tester);
+    final task = (await read(tester, () => db.select(db.tasks).get())).single;
+    expect(task.reminderOffsets, '0');
+    expect(task.reminderMode, ReminderMode.notificacao);
   });
 }

@@ -159,6 +159,55 @@ void main() {
     expect(draft.reminderOffsets, {0, 1440});
   });
 
+  group('lembrete pronto', () {
+    final day = DateTime(2026, 11, 25);
+
+    test('com hora avisa na hora; dia inteiro e sem data, não', () {
+      final d = TaskDraft(title: 'x')..setDay(day);
+      expect(d.reminderOffsets, isEmpty);
+      d.setAllDay(false);
+      expect(d.reminderOffsets, {0});
+      expect(d.reminderMode, ReminderMode.notificacao);
+      d.setAllDay(true);
+      expect(d.reminderOffsets, isEmpty);
+      d
+        ..setAllDay(false)
+        ..setDay(null);
+      expect(d.reminderOffsets, isEmpty);
+    });
+
+    test('o que a pessoa escolheu não é desfeito', () {
+      final none = TaskDraft(title: 'x')
+        ..setDay(day)
+        ..setReminder(null)
+        ..setAllDay(false);
+      expect(none.reminderOffsets, isEmpty);
+
+      final alarm = TaskDraft(title: 'x')
+        ..setDay(day)
+        ..setAllDay(false)
+        ..setReminder(ReminderMode.alarme)
+        ..toggleReminder(0)
+        ..toggleReminder(15)
+        ..setAllDay(true);
+      // 15 min antes não existe no dia inteiro: fica um aviso no dia.
+      expect(alarm.reminderOffsets, {0});
+      expect(alarm.toFields(now).reminderMode, ReminderMode.alarme);
+    });
+
+    test('tarefa salva com hora e sem aviso continua sem', () {
+      final saved = makeTask(
+        'a',
+        dueAt: DateTime(2026, 11, 25, 9),
+        hasTime: true,
+      );
+      final d = TaskDraft.fromTask(saved, {})
+        ..setDay(DateTime(2026, 11, 26))
+        ..suggestReminder();
+      expect(d.reminderOffsets, isEmpty);
+    });
+  });
+
   test('prévia dos lembretes: dia inteiro usa a hora do ajuste', () {
     final fields = TaskDraft(
       title: 'Prova',

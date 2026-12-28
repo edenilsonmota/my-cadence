@@ -69,9 +69,10 @@ class DesktopNotifications {
       payload: alarm.payload,
       notificationDetails: NotificationDetails(
         windows: WindowsNotificationDetails(
+          // O cenário "alarm" repete o som de alarme do Windows até responder.
           audio: alarm.sound ? null : WindowsNotificationAudio.silent(),
           scenario: alarm.kind == AlarmKind.taskAlarm
-              ? WindowsNotificationScenario.reminder
+              ? WindowsNotificationScenario.alarm
               : null,
           actions: [
             if (isTask) ...[
@@ -91,7 +92,13 @@ class DesktopNotifications {
           urgency: alarm.kind == AlarmKind.taskAlarm
               ? LinuxNotificationUrgency.critical
               : LinuxNotificationUrgency.normal,
-          sound: alarm.sound ? ThemeLinuxSound('complete') : null,
+          sound: alarm.sound
+              ? ThemeLinuxSound(
+                  alarm.kind == AlarmKind.taskAlarm
+                      ? 'alarm-clock-elapsed'
+                      : 'complete',
+                )
+              : null,
           suppressSound: !alarm.sound,
           actions: [
             if (isTask) ...[

@@ -179,7 +179,10 @@ void main() {
     await tester.longPressAt(Offset(grid.dx + 48 + 20, y));
     await settle(tester);
 
-    expect(find.text('Hoje, das 15:15 às 16:15.'), findsOneWidget);
+    expect(
+      find.text('Hoje, das 15:15 às 16:15. Lembrete: na hora.'),
+      findsOneWidget,
+    );
     await tester.enterText(find.byType(TextField).first, 'Ligar');
     await settle(tester);
     await tester.tap(find.text('Criar tarefa').last);

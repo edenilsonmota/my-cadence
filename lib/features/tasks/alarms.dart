@@ -189,7 +189,8 @@ AlarmSpec _spec(
         ? AlarmKind.taskAlarm
         : AlarmKind.task,
     lang: lang,
-    canSnooze: task.hasTime && task.reminderMode == ReminderMode.alarme,
+    canSnooze: task.reminderMode == ReminderMode.alarme,
+    isNag: isNag,
   );
 }
 
@@ -270,6 +271,9 @@ class AlarmSync {
       }
     }
 
+    // Já tocaram, mas podem estar tocando agora ou na soneca: seguem na conta
+    // para calar quando a tarefa for concluída.
+    final answering = <int, AlarmSpec>{};
     if (!_initialized) {
       // Cancela o que sobrou de tarefas que não querem mais lembrete. Os de
       // tarefas que ainda querem, com horário passado, ficam (ex.: um "Adiar").
@@ -279,8 +283,17 @@ class AlarmSync {
         for (final task in tasks)
           if (wantsAlarm(task)) ...allNotificationIdsForTask(task),
       };
-      for (final id in await _scheduler.pendingIds()) {
+      final pending = await _scheduler.pendingIds();
+      for (final id in pending) {
         if (!keep.contains(id)) await _scheduler.cancel(id);
+      }
+      for (final task in tasks) {
+        if (!wantsAlarm(task)) continue;
+        for (final id in allNotificationIdsForTask(task)) {
+          if (pending.contains(id) && !desired.containsKey(id)) {
+            answering[id] = _spec(task, now, now, id: id, lang: _lang);
+          }
+        }
       }
       for (final alarm in desired.values) {
         await _scheduler.schedule(alarm);
@@ -290,11 +303,20 @@ class AlarmSync {
       for (final MapEntry(key: id, value: alarm) in desired.entries) {
         if (_scheduled[id] != alarm) await _scheduler.schedule(alarm);
       }
-      for (final id in _scheduled.keys) {
-        if (!desired.containsKey(id)) await _scheduler.cancel(id);
+      final alive = {
+        for (final task in tasks)
+          if (wantsAlarm(task)) task.id,
+      };
+      for (final MapEntry(key: id, value: old) in _scheduled.entries) {
+        if (desired.containsKey(id)) continue;
+        if (!old.time.isAfter(now) && alive.contains(old.payload)) {
+          answering[id] = old;
+          continue;
+        }
+        await _scheduler.cancel(id);
       }
     }
-    _scheduled = desired;
+    _scheduled = {...desired, ...answering};
   }
 }
 

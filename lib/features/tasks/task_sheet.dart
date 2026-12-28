@@ -46,7 +46,7 @@ class TaskSheetPage extends Page<void> {
   );
 }
 
-/// Os seis campos da tarefa; tocar em um abre só ele.
+/// Os seis campos da tarefa, em lista; tocar em um abre só ele.
 enum TaskField { when, repeat, remind, tags, priority, estimate }
 
 /// Criar ou editar uma tarefa, numa folha só. Com [taskId], edita; com
@@ -97,12 +97,10 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
   TaskDraft? _draft;
   Task? _original;
 
-  late bool _expanded = _editing;
   late TaskField? _field = widget.field;
   bool _saving = false;
   bool _canUseFullScreenIntent = true;
   String? _error;
-  String? _lastCreated;
 
   /// O teclado só sobe sozinho ao abrir a folha, não ao voltar de um campo.
   late bool _autofocus = !_editing;
@@ -138,6 +136,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
                   ? null
                   : startOfDay(widget.date!),
             );
+      _draft!.suggestReminder();
     }
   }
 
@@ -197,14 +196,12 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
     });
   }
 
-  /// Do campo aberto, volta para onde estava (folha rápida ou detalhes).
+  /// Do campo aberto, volta para a lista.
   void _closeField() => setState(() => _field = null);
 
   // ─── Salvar ────────────────────────────────────────────────────────────────
 
-  /// Grava. Com [keepOpen] (Enter na folha rápida), limpa o título e continua
-  /// aberta para a próxima, com os mesmos campos.
-  Future<void> _save({bool keepOpen = false}) async {
+  Future<void> _save() async {
     if (_saving) return;
     final parsed = _editing
         ? (title: _title.text, tags: const <String>[])
@@ -255,15 +252,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
       // que o primeiro lembrete é criado.
       await scheduler.requestPermission();
     }
-    if (!mounted) return;
-    if (!keepOpen) return Navigator.of(context).pop();
-    setState(() {
-      _saving = false;
-      _lastCreated = f.title;
-      _title.clear();
-      _notes.clear();
-    });
-    _titleFocus.requestFocus();
+    if (mounted) Navigator.of(context).pop();
   }
 
   /// Ids das `#tags` digitadas no título (cria as que não existem).
@@ -296,7 +285,6 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
     final keyboard = media.viewInsets.bottom;
     final available = media.size.height - media.viewPadding.top - keyboard;
     final draft = _draft;
-    final tall = _expanded || _field != null || draft == null;
     final maxHeight = math.min(680.0, available * 0.94);
     return PopScope(
       canPop: _field == null,
@@ -307,26 +295,25 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
         padding: EdgeInsets.only(bottom: keyboard),
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: tall ? maxHeight : 0,
+            minHeight: maxHeight,
             maxHeight: maxHeight,
           ),
           child: draft == null
               ? const SkeletonPage()
-              : SafeArea(top: false, child: _content(context, draft, tall)),
+              : SafeArea(top: false, child: _content(context, draft)),
         ),
       ),
     );
   }
 
-  Widget _content(BuildContext context, TaskDraft d, bool tall) {
+  Widget _content(BuildContext context, TaskDraft d) {
     final space = context.space;
     final body = switch (_field) {
       final field? => _panel(context, d, field),
-      null when _expanded => _details(context, d),
-      null => _grid(context, d),
+      null => _details(context, d),
     };
     final scroll = SingleChildScrollView(
-      key: ValueKey((_field, _expanded)),
+      key: ValueKey(_field),
       padding: EdgeInsets.symmetric(horizontal: space.xl),
       child: body,
     );
@@ -335,7 +322,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _field == null ? _titleRow(context, d) : _panelTitle(context, _field!),
-        if (tall) Expanded(child: scroll) else Flexible(child: scroll),
+        Expanded(child: scroll),
         _footer(context, d),
       ],
     );
@@ -371,10 +358,8 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
               onChanged: (_) {
                 if (_error != null) setState(() => _error = null);
               },
-              // Enter na folha rápida cria e deixa pronto para a próxima.
-              onEditingComplete: _editing || _expanded
-                  ? _dropFocus
-                  : () => _save(keepOpen: true),
+              // Enter fecha o teclado e mostra a lista.
+              onEditingComplete: _dropFocus,
             ),
           ),
           if (hasTemplates)
@@ -413,41 +398,6 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
       ],
     ),
   );
-
-  Widget _grid(BuildContext context, TaskDraft d) {
-    final gap = context.space.sm;
-    Widget row(List<TaskField> fields) => IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, field) in fields.indexed) ...[
-            if (i > 0) SizedBox(width: gap),
-            Expanded(
-              child: FieldTile(
-                icon: _fieldIcon(field),
-                label: _isSet(field, d)
-                    ? _value(field, d, short: true)
-                    : _fieldName(field, short: true),
-                active: _isSet(field, d),
-                onTap: () => _open(field),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-    return Padding(
-      padding: EdgeInsets.only(top: context.space.sm),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          row(TaskField.values.sublist(0, 3)),
-          SizedBox(height: gap),
-          row(TaskField.values.sublist(3)),
-        ],
-      ),
-    );
-  }
 
   Widget _details(BuildContext context, TaskDraft d) => Column(
     children: [
@@ -488,9 +438,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            _lastCreated != null && _error == null && _title.text.isEmpty
-                ? l10n.tasksCreated(_lastCreated!)
-                : sentence,
+            sentence,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: context.text.bodyMedium!.copyWith(
@@ -505,35 +453,10 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
               child: Text(l10n.actionDone),
             )
           else
-            Row(
-              children: [
-                if (!_editing) ...[
-                  FilledButton.tonal(
-                    style: FilledButton.styleFrom(
-                      fixedSize: height,
-                      padding: EdgeInsets.zero,
-                      shape: shape,
-                      backgroundColor: colors.surfaceContainerHigh,
-                      foregroundColor: colors.onSurface,
-                    ),
-                    onPressed: () => setState(() => _expanded = !_expanded),
-                    child: Text(
-                      _expanded ? l10n.actionCollapse : l10n.fieldDetails,
-                    ),
-                  ),
-                  SizedBox(width: space.sm),
-                ],
-                Expanded(
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      minimumSize: height,
-                      shape: shape,
-                    ),
-                    onPressed: _saving ? null : _save,
-                    child: Text(_editing ? l10n.actionSave : l10n.tasksCreate),
-                  ),
-                ),
-              ],
+            FilledButton(
+              style: FilledButton.styleFrom(minimumSize: height, shape: shape),
+              onPressed: _saving ? null : _save,
+              child: Text(_editing ? l10n.actionSave : l10n.tasksCreate),
             ),
         ],
       ),
@@ -545,13 +468,17 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
   IconData _fieldIcon(TaskField field) => switch (field) {
     TaskField.when => AppIcons.date,
     TaskField.repeat => AppIcons.repeat,
-    TaskField.remind => AppIcons.notification,
+    TaskField.remind =>
+      _draft?.reminderMode == ReminderMode.alarme &&
+              _draft!.reminderOffsets.isNotEmpty
+          ? AppIcons.alarm
+          : AppIcons.notification,
     TaskField.tags => AppIcons.tag,
     TaskField.priority => AppIcons.priority,
     TaskField.estimate => AppIcons.time,
   };
 
-  String _fieldName(TaskField field, {bool short = false}) {
+  String _fieldName(TaskField field) {
     final l10n = context.l10n;
     return switch (field) {
       TaskField.when => l10n.fieldWhen,
@@ -559,8 +486,7 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
       TaskField.remind => l10n.fieldRemind,
       TaskField.tags => l10n.fieldTags,
       TaskField.priority => l10n.fieldPriority,
-      TaskField.estimate =>
-        short ? l10n.fieldTimeShort : l10n.fieldEstimatedTime,
+      TaskField.estimate => l10n.fieldEstimatedTime,
     };
   }
 
@@ -573,23 +499,26 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
     TaskField.estimate => d.estimatedMinutes != null,
   };
 
-  String _value(TaskField field, TaskDraft d, {bool short = false}) {
+  String _value(TaskField field, TaskDraft d) {
     final l10n = context.l10n;
     final lang = context.lang;
     switch (field) {
       case TaskField.when:
         return d.day == null
             ? l10n.fieldNoDate
-            : draftWhenLabel(d, _today, lang: lang, short: short);
+            : draftWhenLabel(d, _today, lang: lang);
       case TaskField.repeat:
         return draftRepeatLabel(d, l10n, lang: lang);
       case TaskField.remind:
         final offsets = d.reminderOffsets;
-        return switch (offsets.length) {
+        final text = switch (offsets.length) {
           0 => l10n.remindersNone,
           1 => _offsetLabel(offsets.single, d),
           final n => l10n.remindersCount(n),
         };
+        return offsets.isNotEmpty && d.reminderMode == ReminderMode.alarme
+            ? '$text · ${l10n.reminderModeAlarm}'
+            : text;
       case TaskField.tags:
         final names = [
           for (final t in ref.watch(tagsProvider).value ?? const <Tag>[])
@@ -634,7 +563,8 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
       case TaskField.when || null:
         final when = draftWhenSentence(d, _today, l10n, lang: lang);
         if (_field != null || d.reminderOffsets.isEmpty) return when;
-        return '$when ${_value(TaskField.remind, d)}.';
+        final what = _value(TaskField.remind, d).toLowerCase();
+        return '$when ${l10n.remindSentence(what)}';
     }
   }
 
@@ -886,51 +816,48 @@ class _TaskSheetState extends ConsumerState<TaskSheet> {
           action: l10n.reminderAllowFullScreen,
           onAction: _requestFullScreenIntent,
         ),
-      for (final minutes in reminderChoicesFor(
-        allDay: d.allDay,
-        selected: d.reminderOffsets,
-      ))
-        ChoiceRow(
-          multiple: true,
-          label: _offsetLabel(minutes, d),
-          detail: base == null
-              ? null
-              : reminderTimeLabel(
-                  base.subtract(Duration(minutes: minutes)),
-                  base,
-                  lang: context.lang,
-                ),
-          selected: d.reminderOffsets.contains(minutes),
-          onTap: () => _edit((d) {
-            if (!d.reminderOffsets.remove(minutes)) {
-              d.reminderOffsets.add(minutes);
-            }
-          }),
-        ),
-      SizedBox(height: space.xl),
+      SegmentRow<ReminderMode?>(
+        options: [
+          (null, l10n.remindAgainNo),
+          for (final m in ReminderMode.values) (m, m.labelFor(l10n)),
+        ],
+        selected: none ? null : d.reminderMode,
+        onSelected: (mode) {
+          _edit((d) => d.setReminder(mode));
+          if (mode == ReminderMode.alarme) _refreshFullScreenIntent();
+        },
+      ),
+      SizedBox(height: space.sm),
+      _Hint(
+        none
+            ? l10n.remindersNoneSentence
+            : alarm
+            ? l10n.reminderModeAlarmHint
+            : l10n.reminderModeNotificationHint,
+      ),
+      SizedBox(height: space.md),
       Dimmed(
         dimmed: none,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Hint(l10n.remindHow),
-            SizedBox(height: space.sm),
-            SegmentRow<ReminderMode>(
-              options: [
-                for (final m in ReminderMode.values) (m, m.labelFor(l10n)),
-              ],
-              selected: d.reminderMode,
-              onSelected: (mode) {
-                _edit((d) => d.reminderMode = mode);
-                if (mode == ReminderMode.alarme) _refreshFullScreenIntent();
-              },
-            ),
-            SizedBox(height: space.sm),
-            _Hint(
-              alarm
-                  ? l10n.reminderModeAlarmHint
-                  : l10n.reminderModeNotificationHint,
-            ),
+            for (final minutes in reminderChoicesFor(
+              allDay: d.allDay,
+              selected: d.reminderOffsets,
+            ))
+              ChoiceRow(
+                multiple: true,
+                label: _offsetLabel(minutes, d),
+                detail: base == null
+                    ? null
+                    : reminderTimeLabel(
+                        base.subtract(Duration(minutes: minutes)),
+                        base,
+                        lang: context.lang,
+                      ),
+                selected: d.reminderOffsets.contains(minutes),
+                onTap: () => _edit((d) => d.toggleReminder(minutes)),
+              ),
             SizedBox(height: space.xl),
             _Hint(l10n.remindAgainEvery),
             SizedBox(height: space.sm),

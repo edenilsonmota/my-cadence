@@ -85,7 +85,6 @@
   "tasksFilterAndSort": "Filter and sort",
   "tasksNoMatches": "No tasks match these filters.",
   "tasksClearFilters": "Clear filters",
-  "tasksCreated": "Created: {title}",
   "taskKindSimple": "Simple",
   "taskKindStudy": "Study",
   "taskKindRoutine": "Routine",
@@ -100,7 +99,7 @@
   "reminderModeNotification": "Notification",
   "reminderModeAlarm": "Alarm",
   "reminderModeNotificationHint": "A quiet alert with the normal sound.",
-  "reminderModeAlarmHint": "Keeps ringing until you respond.",
+  "reminderModeAlarmHint": "On the phone, it rings like an alarm clock: loud and nonstop until you respond. You can snooze it.",
   "reminderFullScreenBanner": "To appear on the lock screen, allow full-screen notifications in Android settings.",
   "reminderAllowFullScreen": "Allow full screen",
   "fieldTitle": "Title",
@@ -312,7 +311,6 @@
   "actionApply": "Apply",
   "timelineFocus": "Focus {range}",
   "fieldWhen": "When",
-  "fieldDetails": "Details",
   "repeatStarts": "Starts",
   "repeatEnds": "Ends",
   "remindersNeedDate": "Pick a day in When to get alerts.",
@@ -413,8 +411,6 @@
   "countTags": "{count, plural, =1{1 tag} other{{count} tags}}",
   "notesHint": "Notes or links",
   "fieldRemind": "Remind",
-  "fieldTimeShort": "Time",
-  "actionCollapse": "Collapse",
   "actionDone": "Done",
   "actionChoose": "Choose",
   "whenNextMonday": "Next Monday",
@@ -489,7 +485,6 @@
       }
     }
   },
-  "remindHow": "How to alert",
   "remindAgainEvery": "If I do not finish, alert again every",
   "remindAgainNo": "No",
   "minutesShort": "{minutes} min",
@@ -1115,6 +1110,14 @@
   "@insightMissedTags": {
     "placeholders": {
       "tags": {
+        "type": "String"
+      }
+    }
+  },
+  "remindSentence": "Reminder: {what}.",
+  "@remindSentence": {
+    "placeholders": {
+      "what": {
         "type": "String"
       }
     }

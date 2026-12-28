@@ -89,7 +89,7 @@ void main() {
     // Marca um lembrete → banner de diagnóstico bloqueante aparece.
     await tester.tap(find.text('Lembrar'));
     await settle(tester);
-    await tester.tap(find.text('Na hora'));
+    await tester.tap(find.text('Notificação'));
     await settle(tester);
 
     final verDiag = find.text('Ver diagnóstico');
@@ -175,7 +175,7 @@ void main() {
       // Dois lembretes, modo Alarme (só alarmes com hora têm Adiar) e
       // insistir a cada 15 min.
       await editTaskField(tester, 'Lembrar', () async {
-        for (final label in ['Na hora', '1 dia antes', 'Alarme', '15 min']) {
+        for (final label in ['Alarme', '1 dia antes', '15 min']) {
           await tester.ensureVisible(find.text(label));
           await tester.tap(find.text(label));
           await settle(tester);

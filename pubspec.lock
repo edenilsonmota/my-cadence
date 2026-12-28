@@ -105,6 +105,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "8.13.1"
+  cadence_alarm:
+    dependency: "direct main"
+    description:
+      path: "packages/cadence_alarm"
+      relative: true
+    source: path
+    version: "1.0.0"
   characters:
     dependency: transitive
     description:

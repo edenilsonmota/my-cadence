@@ -53,6 +53,8 @@ class TaskDraft {
        reminderOffsets =
            reminderOffsets ??
            (reminderMinutesBefore == null ? {} : {reminderMinutesBefore}),
+       _reminderChosen =
+           reminderOffsets != null || reminderMinutesBefore != null,
        tagIds = tagIds ?? {};
 
   /// Preenche o formulário a partir de uma tarefa existente.
@@ -62,6 +64,7 @@ class TaskDraft {
         : RecurrenceRule.parse(task.recurrenceRule!);
     ClockTime? timeOf(DateTime? d) =>
         d == null || !task.hasTime ? null : (hour: d.hour, minute: d.minute);
+    final offsets = effectiveReminderOffsets(task);
     return TaskDraft(
       title: task.title,
       notes: task.notes ?? '',
@@ -81,7 +84,8 @@ class TaskDraft {
       weekdays: {...?rule?.weekdays},
       until: rule?.until,
       skipMissed: task.skipMissed,
-      reminderOffsets: {...effectiveReminderOffsets(task)},
+      // Com hora e sem aviso foi escolha da pessoa; sem hora, ainda não.
+      reminderOffsets: task.hasTime || offsets.isNotEmpty ? {...offsets} : null,
       reminderMode: task.reminderMode,
       nagIntervalMinutes: normalizeNagInterval(task.nagIntervalMinutes),
       estimatedMinutes: task.estimatedMinutes,
@@ -112,9 +116,40 @@ class TaskDraft {
     } else if (!repeats && startTime != null) {
       startDate = dueDate;
     }
+    if (!_reminderChosen) return suggestReminder();
+    final had = reminderOffsets.isNotEmpty;
     final valid = (value ? allDayReminderChoices : timedReminderChoices)
         .toSet();
     reminderOffsets = reminderOffsets.where(valid.contains).toSet();
+    // Quem tinha aviso continua com um.
+    if (had && reminderOffsets.isEmpty) reminderOffsets = {0};
+  }
+
+  /// A pessoa já escolheu os avisos (ou não ter nenhum)?
+  bool _reminderChosen;
+
+  /// Enquanto ninguém escolheu: tarefa com hora avisa na hora; as outras, não.
+  void suggestReminder() {
+    if (_reminderChosen) return;
+    reminderOffsets = day != null && !allDay ? {0} : {};
+  }
+
+  /// Marca ou desmarca uma antecedência.
+  void toggleReminder(int minutes) {
+    _reminderChosen = true;
+    if (!reminderOffsets.remove(minutes)) reminderOffsets.add(minutes);
+  }
+
+  /// Não avisar (`null`), notificação ou alarme. Ligar sem antecedência
+  /// escolhida avisa na hora.
+  void setReminder(ReminderMode? mode) {
+    _reminderChosen = true;
+    if (mode == null) {
+      reminderOffsets = {};
+      return;
+    }
+    reminderMode = mode;
+    if (reminderOffsets.isEmpty) reminderOffsets = {0};
   }
 
   bool get repeats => repeat != Repeat.nenhuma;
@@ -154,6 +189,7 @@ class TaskDraft {
       startDate = dueDate = null;
       startTime = dueTime = null;
       reminderOffsets = {};
+      _reminderChosen = false;
       return;
     }
     var next = startOfDay(value);
