@@ -150,10 +150,8 @@
   "pomodoroCycleProgress": "Progreso del ciclo",
   "agendaGoToday": "Ir a hoy",
   "agendaGoToDate": "Ir a la fecha",
-  "agendaView": "Vista",
   "agendaDay": "Día",
   "agendaWeek": "Semana",
-  "agenda3Days": "3 días",
   "agendaMonth": "Mes",
   "agendaCompletedPomodoros": "Pomodoros realizados",
   "reviewNameLabel": "Nombre",
@@ -206,9 +204,7 @@
   "agendaNextTaskIn": "Próxima tarea en {wait}",
   "agendaSearchTask": "Buscar tarea",
   "agendaNoDatedTasks": "No se encontraron tareas con fecha.",
-  "agendaAllDayShort": "todo\nel día",
-  "agendaExpandAllDay": "Expandir todo el día",
-  "agendaCollapseAllDay": "Contraer todo el día",
+  "agendaAllDayShort": "sin\nhora",
   "agendaRoutineRescheduled": "Rutina reprogramada (todas las ocurrencias).",
   "statsDeletedTask": "Tarea eliminada",
   "statsNoTag": "Sin etiqueta",
@@ -1152,5 +1148,10 @@
   "repeatMonthly": "Mensual",
   "repeatEveryMonths": "{count, plural, =1{1 mes} other{{count} meses}}",
   "googleCalendarName": "Google Calendar",
-  "repeatNever": "Nunca"
+  "repeatNever": "Nunca",
+  "agendaOpenDay": "Abrir el día",
+  "agendaEmptyDay": "Nada en este día.",
+  "agendaUntimed": "Sin hora · {count}",
+  "agendaUntimedCount": "{count, plural, =1{1 elemento sin hora} other{{count} elementos sin hora}}",
+  "agendaDayItems": "{count, plural, =0{nada programado} =1{1 elemento} other{{count} elementos}}"
 }

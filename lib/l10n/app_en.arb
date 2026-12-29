@@ -150,10 +150,8 @@
   "pomodoroCycleProgress": "Cycle progress",
   "agendaGoToday": "Go to today",
   "agendaGoToDate": "Go to date",
-  "agendaView": "View",
   "agendaDay": "Day",
   "agendaWeek": "Week",
-  "agenda3Days": "3 days",
   "agendaMonth": "Month",
   "agendaCompletedPomodoros": "Completed pomodoros",
   "reviewNameLabel": "Name",
@@ -206,9 +204,7 @@
   "agendaNextTaskIn": "Next task in {wait}",
   "agendaSearchTask": "Search task",
   "agendaNoDatedTasks": "No dated tasks found.",
-  "agendaAllDayShort": "all\nday",
-  "agendaExpandAllDay": "Expand all-day",
-  "agendaCollapseAllDay": "Collapse all-day",
+  "agendaAllDayShort": "no\ntime",
   "agendaRoutineRescheduled": "Routine rescheduled (all occurrences).",
   "statsDeletedTask": "Deleted task",
   "statsNoTag": "No tag",
@@ -1152,5 +1148,10 @@
   "repeatMonthly": "Monthly",
   "repeatEveryMonths": "{count, plural, =1{1 month} other{{count} months}}",
   "googleCalendarName": "Google Calendar",
-  "repeatNever": "Never"
+  "repeatNever": "Never",
+  "agendaOpenDay": "Open day",
+  "agendaEmptyDay": "Nothing on this day.",
+  "agendaUntimed": "No time set · {count}",
+  "agendaUntimedCount": "{count, plural, =1{1 item with no time} other{{count} items with no time}}",
+  "agendaDayItems": "{count, plural, =0{nothing scheduled} =1{1 item} other{{count} items}}"
 }

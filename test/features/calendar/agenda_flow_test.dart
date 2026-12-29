@@ -1,18 +1,22 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_cadence/data/db/database.dart';
 import 'package:my_cadence/data/db/enums.dart';
 import 'package:my_cadence/data/repositories/pomodoro_repository.dart';
 import 'package:my_cadence/data/repositories/settings_repository.dart';
 import 'package:my_cadence/data/repositories/tasks_repository.dart';
+import 'package:my_cadence/desktop/desktop_platform.dart';
 import 'package:my_cadence/features/calendar/calendar_providers.dart';
+import 'package:my_cadence/features/calendar/day_list.dart';
+import 'package:my_cadence/features/calendar/timeline_view.dart';
 import 'package:my_cadence/mobile/cadence_navigation_bar.dart';
 
 import '../../helpers/pump_app.dart';
 
-// "Hoje" dos testes: segunda, 23/11/2026, meio-dia. Em 360 dp a semana
-// mostra 3 dias (23 a 25), a 56 dp por hora, rolada para começar às 11h.
+// "Hoje" dos testes: segunda, 23/11/2026, meio-dia. A semana vai de 23 a 29, a
+// 56 dp por hora, rolada para começar às 11h; embaixo, a lista do dia.
 DateTime d(int day, [int h = 0, int m = 0]) => DateTime(2026, 11, day, h, m);
 
 TasksRepository tasksOf(AppDatabase db) =>
@@ -36,10 +40,33 @@ Future<Task> taskNamed(
   () => (db.select(db.tasks)..where((t) => t.title.equals(title))).getSingle(),
 ))!;
 
-/// O bloco (área com os gestos) que contém [title].
+/// O bloco (área com os gestos) que contém [title], na linha do tempo.
 Finder blockOf(String title) => find
-    .ancestor(of: find.text(title), matching: find.byType(GestureDetector))
+    .ancestor(
+      of: find.descendant(
+        of: find.byType(TimelineView),
+        matching: find.text(title),
+      ),
+      matching: find.byType(GestureDetector),
+    )
     .first;
+
+/// Bloco estreito da semana no celular, que mostra só a hora.
+Finder narrowBlockAt(String time) => find.descendant(
+  of: find.byType(TimelineView),
+  matching: find.widgetWithText(NarrowBlockTime, time),
+);
+
+Finder inPane(String text, {bool skipOffstage = true}) => find.descendant(
+  of: find.byType(DayPane),
+  matching: find.text(text, skipOffstage: skipOffstage),
+  skipOffstage: skipOffstage,
+);
+
+Future<void> showMode(WidgetTester tester, String label) async {
+  await tester.tap(find.text(label));
+  await settle(tester);
+}
 
 /// Toque longo em [at], arrasta [by] e solta.
 Future<void> longDrag(WidgetTester tester, Offset at, Offset by) async {
@@ -54,7 +81,7 @@ Future<void> longDrag(WidgetTester tester, Offset at, Offset by) async {
 }
 
 void main() {
-  testWidgets('semana mostra blocos, dia inteiro, rotina e a próxima tarefa', (
+  testWidgets('semana mostra os 7 dias e a lista do dia escolhido', (
     tester,
   ) async {
     await pumpApp(
@@ -81,11 +108,26 @@ void main() {
     await goToAgenda(tester);
 
     expect(find.text('Novembro'), findsOneWidget);
-    expect(find.text('Reunião'), findsOneWidget);
-    expect(find.text('14:00'), findsOneWidget); // só a hora da grade
-    expect(find.text('Aniversário'), findsOneWidget);
-    expect(find.text('Correr'), findsNWidgets(3)); // real + 2 virtuais
-    expect(find.text('Fora'), findsNothing);
+    // Sem lugar para os nomes: cor e hora nos blocos, nomes na lista de hoje.
+    expect(narrowBlockAt('14:00'), findsNWidgets(2)); // Reunião e Fora
+    expect(narrowBlockAt('18:00'), findsNWidgets(7)); // real + 6 virtuais
+    expect(find.bySemanticsLabel('1 item sem horário'), findsOneWidget);
+    expect(inPane('Reunião'), findsOneWidget);
+    expect(inPane('14:00–15:00'), findsOneWidget);
+    expect(inPane('Aniversário'), findsNothing);
+
+    await tester.tap(find.text('24'));
+    await settle(tester);
+    expect(inPane('Aniversário'), findsOneWidget);
+    expect(inPane('Correr'), findsOneWidget);
+    expect(inPane('Reunião'), findsNothing);
+    await tester.tap(find.text('26'));
+    await tester.pump();
+    await tester.tap(find.text('23'));
+    await settle(tester);
+
+    // No Dia, o aviso da próxima tarefa.
+    await showMode(tester, 'Dia');
     expect(
       find.textContaining(
         'Próxima tarefa em 2 h\n14:00 · Reunião',
@@ -94,7 +136,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Reunião'));
+    await tester.tap(blockOf('Reunião'));
     await settle(tester);
     expect(find.byTooltip('Mudar status'), findsOneWidget); // detalhes
   });
@@ -114,16 +156,19 @@ void main() {
     await goToAgenda(tester);
 
     // Uma hora para baixo (56 dp) e um dia para a direita.
-    const dayWidth = (360 - 48) / 3;
+    const dayWidth = (360 - 48) / 7;
     await longDrag(
       tester,
-      tester.getCenter(blockOf('Estudo')),
+      tester.getCenter(narrowBlockAt('14:00')),
       const Offset(dayWidth, 56),
     );
     var task = await taskNamed(tester, db, 'Estudo');
     expect((task.startAt, task.dueAt), (d(24, 15), d(24, 16)));
 
     // Borda de baixo: +30 min.
+    await tester.tap(find.text('24'));
+    await settle(tester);
+    await showMode(tester, 'Dia');
     final block = tester.getRect(blockOf('Estudo'));
     await longDrag(
       tester,
@@ -149,14 +194,9 @@ void main() {
     );
     await goToAgenda(tester);
 
-    final virtual = find.text('Ler').at(1); // dia 24
     await longDrag(
       tester,
-      tester.getCenter(
-        find
-            .ancestor(of: virtual, matching: find.byType(GestureDetector))
-            .first,
-      ),
+      tester.getCenter(narrowBlockAt('14:00').at(1)), // dia 24
       const Offset(0, -56),
     );
     final task = await taskNamed(tester, db, 'Ler');
@@ -173,14 +213,19 @@ void main() {
     final db = await pumpApp(tester);
     await goToAgenda(tester);
 
-    // 15:20 no primeiro dia: o topo da grade está em 11h.
-    final grid = tester.getTopLeft(find.byType(SingleChildScrollView).last);
-    final y = grid.dy + (15 - 11) * 56 + 20 * 56 / 60;
+    // 12:20 no primeiro dia: o topo da grade está em 11h.
+    final grid = tester.getTopLeft(
+      find.descendant(
+        of: find.byType(TimelineView),
+        matching: find.byType(SingleChildScrollView),
+      ),
+    );
+    final y = grid.dy + (12 - 11) * 56 + 20 * 56 / 60;
     await tester.longPressAt(Offset(grid.dx + 48 + 20, y));
     await settle(tester);
 
     expect(
-      find.text('Hoje, das 15:15 às 16:15. Lembrete: na hora.'),
+      find.text('Hoje, das 12:15 às 13:15. Lembrete: na hora.'),
       findsOneWidget,
     );
     await tester.enterText(find.byType(TextField).first, 'Ligar');
@@ -191,12 +236,12 @@ void main() {
     final task = await taskNamed(tester, db, 'Ligar');
     expect(
       (task.startAt, task.dueAt, task.hasTime),
-      (d(23, 15, 15), d(23, 16, 15), true),
+      (d(23, 12, 15), d(23, 13, 15), true),
     );
     expect(find.text('Ligar'), findsOneWidget); // de volta à agenda
   });
 
-  testWidgets('mês: chips, +N, lembra o modo e tocar abre o dia', (
+  testWidgets('mês: bolinhas, lembra o modo e a lista mostra tudo', (
     tester,
   ) async {
     final db = await pumpApp(
@@ -213,15 +258,10 @@ void main() {
       },
     );
     await goToAgenda(tester);
-    await tester.tap(find.byTooltip('Visualização'));
-    await settle(tester);
-    await tester.tap(find.text('Mês'));
-    await settle(tester);
+    await showMode(tester, 'Mês');
 
-    expect(find.text('T1'), findsOneWidget);
-    expect(find.text('T3'), findsOneWidget);
-    expect(find.text('T4'), findsNothing);
-    expect(find.text('+2'), findsOneWidget);
+    expect(find.bySemanticsLabel('25, 5 itens'), findsOneWidget);
+    expect(find.text('Nada neste dia.'), findsOneWidget); // hoje, dia 23
     final saved = await tester.runAsync(
       () =>
           SettingsRepository(db.settingsDao)
@@ -231,8 +271,13 @@ void main() {
 
     await tester.tap(find.text('25'));
     await settle(tester);
-    expect(find.text('T5'), findsOneWidget); // visão Dia do dia 25
-    expect(find.text('+2'), findsNothing);
+    for (var i = 1; i <= 5; i++) {
+      expect(inPane('T$i', skipOffstage: false), findsOneWidget);
+    }
+    await tester.tap(find.text('Abrir o dia'));
+    await settle(tester);
+    expect(find.byType(DayPane), findsNothing);
+    expect(blockOf('T5'), findsOneWidget);
   });
 
   testWidgets('busca leva ao dia da tarefa', (tester) async {
@@ -283,9 +328,7 @@ void main() {
     await goToAgenda(tester);
     expect(find.byTooltip('Foco 11:10–11:35'), findsNothing);
 
-    await tester.tap(find.byTooltip('Visualização'));
-    await settle(tester);
-    await tester.tap(find.text('Pomodoros realizados'));
+    await tester.tap(find.byTooltip('Pomodoros realizados'));
     await settle(tester);
     expect(find.byTooltip('Foco 11:10–11:35'), findsOneWidget);
     expect(find.byType(Tooltip), findsWidgets);
@@ -297,14 +340,15 @@ void main() {
     await pumpApp(
       tester,
       seed: (db) async {
-        for (var day = 23; day < 30; day++) {
+        for (var day = 23; day < 45; day++) {
           await tasksOf(db)
               .createTask(title: 'T$day', dueAt: d(day, 14), hasTime: true);
         }
       },
     );
     await goToAgenda(tester);
-    for (final expected in ['T26', 'T29']) {
+    await showMode(tester, 'Dia');
+    for (final expected in ['T24', 'T25']) {
       await tester.flingFrom(
         const Offset(300, 400),
         const Offset(-250, 0),
@@ -317,7 +361,12 @@ void main() {
     }
     await tester.flingFrom(const Offset(100, 400), const Offset(250, 0), 1500);
     await settle(tester);
-    expect(find.text('T26').hitTestable(), findsOneWidget);
+    expect(find.text('T24').hitTestable(), findsOneWidget);
+    // Na semana, uma semana de cada vez.
+    await showMode(tester, 'Semana');
+    await tester.flingFrom(const Offset(300, 400), const Offset(-250, 0), 1500);
+    await settle(tester);
+    expect(inPane('T31'), findsOneWidget); // terça, 1º de dezembro
   });
 
   testWidgets('bloco curto (15 min) não estoura a altura', (tester) async {
@@ -333,5 +382,115 @@ void main() {
     await goToAgenda(tester);
     expect(find.text('Rápida com título comprido'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dia mostra todos os itens sem horário e conclui ali', (
+    tester,
+  ) async {
+    const names = ['Água', 'Ler', 'Remédio', 'Alongar', 'Diário'];
+    final db = await pumpApp(
+      tester,
+      seed: (db) async {
+        await SettingsRepository(db.settingsDao)
+            .setString(CalendarSettings.modeKey, 'dia');
+        for (final n in names) {
+          await tasksOf(db)
+              .createTask(title: n, dueAt: d(23), recurrenceRule: 'FREQ=DAILY');
+        }
+      },
+    );
+    await goToAgenda(tester);
+    expect(find.text('Sem horário · 5'), findsOneWidget);
+    for (final n in names) {
+      expect(find.text(n), findsOneWidget);
+    }
+
+    await tester.tap(find.bySemanticsLabel('Concluir').first);
+    await settle(tester);
+    final tasks = await tester.runAsync(() => db.select(db.tasks).get());
+    expect(tasks!.where((t) => t.dueAt != d(23)), hasLength(1));
+    // Continua na lista, feita.
+    expect(find.text('Sem horário · 5'), findsOneWidget);
+    expect(find.bySemanticsLabel('Concluir'), findsNWidgets(4));
+
+    // Amanhã ainda é previsão: aparece, mas não há o que concluir. (A que foi
+    // feita avançou pelo relógio de verdade, para depois.)
+    await tester.tap(find.text('24'));
+    await settle(tester);
+    expect(find.text('Sem horário · 4'), findsOneWidget);
+    expect(find.bySemanticsLabel('Concluir'), findsNothing);
+  });
+
+  testWidgets('muitos itens sem horário deixam lugar para as horas', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      seed: (db) async {
+        await SettingsRepository(db.settingsDao)
+            .setString(CalendarSettings.modeKey, 'dia');
+        for (var i = 0; i < 20; i++) {
+          await tasksOf(db).createTask(title: 'Item $i', dueAt: d(23));
+        }
+      },
+    );
+    await goToAgenda(tester);
+    expect(find.text('Sem horário · 20'), findsOneWidget);
+    expect(tester.getSize(find.byType(TimelineView)).height, greaterThan(150));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('no computador, nomes nos blocos e a lista ao lado', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      platform: const DesktopPlatform(),
+      size: const Size(1180, 780),
+      seed: (db) async {
+        await tasksOf(db)
+            .createTask(title: 'Reunião', dueAt: d(25, 14), hasTime: true);
+        for (var i = 1; i <= 5; i++) {
+          await tasksOf(db).createTask(title: 'S$i', dueAt: d(25));
+        }
+      },
+    );
+    await tester.tap(find.text('Agenda'));
+    await settle(tester);
+    expect(blockOf('Reunião'), findsOneWidget);
+    await tester.tap(find.text('+2')); // o resto está na lista do dia
+    await settle(tester);
+    for (var i = 1; i <= 5; i++) {
+      expect(inPane('S$i'), findsOneWidget);
+    }
+    expect(
+      tester.getTopLeft(find.byType(DayPane)).dx,
+      greaterThan(tester.getCenter(blockOf('Reunião')).dx),
+    );
+  });
+
+  testWidgets('rotina feita continua no dia em que foi feita', (tester) async {
+    final db = await pumpApp(
+      tester,
+      seed: (db) async {
+        await SettingsRepository(db.settingsDao)
+            .setString(CalendarSettings.modeKey, 'dia');
+        final id = await tasksOf(
+          db,
+        ).createTask(title: 'Ler', dueAt: d(20), recurrenceRule: 'FREQ=DAILY');
+        await tasksOf(db).completeTask(id, now: d(20, 10));
+        await tasksOf(db).createTask(title: 'Evento', dueAt: d(20));
+      },
+    );
+    await goToAgenda(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TimelineView)),
+    );
+    container.read(calendarDayProvider.notifier).show(d(20));
+    await settle(tester);
+    expect((await taskNamed(tester, db, 'Ler')).dueAt, isNot(d(20)));
+    expect(find.text('Ler'), findsOneWidget);
+    // O que é só daquele dia continua com o seu lugar.
+    expect(find.text('Evento'), findsOneWidget);
   });
 }

@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/l10n/l10n.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/dates.dart';
-import '../../calendar/timeline_view.dart' show EntryChip;
+import '../../calendar/timeline_view.dart'
+    show EntryChip, NarrowBlockTime, narrowBlock;
 import '../domain/google_event.dart';
 import '../google_calendar_providers.dart';
 import 'google_event_sheet.dart';
@@ -48,6 +49,19 @@ class GoogleEventBlock extends ConsumerWidget {
           child: LayoutBuilder(
             builder: (context, box) {
               final roomy = box.maxHeight >= 34;
+              if (box.maxWidth < narrowBlock) {
+                return DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      left: BorderSide(color: tones.strong, width: 2),
+                    ),
+                  ),
+                  child: NarrowBlockTime(
+                    time: event.start,
+                    color: tones.onTint,
+                  ),
+                );
+              }
               return Container(
                 decoration: BoxDecoration(
                   border: Border(

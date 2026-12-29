@@ -494,16 +494,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agendaGoToDate => 'Go to date';
 
   @override
-  String get agendaView => 'View';
-
-  @override
   String get agendaDay => 'Day';
 
   @override
   String get agendaWeek => 'Week';
-
-  @override
-  String get agenda3Days => '3 days';
 
   @override
   String get agendaMonth => 'Month';
@@ -678,13 +672,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agendaNoDatedTasks => 'No dated tasks found.';
 
   @override
-  String get agendaAllDayShort => 'all\nday';
-
-  @override
-  String get agendaExpandAllDay => 'Expand all-day';
-
-  @override
-  String get agendaCollapseAllDay => 'Collapse all-day';
+  String get agendaAllDayShort => 'no\ntime';
 
   @override
   String get agendaRoutineRescheduled =>
@@ -2222,4 +2210,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repeatNever => 'Never';
+
+  @override
+  String get agendaOpenDay => 'Open day';
+
+  @override
+  String get agendaEmptyDay => 'Nothing on this day.';
+
+  @override
+  String agendaUntimed(int count) {
+    return 'No time set · $count';
+  }
+
+  @override
+  String agendaUntimedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items with no time',
+      one: '1 item with no time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String agendaDayItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+      zero: 'nothing scheduled',
+    );
+    return '$_temp0';
+  }
 }

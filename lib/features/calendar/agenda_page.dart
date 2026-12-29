@@ -11,15 +11,18 @@ import '../../core/calendar_layout.dart';
 import '../../core/dates.dart';
 import '../../data/db/database.dart';
 import '../../data/providers.dart';
+import '../../shared/widgets/form_controls.dart';
 import '../../shared/widgets/tab_scaffold.dart';
 import '../tasks/task_providers.dart';
 import 'calendar_entries.dart';
 import 'calendar_providers.dart';
+import 'day_list.dart';
 import 'month_view.dart';
 import 'timeline_view.dart';
 
-/// Largura a partir da qual a semana mostra 7 dias (abaixo, 3).
-const _wideWeek = 600.0;
+/// Largura a partir da qual a lista do dia fica ao lado (abaixo, embaixo).
+const _sideBySide = 700.0;
+const _paneWidth = 300.0;
 
 /// Aba Agenda: visões Dia, Semana e Mês.
 class AgendaPage extends ConsumerWidget {
@@ -31,15 +34,16 @@ class AgendaPage extends ConsumerWidget {
         ref.watch(calendarSettingsProvider).value ?? const CalendarSettings();
     final day = ref.watch(calendarDayProvider);
     final mode = settings.mode;
-    final wide = MediaQuery.sizeOf(context).width >= _wideWeek;
 
     final days = switch (mode) {
       CalendarMode.dia => [day],
-      CalendarMode.semana when wide => [
+      CalendarMode.semana => [
         for (var i = 0; i < 7; i++) addDays(weekStart(day), i),
       ],
-      _ => [for (var i = 0; i < 3; i++) addDays(day, i)],
+      CalendarMode.mes => monthGridDays(day),
     };
+    final range = (from: days.first, to: addDays(days.last, 1));
+    final select = ref.read(calendarDayProvider.notifier).show;
 
     void setMode(CalendarMode m) => ref
         .read(settingsRepositoryProvider)
@@ -53,7 +57,14 @@ class AgendaPage extends ConsumerWidget {
     void step(int direction) {
       final notifier = ref.read(calendarDayProvider.notifier);
       if (mode == CalendarMode.mes) {
-        notifier.show(DateTime(day.year, day.month + direction));
+        // No mês de hoje, já escolhe hoje; nos outros, o dia 1.
+        final month = DateTime(day.year, day.month + direction);
+        final today = ref.read(todayProvider);
+        notifier.show(
+          today.year == month.year && today.month == month.month
+              ? today
+              : month,
+        );
       } else {
         notifier.show(addDays(day, direction * days.length));
       }
@@ -113,47 +124,22 @@ class AgendaPage extends ConsumerWidget {
                     .read(calendarDayProvider.notifier)
                     .show(ref.read(todayProvider)),
               ),
-            PopupMenuButton<String>(
-              tooltip: l10n.agendaView,
-              icon: Icon(switch (mode) {
-                CalendarMode.dia => AppIcons.viewDay,
-                CalendarMode.semana => AppIcons.viewWeek,
-                CalendarMode.mes => AppIcons.viewMonth,
-              }),
-              onSelected: (v) {
-                if (v == 'pomodoros') {
-                  ref
-                      .read(settingsRepositoryProvider)
-                      .setString(
-                        CalendarSettings.pomodorosKey,
-                        '${!settings.showPomodoros}',
-                      );
-                } else {
-                  setMode(CalendarMode.values.byName(v));
-                }
-              },
-              itemBuilder: (_) => [
-                for (final (m, label) in [
-                  (CalendarMode.dia, l10n.agendaDay),
-                  (
-                    CalendarMode.semana,
-                    wide ? l10n.agendaWeek : l10n.agenda3Days,
-                  ),
-                  (CalendarMode.mes, l10n.agendaMonth),
-                ])
-                  CheckedPopupMenuItem(
-                    value: m.name,
-                    checked: mode == m,
-                    child: Text(label),
-                  ),
-                const PopupMenuDivider(),
-                CheckedPopupMenuItem(
-                  value: 'pomodoros',
-                  checked: settings.showPomodoros,
-                  child: Text(l10n.agendaCompletedPomodoros),
+            if (mode != CalendarMode.mes)
+              IconButton(
+                tooltip: l10n.agendaCompletedPomodoros,
+                isSelected: settings.showPomodoros,
+                icon: const Icon(AppIcons.pomodoro),
+                selectedIcon: Icon(
+                  AppIcons.pomodoroActive,
+                  color: theme.colorScheme.primary,
                 ),
-              ],
-            ),
+                onPressed: () => ref
+                    .read(settingsRepositoryProvider)
+                    .setString(
+                      CalendarSettings.pomodorosKey,
+                      '${!settings.showPomodoros}',
+                    ),
+              ),
           ],
         ),
         // Na aba, criar fica no meio da barra.
@@ -165,36 +151,129 @@ class AgendaPage extends ConsumerWidget {
                 onPressed: () => context.push(Routes.newTask(date: day)),
                 child: const Icon(AppIcons.add),
               ),
-        bottomSheet: mode == CalendarMode.mes ? null : const _NextTaskSheet(),
+        bottomSheet: mode == CalendarMode.dia ? const _NextTaskSheet() : null,
         body: GestureDetector(
           // Deslizar para os lados troca de período.
           onHorizontalDragEnd: (d) {
             final v = d.primaryVelocity ?? 0;
             if (v.abs() > 300) step(v < 0 ? 1 : -1);
           },
-          child: mode == CalendarMode.mes
-              ? Padding(
-                  // A grade do mês não rola: fica acima da área do sistema.
-                  padding: EdgeInsets.only(
-                    bottom: MediaQuery.paddingOf(context).bottom,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  padding: EdgeInsets.fromLTRB(
+                    context.space.xl,
+                    0,
+                    context.space.xl,
+                    context.space.sm,
                   ),
-                  child: MonthView(month: day, onOpenDay: openDay),
-                )
-              : Column(
-                  children: [
-                    if (mode == CalendarMode.dia)
-                      _WeekStrip(
-                        selected: day,
-                        today: ref.watch(todayProvider),
-                        onSelect: ref.read(calendarDayProvider.notifier).show,
-                      ),
-                    Expanded(
-                      child: TimelineView(days: days, onOpenDay: openDay),
-                    ),
-                  ],
+                  child: SegmentRow<CalendarMode>(
+                    options: [
+                      (CalendarMode.dia, l10n.agendaDay),
+                      (CalendarMode.semana, l10n.agendaWeek),
+                      (CalendarMode.mes, l10n.agendaMonth),
+                    ],
+                    selected: mode,
+                    onSelected: setMode,
+                  ),
                 ),
+              ),
+              if (mode == CalendarMode.dia)
+                _WeekStrip(
+                  selected: day,
+                  today: ref.watch(todayProvider),
+                  onSelect: select,
+                ),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, box) => _content(
+                    context,
+                    box,
+                    mode: mode,
+                    day: day,
+                    days: days,
+                    range: range,
+                    onSelect: select,
+                    onOpenDay: openDay,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  /// A visão e a lista do dia: lado a lado com espaço, senão uma sob a outra.
+  Widget _content(
+    BuildContext context,
+    BoxConstraints box, {
+    required CalendarMode mode,
+    required DateTime day,
+    required List<DateTime> days,
+    required DateRange range,
+    required ValueChanged<DateTime> onSelect,
+    required ValueChanged<DateTime> onOpenDay,
+  }) {
+    final side = box.maxWidth >= _sideBySide;
+    final pane = DayPane(
+      day: day,
+      range: range,
+      onOpenDay: mode == CalendarMode.dia ? null : onOpenDay,
+    );
+    final timeline = TimelineView(
+      days: days,
+      selected: day,
+      onSelectDay: onSelect,
+    );
+
+    if (side) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: mode == CalendarMode.mes
+                ? MonthView(month: day, onSelectDay: onSelect)
+                : timeline,
+          ),
+          const VerticalDivider(width: 1),
+          SizedBox(width: _paneWidth, child: pane),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: switch (mode) {
+        CalendarMode.dia => [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: box.maxHeight * 0.45),
+            child: UntimedList(day: day, range: range),
+          ),
+          Expanded(child: timeline),
+        ],
+        CalendarMode.semana => [
+          Expanded(flex: 5, child: timeline),
+          const Divider(height: 1),
+          Expanded(flex: 4, child: pane),
+        ],
+        CalendarMode.mes => [
+          SizedBox(
+            // Nomes dos dias e uma linha por semana.
+            height: (28 + days.length / 7 * 46).clamp(0, box.maxHeight * 0.65),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: context.space.md),
+              child: MonthView(month: day, onSelectDay: onSelect, dots: true),
+            ),
+          ),
+          const Divider(height: 1),
+          Expanded(child: pane),
+        ],
+      },
     );
   }
 }

@@ -1000,12 +1000,6 @@ abstract class AppLocalizations {
   /// **'Ir para a data'**
   String get agendaGoToDate;
 
-  /// No description provided for @agendaView.
-  ///
-  /// In pt, this message translates to:
-  /// **'Visualização'**
-  String get agendaView;
-
   /// No description provided for @agendaDay.
   ///
   /// In pt, this message translates to:
@@ -1017,12 +1011,6 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Semana'**
   String get agendaWeek;
-
-  /// No description provided for @agenda3Days.
-  ///
-  /// In pt, this message translates to:
-  /// **'3 dias'**
-  String get agenda3Days;
 
   /// No description provided for @agendaMonth.
   ///
@@ -1339,20 +1327,8 @@ abstract class AppLocalizations {
   /// No description provided for @agendaAllDayShort.
   ///
   /// In pt, this message translates to:
-  /// **'dia\ninteiro'**
+  /// **'sem\nhora'**
   String get agendaAllDayShort;
-
-  /// No description provided for @agendaExpandAllDay.
-  ///
-  /// In pt, this message translates to:
-  /// **'Expandir dia inteiro'**
-  String get agendaExpandAllDay;
-
-  /// No description provided for @agendaCollapseAllDay.
-  ///
-  /// In pt, this message translates to:
-  /// **'Recolher dia inteiro'**
-  String get agendaCollapseAllDay;
 
   /// No description provided for @agendaRoutineRescheduled.
   ///
@@ -3620,6 +3596,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Nunca'**
   String get repeatNever;
+
+  /// No description provided for @agendaOpenDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir o dia'**
+  String get agendaOpenDay;
+
+  /// No description provided for @agendaEmptyDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada neste dia.'**
+  String get agendaEmptyDay;
+
+  /// No description provided for @agendaUntimed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem horário · {count}'**
+  String agendaUntimed(int count);
+
+  /// No description provided for @agendaUntimedCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 item sem horário} other{{count} itens sem horário}}'**
+  String agendaUntimedCount(int count);
+
+  /// No description provided for @agendaDayItems.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =0{nada marcado} =1{1 item} other{{count} itens}}'**
+  String agendaDayItems(int count);
 }
 
 class _AppLocalizationsDelegate

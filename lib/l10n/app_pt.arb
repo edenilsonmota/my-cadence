@@ -244,10 +244,8 @@
   "pomodoroCycleProgress": "Progresso do ciclo",
   "agendaGoToday": "Ir para hoje",
   "agendaGoToDate": "Ir para a data",
-  "agendaView": "Visualização",
   "agendaDay": "Dia",
   "agendaWeek": "Semana",
-  "agenda3Days": "3 dias",
   "agendaMonth": "Mês",
   "agendaCompletedPomodoros": "Pomodoros realizados",
   "reviewNameLabel": "Nome",
@@ -365,9 +363,7 @@
   },
   "agendaSearchTask": "Buscar tarefa",
   "agendaNoDatedTasks": "Nenhuma tarefa com data encontrada.",
-  "agendaAllDayShort": "dia\ninteiro",
-  "agendaExpandAllDay": "Expandir dia inteiro",
-  "agendaCollapseAllDay": "Recolher dia inteiro",
+  "agendaAllDayShort": "sem\nhora",
   "agendaRoutineRescheduled": "Rotina reagendada (todas as ocorrências).",
   "statsDeletedTask": "Tarefa excluída",
   "statsNoTag": "Sem tag",
@@ -1656,5 +1652,31 @@
     }
   },
   "googleCalendarName": "Google Agenda",
-  "repeatNever": "Nunca"
+  "repeatNever": "Nunca",
+  "agendaOpenDay": "Abrir o dia",
+  "agendaEmptyDay": "Nada neste dia.",
+  "agendaUntimed": "Sem horário · {count}",
+  "@agendaUntimed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agendaUntimedCount": "{count, plural, =1{1 item sem horário} other{{count} itens sem horário}}",
+  "@agendaUntimedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agendaDayItems": "{count, plural, =0{nada marcado} =1{1 item} other{{count} itens}}",
+  "@agendaDayItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

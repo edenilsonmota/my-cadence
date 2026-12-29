@@ -233,7 +233,7 @@ void main() {
     go(tester, Routes.agenda);
     await settle(tester);
     expect(find.widgetWithText(GoogleEventChip, 'Dentista'), findsOneWidget);
-    await tester.tap(find.text('23'));
+    await tester.tap(find.text('Semana').last);
     await settle(tester);
     await tester.tap(find.widgetWithText(GoogleEventBlock, 'Dentista'));
     await settle(tester);

@@ -296,6 +296,8 @@ void main() {
           'só início',
           'vários dias',
           'rotina antiga',
+          // Pode ter sido feita no intervalo e já estar adiantada.
+          'rotina futura',
         });
       },
     );

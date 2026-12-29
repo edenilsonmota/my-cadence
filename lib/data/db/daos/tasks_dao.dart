@@ -98,7 +98,7 @@ class TasksDao extends DatabaseAccessor<AppDatabase> with _$TasksDaoMixin {
           .watch();
 
   /// Tarefas do calendário em `[from, to)`: as que têm início ou prazo
-  /// tocando o intervalo, mais todas as rotinas com prazo antes de [to] (as
+  /// tocando o intervalo, mais todas as rotinas com prazo (as
   /// ocorrências delas são calculadas depois).
   Stream<List<Task>> watchTasksInRange(DateTime from, DateTime to) =>
       (_alive()..where((t) {
@@ -106,7 +106,9 @@ class TasksDao extends DatabaseAccessor<AppDatabase> with _$TasksDaoMixin {
             final last = coalesce([t.dueAt, t.startAt]);
             return (first.isSmallerThanValue(to) &
                     last.isBiggerOrEqualValue(from)) |
-                (t.recurrenceRule.isNotNull() & t.dueAt.isSmallerThanValue(to));
+                // Rotina sempre, mesmo já adiantada para depois de [to]: o que
+                // foi feito no intervalo está no histórico e precisa dela.
+                (t.recurrenceRule.isNotNull() & t.dueAt.isNotNull());
           }))
           .watch();
 

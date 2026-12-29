@@ -209,18 +209,22 @@ A especificação completa e as etapas estão em [docs/PLANO.md](docs/PLANO.md).
 
 ## Agenda (calendário)
 
+- **Dia | Semana | Mês** num `SegmentRow` no topo (2.6.0). Semana é sempre de 7 dias, de segunda a domingo. **Nada fica escondido**:
+  o Dia lista tudo o que não tem horário (`UntimedList`) acima das horas; Semana e Mês trazem a lista completa do dia escolhido
+  (`DayPane`, em `day_list.dart`), embaixo ou, a partir de 700 dp, ao lado. Todo "+N" precisa dessa lista por perto.
+- Bloco com menos de `narrowBlock` (56 dp, a semana no celular) mostra só cor e hora. No mês do celular, bolinhas. Nos lugares
+  contados, o que é só daquele dia vem antes das rotinas. Só a ocorrência atual da rotina tem o botão de concluir.
 - Linha do tempo própria (`Stack` + `Positioned`), sem pacote de calendário: `calendar_view` não arrasta
   blocos e `kalender` (0.x) traz controlador e layout próprios.
-- Dados: `watchTasksInRange(from, to)` (o que toca o intervalo + todas as rotinas com prazo antes de `to`)
+- Dados: `watchTasksInRange(from, to)` (o que toca o intervalo + **todas** as rotinas, senão a feita hoje some do dia)
   e `expandOccurrences` (`features/calendar/calendar_entries.dart`, puro): o prazo atual da rotina é a
   ocorrência real, as seguintes são virtuais e o histórico (`TaskCompletions`) vira ocorrências feitas.
-- Bloco de tarefa com hora: `startAt..dueAt`; só um dos dois (ou iguais) = 30 min. Dia inteiro vai na faixa
-  de cima. Sobreposição em colunas por `layoutOverlaps` (`core/calendar_layout.dart`).
+- Bloco de tarefa com hora: `startAt..dueAt`; só um dos dois (ou iguais) = 30 min. Sobreposição em colunas por `layoutOverlaps` (`core/calendar_layout.dart`).
 - Arrastar (toque longo) chama `moveEntry`/`resizeEntry` e grava por `TasksRepository.rescheduleTask`
   (só início, prazo e `hasTime`). Rotina: mover qualquer ocorrência move a série. Os 16 dp de baixo do
   bloco redimensionam. Toque longo no vazio abre `Routes.newTask(at:)` arredondado em 15 min.
 - Ajustes com prefixo `calendar.` (`CalendarSettings`: modo e camada de pomodoros). Zoom (pinça) fica só
-  em memória (`hourHeightProvider`). Semana mostra 3 dias abaixo de 600 dp.
+  em memória (`hourHeightProvider`).
 
 ## Google Agenda (`features/google_calendar/`)
 

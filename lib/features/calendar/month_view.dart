@@ -14,12 +14,20 @@ import 'calendar_entries.dart';
 import 'calendar_providers.dart';
 import 'timeline_view.dart';
 
-/// Grade 7×N do mês de [month], com até 3 itens por dia e "+N".
+/// Grade 7×N do mês de [month]. Com espaço ([dots] falso), os nomes de até 3
+/// itens por dia e "+N"; no celular, uma bolinha por item. Tocar escolhe o dia.
 class MonthView extends ConsumerWidget {
-  const MonthView({required this.month, required this.onOpenDay, super.key});
+  const MonthView({
+    required this.month,
+    required this.onSelectDay,
+    this.dots = false,
+    super.key,
+  });
 
+  /// O dia escolhido; a grade é a do mês dele.
   final DateTime month;
-  final ValueChanged<DateTime> onOpenDay;
+  final ValueChanged<DateTime> onSelectDay;
+  final bool dots;
 
   static const maxChips = 3;
 
@@ -68,6 +76,8 @@ class MonthView extends ConsumerWidget {
                       day: day,
                       inMonth: day.month == month.month,
                       isToday: isSameDay(day, today),
+                      selected: isSameDay(day, month),
+                      dots: dots,
                       entries: [
                         for (final e in entries)
                           if (e.occursOn(day)) e,
@@ -77,7 +87,7 @@ class MonthView extends ConsumerWidget {
                           if (e.occursOn(day)) e,
                       ],
                       resolver: resolver,
-                      onTap: () => onOpenDay(day),
+                      onTap: () => onSelectDay(day),
                     ),
                   ),
               ],
@@ -88,11 +98,13 @@ class MonthView extends ConsumerWidget {
   }
 }
 
-class _DayCell extends StatelessWidget {
+class _DayCell extends ConsumerWidget {
   const _DayCell({
     required this.day,
     required this.inMonth,
     required this.isToday,
+    required this.selected,
+    required this.dots,
     required this.entries,
     required this.events,
     required this.resolver,
@@ -102,29 +114,114 @@ class _DayCell extends StatelessWidget {
   final DateTime day;
   final bool inMonth;
   final bool isToday;
+  final bool selected;
+  final bool dots;
   final List<CalendarEntry> entries;
   final List<GoogleEvent> events;
   final AppearanceResolver resolver;
   final VoidCallback onTap;
 
+  /// O número do dia: o escolhido cheio, hoje na cor de destaque.
+  Widget _number(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      width: dots ? 28 : 21,
+      height: dots ? 28 : 21,
+      alignment: Alignment.center,
+      decoration: selected
+          ? BoxDecoration(color: colors.primary, shape: BoxShape.circle)
+          : null,
+      child: Text(
+        '${day.day}',
+        style: (dots ? context.text.titleSmall! : context.text.labelMedium!)
+            .copyWith(
+              color: selected
+                  ? colors.onPrimary
+                  : isToday
+                  ? colors.primary
+                  : colors.onSurface,
+            ),
+      ),
+    );
+  }
+
+  /// Uma bolinha por item, até [MonthView.maxChips]; com mais, um "+".
+  Widget _dotCell(BuildContext context, WidgetRef ref) {
+    Color dot(CalendarEntry e) => e.done
+        ? context.colors.outlineVariant
+        : e.missed
+        ? context.palette.danger.strong
+        : entryTones(context, e.task, resolver).strong;
+    final items = [
+      for (final e in entries)
+        if (!e.isRoutine) dot(e),
+      for (final e in events) googleTones(context, ref, e.calendarId).strong,
+      for (final e in entries)
+        if (e.isRoutine) dot(e),
+    ];
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${day.day}, ${context.l10n.agendaDayItems(items.length)}',
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: context.radius.mdAll,
+        onTap: onTap,
+        child: Opacity(
+          opacity: inMonth ? 1 : 0.45,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _number(context),
+              SizedBox(
+                height: 12,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (final color in items.take(MonthView.maxChips))
+                      Container(
+                        width: 5,
+                        height: 5,
+                        margin: const EdgeInsets.symmetric(horizontal: 1),
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    if (items.length > MonthView.maxChips)
+                      Text('+', style: context.type.micro),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    // As tarefas antes dos eventos do Google; em cada grupo, dia inteiro
-    // primeiro e depois por horário.
-    final sorted = <Widget>[
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (dots) return _dotCell(context, ref);
+    final scheme = Theme.of(context).colorScheme;
+    // O que é só daquele dia antes das rotinas, que se repetem e tomariam os
+    // lugares; em cada grupo, dia inteiro primeiro e depois por horário.
+    List<Widget> chips({required bool routines}) => [
       for (final allDay in [true, false])
         for (final e in entries)
-          if (e.allDay == allDay)
+          if (e.allDay == allDay && e.isRoutine == routines)
             EntryChip(
               entry: e,
               tones: entryTones(context, e.task, resolver),
               dense: true,
             ),
+    ];
+    final sorted = <Widget>[
+      ...chips(routines: false),
       for (final allDay in [true, false])
         for (final e in events)
           if (e.allDay == allDay) GoogleEventChip(event: e, dense: true),
+      ...chips(routines: true),
     ];
 
     return InkWell(
@@ -156,27 +253,7 @@ class _DayCell extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(
-                      child: Container(
-                        width: 21,
-                        height: 21,
-                        alignment: Alignment.center,
-                        decoration: isToday
-                            ? BoxDecoration(
-                                color: scheme.primary,
-                                shape: BoxShape.circle,
-                              )
-                            : null,
-                        child: Text(
-                          '${day.day}',
-                          style: theme.textTheme.labelMedium!.copyWith(
-                            color: isToday
-                                ? scheme.onPrimary
-                                : scheme.onSurface,
-                          ),
-                        ),
-                      ),
-                    ),
+                    Center(child: _number(context)),
                     const SizedBox(height: 2),
                     ...sorted.take(shown),
                     if (extra > 0)

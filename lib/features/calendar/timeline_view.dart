@@ -41,16 +41,22 @@ class HourHeightNotifier extends Notifier<double> {
   void set(double v) => state = v.clamp(_minHourHeight, _maxHourHeight);
 }
 
-/// Visões Dia e Semana: cabeçalho dos dias, faixa de dia inteiro e a linha
-/// do tempo com os blocos.
+/// Visões Dia e Semana: cabeçalho dos dias, o que não tem horário (só na
+/// Semana; no Dia é a lista acima) e a linha do tempo com os blocos.
 class TimelineView extends ConsumerStatefulWidget {
-  const TimelineView({required this.days, this.onOpenDay, super.key});
+  const TimelineView({
+    required this.days,
+    this.selected,
+    this.onSelectDay,
+    super.key,
+  });
 
-  /// Dias consecutivos mostrados (1, 3 ou 7).
+  /// Dias consecutivos mostrados (1 ou 7).
   final List<DateTime> days;
 
-  /// Toque no cabeçalho de um dia (abre a visão Dia).
-  final ValueChanged<DateTime>? onOpenDay;
+  /// Na Semana, o dia cuja lista aparece ao lado ou embaixo.
+  final DateTime? selected;
+  final ValueChanged<DateTime>? onSelectDay;
 
   @override
   ConsumerState<TimelineView> createState() => _TimelineViewState();
@@ -68,7 +74,6 @@ class _Drag {
 
 class _TimelineViewState extends ConsumerState<TimelineView> {
   late final ScrollController _scroll;
-  bool _allDayExpanded = false;
   _Drag? _drag;
 
   // Pinça: ponteiros na tela e o estado no início do gesto.
@@ -215,20 +220,21 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
     return Column(
       children: [
         // Um dia só: a faixa da semana, acima, já mostra qual é.
-        if (widget.days.length > 1)
+        if (widget.days.length > 1) ...[
           _DaysHeader(
             days: widget.days,
             today: today,
-            onOpenDay: widget.onOpenDay,
+            selected: widget.selected,
+            onSelect: widget.onSelectDay,
           ),
-        _AllDayStrip(
-          days: widget.days,
-          entries: list,
-          events: google,
-          resolver: resolver,
-          expanded: _allDayExpanded,
-          onToggle: () => setState(() => _allDayExpanded = !_allDayExpanded),
-        ),
+          _UntimedStrip(
+            days: widget.days,
+            entries: list,
+            events: google,
+            resolver: resolver,
+            onSelect: widget.onSelectDay,
+          ),
+        ],
         const Divider(height: 1),
         Expanded(
           child: Listener(
@@ -356,7 +362,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
                     : entryTones(context, e.task, resolver),
                 icon: e.missed ? AppIcons.close : entryIcon(e.task, resolver),
                 hourHeight: hourHeight,
-                onTap: () => _openCalendarEntry(context, ref, e),
+                onTap: () => openCalendarEntry(context, ref, e),
                 onDragStart: e.movable ? (mode) => _startDrag(e, mode) : null,
                 onDragUpdate: _updateDrag,
                 onDragEnd: () => _endDrag(hourHeight, dayWidth),
@@ -460,6 +466,39 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
   }
 }
 
+/// Abaixo desta largura (os sete dias no celular) o bloco mostra só a cor e a
+/// hora: o nome não caberia, e está na lista do dia.
+const narrowBlock = 56.0;
+
+/// A hora de início num bloco estreito; recortada se nem ela couber.
+class NarrowBlockTime extends StatelessWidget {
+  const NarrowBlockTime({required this.time, required this.color, super.key});
+
+  final DateTime time;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => box.maxWidth < 30
+        ? const SizedBox.expand()
+        : OverflowBox(
+            alignment: Alignment.topLeft,
+            minHeight: 0,
+            maxHeight: double.infinity,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(3, 2, 0, 0),
+              child: Text(
+                formatTime(time),
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.clip,
+                style: context.type.micro.tabular.copyWith(color: color),
+              ),
+            ),
+          ),
+  );
+}
+
 /// Bloco de uma tarefa, cheio na cor dela; feita ou perdida fica apagado.
 class _Block extends StatelessWidget {
   const _Block({
@@ -512,6 +551,15 @@ class _Block extends StatelessWidget {
     final block = LayoutBuilder(
       builder: (context, box) {
         final roomy = box.maxHeight >= 34;
+        if (box.maxWidth < narrowBlock) {
+          return Material(
+            color: fill,
+            elevation: elevated ? 4 : 0,
+            borderRadius: context.radius.xsAll,
+            clipBehavior: Clip.antiAlias,
+            child: NarrowBlockTime(time: start, color: text),
+          );
+        }
         return Material(
           color: fill,
           elevation: elevated ? 4 : 0,
@@ -617,7 +665,9 @@ class _Block extends StatelessWidget {
           children: [
             content,
             // Alça visual do redimensionamento.
-            if (onDragStart != null && box.maxHeight >= 2 * _resizeZone)
+            if (onDragStart != null &&
+                box.maxHeight >= 2 * _resizeZone &&
+                box.maxWidth >= narrowBlock)
               Align(
                 alignment: box.maxWidth >= 120
                     ? Alignment.bottomCenter
@@ -639,13 +689,20 @@ class _Block extends StatelessWidget {
   }
 }
 
-/// Cabeçalho com dia da semana e número; hoje em destaque.
+/// Cabeçalho com dia da semana e número: o escolhido cheio, hoje na cor de
+/// destaque.
 class _DaysHeader extends StatelessWidget {
-  const _DaysHeader({required this.days, required this.today, this.onOpenDay});
+  const _DaysHeader({
+    required this.days,
+    required this.today,
+    this.selected,
+    this.onSelect,
+  });
 
   final List<DateTime> days;
   final DateTime today;
-  final ValueChanged<DateTime>? onOpenDay;
+  final DateTime? selected;
+  final ValueChanged<DateTime>? onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -661,9 +718,7 @@ class _DaysHeader extends StatelessWidget {
             Expanded(
               child: InkWell(
                 borderRadius: BorderRadius.circular(8),
-                onTap: onOpenDay == null || days.length == 1
-                    ? null
-                    : () => onOpenDay!(day),
+                onTap: onSelect == null ? null : () => onSelect!(day),
                 child: Column(
                   children: [
                     Text(
@@ -679,7 +734,7 @@ class _DaysHeader extends StatelessWidget {
                       width: 30,
                       height: 30,
                       alignment: Alignment.center,
-                      decoration: isSameDay(day, today)
+                      decoration: selected != null && isSameDay(day, selected!)
                           ? BoxDecoration(
                               color: scheme.primary,
                               shape: BoxShape.circle,
@@ -688,8 +743,10 @@ class _DaysHeader extends StatelessWidget {
                       child: Text(
                         '${day.day}',
                         style: theme.textTheme.titleSmall!.copyWith(
-                          color: isSameDay(day, today)
+                          color: selected != null && isSameDay(day, selected!)
                               ? scheme.onPrimary
+                              : isSameDay(day, today)
+                              ? scheme.primary
                               : scheme.onSurface,
                         ),
                       ),
@@ -704,94 +761,117 @@ class _DaysHeader extends StatelessWidget {
   }
 }
 
-/// Faixa de tarefas de dia inteiro, recolhível quando passa de 2 por dia.
-class _AllDayStrip extends StatelessWidget {
-  const _AllDayStrip({
+/// O que não tem horário em cada dia da semana. Com espaço, os nomes (até
+/// [_names]); no celular, só quantos são. Tocar escolhe o dia, e a lista dele
+/// mostra todos.
+class _UntimedStrip extends StatelessWidget {
+  const _UntimedStrip({
     required this.days,
     required this.entries,
     required this.events,
     required this.resolver,
-    required this.expanded,
-    required this.onToggle,
+    this.onSelect,
   });
 
-  static const _collapsed = 2;
+  static const _names = 3;
 
   final List<DateTime> days;
   final List<CalendarEntry> entries;
   final List<GoogleEvent> events;
   final AppearanceResolver resolver;
-  final bool expanded;
-  final VoidCallback onToggle;
+  final ValueChanged<DateTime>? onSelect;
 
   @override
   Widget build(BuildContext context) {
+    Iterable<Widget> chips(DateTime day, {required bool routines}) => [
+      for (final e in entriesOfDay(entries, day).allDay)
+        if (e.isRoutine == routines)
+          EntryChip(entry: e, tones: entryTones(context, e.task, resolver)),
+    ];
     final perDay = <List<Widget>>[
       for (final d in days)
         [
-          for (final e in entriesOfDay(entries, d).allDay)
-            EntryChip(entry: e, tones: entryTones(context, e.task, resolver)),
+          // O que é só daquele dia antes das rotinas.
+          ...chips(d, routines: false),
           for (final e in events)
             if (e.allDay && e.occursOn(d)) GoogleEventChip(event: e),
+          ...chips(d, routines: true),
         ],
     ];
     if (perDay.every((l) => l.isEmpty)) return const SizedBox.shrink();
-    final canToggle = perDay.any((l) => l.length > _collapsed);
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: _gutter,
-            child: canToggle
-                ? IconButton(
-                    visualDensity: VisualDensity.compact,
-                    iconSize: 20,
-                    tooltip: expanded
-                        ? context.l10n.agendaCollapseAllDay
-                        : context.l10n.agendaExpandAllDay,
-                    onPressed: onToggle,
-                    icon: Icon(expanded ? AppIcons.collapse : AppIcons.expand),
-                  )
-                : Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      context.l10n.agendaAllDayShort,
-                      textAlign: TextAlign.center,
-                      style: context.type.micro,
-                    ),
-                  ),
-          ),
-          for (final list in perDay)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 1),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ...expanded ? list : list.take(_collapsed),
-                    if (!expanded && list.length > _collapsed)
-                      InkWell(
-                        onTap: onToggle,
-                        child: Text(
-                          '+${list.length - _collapsed}',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                      ),
-                  ],
+    return LayoutBuilder(
+      builder: (context, box) {
+        final named = (box.maxWidth - _gutter) / days.length >= narrowBlock;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: _gutter,
+                child: Text(
+                  context.l10n.agendaAllDayShort,
+                  textAlign: TextAlign.center,
+                  style: context.type.micro,
                 ),
               ),
-            ),
-        ],
-      ),
+              for (final (i, list) in perDay.indexed)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 1),
+                    child: list.isEmpty
+                        ? null
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (named) ...list.take(_names),
+                              if (!named || list.length > _names)
+                                _count(
+                                  context,
+                                  days[i],
+                                  list.length,
+                                  named
+                                      ? '+${list.length - _names}'
+                                      : '${list.length}',
+                                ),
+                            ],
+                          ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
+
+  Widget _count(BuildContext context, DateTime day, int total, String text) =>
+      Semantics(
+        button: true,
+        label: context.l10n.agendaUntimedCount(total),
+        excludeSemantics: true,
+        child: Material(
+          color: context.colors.surfaceContainerHigh,
+          borderRadius: context.radius.xsAll,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onSelect == null ? null : () => onSelect!(day),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: context.space.xs),
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                style: context.text.labelSmall!.tabular,
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
-Future<void> _openCalendarEntry(
+/// Abre a tarefa; numa ocorrência perdida, pergunta se foi feita.
+Future<void> openCalendarEntry(
   BuildContext context,
   WidgetRef ref,
   CalendarEntry entry,
@@ -864,7 +944,7 @@ class EntryChip extends ConsumerWidget {
       borderRadius: context.radius.xsAll,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: dense ? null : () => _openCalendarEntry(context, ref, entry),
+        onTap: dense ? null : () => openCalendarEntry(context, ref, entry),
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: dense ? 3 : 6,
